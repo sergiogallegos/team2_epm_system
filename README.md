@@ -9,8 +9,8 @@ A small React and NestJS application for projects, memberships, tasks, and a per
 - [Part 1 reference documents](docs/reference/part1/)
 - [Design and contract mapping](docs/design/contracts.md)
 - [Test plan](docs/testing/test-plan.md) and [verification results](docs/testing/results.md)
-- [Part 2 delivery checklist](docs/part2-status.md)
-- [Small spec-driven AI workflow](docs/ai-workflow.md)
+- [Implementation report](docs/part2-report.md)
+- [Documentation index](docs/README.md)
 
 ## Quick start
 
@@ -59,7 +59,7 @@ backend/db/             Versioned schema and administrator seed
 backend/test/           HTTP and PostgreSQL integration tests
 frontend/src/           Small React pages, forms, and HTTP client
 .github/workflows/      Automated checks for main and its pull requests
-docs/                   References, contracts, tests, and team instructions
+docs/                   References, contracts, setup, and verification
 ```
 
 Tokens stay in browser memory, so refreshing the page signs you out. Lists use 50-record pages. No Gantt chart, billing, chat, file uploads, or external integrations are included. The development servers bind to your laptop; this setup is for local work, not public hosting.

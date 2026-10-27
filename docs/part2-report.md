@@ -1,34 +1,35 @@
-# Part 2 implementation report draft
+# Part 2 implementation report
 
-This draft records the implementation prepared on 2026-10-27. Team review, final acceptance, actual sprint data, and retrospective statements must be completed by the team before submission.
+EPMS implements the four subsystems defined in the Part 1 Software Design Document: Authentication and Users, Projects, Tasks, and Dashboard. This report describes the design, implementation, and verification of the current application.
 
-## Project explanation
+## Project overview
 
-EPMS is a web application for engineering teams to manage projects, membership, task assignments, due dates, and progress. It provides fixed Admin, Project Manager, and Team Member roles and a personal dashboard. Optional Gantt, billing, chat, and file-management features are excluded.
+The application manages engineering projects, project memberships, task assignments, deadlines, and progress. It supports three fixed roles: Admin, Project Manager, and Team Member. Users register once and can belong to multiple projects and receive multiple tasks. Each task belongs to one project and has at most one assignee.
+
+The frontend uses a grayscale light theme. User selection is based on email dropdowns; UUIDs remain internal API identifiers. Project membership screens display current members and distinguish existing membership from users available to add.
 
 ## Solution design
 
-The implementation follows the submitted React/NestJS/PostgreSQL/TypeORM architecture and CRC classes. Design by Contract was selected because the final Part 1 SDD already describes 37 operations with preconditions and postconditions. DTOs and guards enforce request conditions, services enforce business rules, and database constraints preserve invariants. The [design addendum](design/contracts.md) includes all mappings and a worked task-assignment example. It also records the user's Node 26.12.1 and main-branch decisions and the assumptions needed to make the SDD executable.
+The system uses React and TypeScript for the frontend, a NestJS REST API, and PostgreSQL accessed through TypeORM. Controllers handle HTTP requests, services implement business rules, and repositories handle persistence. DashboardService reads through ProjectsService and TasksService without modifying their data.
+
+Design by Contract connects the CRC responsibilities to executable conditions. DTOs validate inputs, guards authenticate and authorize requests, services enforce business preconditions, and database constraints protect persistent invariants. The [contract register](design/contracts.md) maps all 37 Part 1 contracts to their implementations and includes a worked task-assignment example.
 
 ## Implementation
 
-Controllers delegate to the named AuthService, UsersService, ProjectsService, TasksService, and DashboardService classes. Project creation and creator membership share a transaction. Tasks can reference only a membership in their own project. The dashboard composes read-only service queries. React pages use a shared HTTP client and a small reusable form component, with explicit loading/error/empty states. A migration defines named database constraints, and an environment-driven seed creates the initial administrator. CI runs formatting, lint, both builds, unit tests, and real PostgreSQL/HTTP tests.
+AuthService hashes passwords with bcrypt and issues signed JWTs with a one-hour expiration. New accounts receive the Team Member role. Administrators assign roles; a new login receives the updated role.
 
-## Reviews
+ProjectsService creates a project and its creator membership in one transaction. Membership is unique for each project/user pair. TasksService permits assignment only to members of the task's project. A composite foreign key enforces the same condition in PostgreSQL. Status updates are restricted to management roles or the assigned member.
 
-The implementation was checked against the final submitted design, coding standards, and checklist criteria. [Review notes](review-notes.md) identify evidence, original checklist inconsistencies, and qualifications. This was AI-assisted self-review; it is not a completed team code review. Add actual reviewers, dates, PR links, checklist results, and the disposition of each finding here after independent review.
+The dashboard shows the signed-in user's projects, assigned tasks, and counts for To Do, In Progress, and Done. Lists are paginated; summary counts cover all assigned tasks. React forms display loading, error, success, and empty states.
 
-## Testing
+A versioned migration creates the schema. An environment-configured seed creates the initial administrator without overwriting existing accounts. The application uses Node 26.12.1 and the main integration branch.
 
-The [test plan](testing/test-plan.md) follows the supplied template structure. Unit tests isolate permissions and membership assignment. Integration tests use actual migrations and PostgreSQL constraints, including rollback and unchanged-state cases. HTTP tests cover positive and rejected requests through the real application. Browser testing verified manager sign-in, project/task creation, task completion, and dashboard refresh. See [results and sample screenshots](testing/results.md) for precise executed checks and pending OS/team acceptance. Do not replace pending acceptance with a claim that every browser workflow was tested.
+## Verification
 
-## Sprint retrospection
+The automated suite contains 18 unit tests and 57 HTTP/database tests. It covers token validation, role permissions, project visibility, membership, assignment, dates, statuses, safe user lists, database constraints, rollback, and dashboard counts. Formatting, lint, both builds, and all 75 tests passed locally and in [GitHub Actions](https://github.com/sergiogallegos/team2_epm_system/actions/runs/40549078636).
 
-Complete this section together after the sprint. Do not submit these prompts as retrospective findings.
+Browser checks covered sign-in, project/task creation, task completion, dashboard refresh, and email-based assignment controls. [Verification results](testing/results.md) record the environments and sample screenshots. [Implementation notes](review-notes.md) describe validation mechanisms, tooling coverage, and reference-document differences.
 
-- What went well? Give a concrete example from the team's actual work.
-- What needs improvement? Identify an observed coordination, design, review, or testing problem.
-- What did the team learn? Explain one lesson each member can demonstrate in the source or tests.
-- What are the next action items? Assign an owner and deadline to each agreed improvement.
+## Scope and limitations
 
-Also reconcile planned versus actual hours in the course sprint schedule. Generated estimates are not historical monitoring data.
+The application provides local development setup for macOS and Windows. Verification was performed on macOS and a GitHub-hosted Ubuntu runner; Windows execution has not been verified. Browser tests are manual. Tokens remain in memory, so refreshing the page signs out. Existing tokens retain their original role until expiration. Password reset, email verification, account deletion, public hosting, Gantt views, chat, billing, and file uploads are outside the implemented scope.

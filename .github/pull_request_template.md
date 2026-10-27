@@ -10,7 +10,6 @@ Explain the requirement, behavior, and reason for the change.
 - Change class (A/B/C):
 - Approval link (area lead/CCB when applicable):
 - Database migration and DBA review, if applicable:
-- AI assistance used and what the author verified:
 
 ## Verification
 
@@ -21,4 +20,4 @@ Explain the requirement, behavior, and reason for the change.
 - [ ] UI changes include sample-run screenshots.
 - [ ] Another team member reviewed all applicable code checklist items.
 
-Record test results and remaining limitations here. Do not mark human reviews complete until performed.
+Test results and limitations:

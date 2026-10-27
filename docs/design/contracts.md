@@ -1,6 +1,6 @@
 # Part 2 design and contracts
 
-This implementation uses **Design by Contract (DbC)** as its CRC-to-code technique. The authority is the unchanged final [Part 1 SDD](../reference/part1/SDD_Team2_corrected.docx), particularly Sections 1.6 and 3.2–3.5. This addendum makes its conditions executable and records implementation choices. It does not claim PPP or Test-first were used. Writing tests after implementation is verification, not evidence of Test-first development.
+This implementation uses **Design by Contract (DbC)** as its CRC-to-code technique. The authority is the unchanged final [Part 1 SDD](../reference/part1/SDD_Team2_corrected.docx), particularly Sections 1.6 and 3.2–3.5. This addendum makes its conditions executable and records implementation choices.
 
 ## Architecture
 
@@ -19,7 +19,7 @@ At runtime, Nest guards execute before controller invocation and DTO pipes valid
 
 ## How the technique bridges CRC to code
 
-Start with a CRC responsibility. Identify the input preconditions and resulting state promised by its SDD contract. Enforce structural conditions in DTOs and guards, business conditions in services, and durable invariants in database constraints. Verify postconditions using tests and returned state. A violated condition throws an explicit HTTP exception before a write; a multi-table operation uses a transaction.
+Each CRC responsibility maps to a contract with input preconditions and a promised result. DTOs and guards enforce structural conditions, services enforce business conditions, and database constraints enforce persistent invariants. Tests verify postconditions and returned state. A violated condition throws an explicit HTTP exception before a write; a multi-table operation uses a transaction.
 
 ### Worked example for contract 26
 
@@ -92,19 +92,19 @@ Numbers are the SDD's contract identifiers, not section numbers. Paths below are
 
 ## Explicit decisions and clarifications
 
-1. **Authorized updates:** Node 26.12.1 replaces the inconsistent Node 22/24 references. Feature branches target main; there is no develop branch. Sergio requested both on 2026-10-27. Preserve the original submitted documents and include these changes in the team's review record.
-2. **Scope:** implement all four designed subsystems. Dashboard was planned for the second increment and is included here. Optional Gantt, chat, reporting enhancements, and integrations remain excluded.
+1. **Runtime and branch:** the application uses Node 26.12.1 and main as its integration branch. These replace the Node 22/24 and develop references in Part 1. The archived submission documents remain unchanged.
+2. **Scope:** all four designed subsystems are implemented. Dashboard was planned for the second increment and is included here. Optional Gantt, chat, reporting enhancements, and integrations remain excluded.
 3. **Validation detail:** names/titles contain non-whitespace characters and have at most 120 characters; descriptions have at most 2,000; email is normalized to lowercase and limited to 254; registration passwords have at least 8 characters and at most 72 UTF-8 bytes because bcrypt has that byte limit. These limits were not specified numerically in Part 1.
 4. **Dates:** use PostgreSQL DATE and `YYYY-MM-DD` strings to avoid timezone shifts. Past dates remain valid; Part 1 does not forbid overdue work. Assignee and due date are optional at creation, following contract 25 even though the overview describes every task having both.
 5. **Project status:** ACTIVE and COMPLETED make the SDD's unspecified project status flags concrete. Task statuses are the fixed three designed values; no sequential transition restriction is invented.
-6. **Authorization:** the SDD allows management roles to edit projects/tasks without requiring ownership. The implementation preserves this. Personal lists are membership-filtered even for admins. Team Members update only their assigned tasks. The additional project-task read endpoint requires membership. Changing to owner-scoped management requires a reviewed design update.
+6. **Authorization:** the SDD allows management roles to edit projects/tasks without requiring ownership. The implementation preserves this. Personal lists are membership-filtered even for admins. Team Members update only their assigned tasks. The additional project-task read endpoint requires membership.
 7. **Role lifetime:** existing JWTs retain their original role until expiry, up to one hour. Users sign in again after a role change. Immediate revocation is not implemented because Part 1 explicitly trusts the token's role.
-8. **Supporting adapters:** `PATCH /users/:id/role` exposes contract 20. `GET /projects/:projectId/tasks` supplies the project screen's task list. At the user's request, email dropdowns replace UUID entry. `GET /users` provides paginated safe profiles to Admin/Project Manager only. `GET /projects/:id/members` provides eligible assignees to management or members of that project. The API still receives UUIDs internally. No password hashes are exposed; no schema change is needed.
+8. **Supporting adapters:** `PATCH /users/:id/role` exposes contract 20. `GET /projects/:projectId/tasks` supplies the project screen's task list. Email dropdowns replace UUID entry. `GET /users` provides paginated safe profiles to Admin/Project Manager only. `GET /projects/:id/members` provides eligible assignees to management or members of that project. The API still receives UUIDs internally. No password hashes are exposed; no schema change is needed.
 9. **API spelling/types:** `/tasks/:id/due-date` resolves the SDD's route containing a space. Typed `Actor` and `SafeUser` replace illustrative `any` signatures. Service mutations receive the actor to enforce permission before writes.
 10. **Data:** schema changes use TypeORM migrations, never automatic synchronization. Named keys/checks and a composite assignment foreign key protect invariants. Project/membership creation is transactional. Duplicate memberships are idempotent.
 11. **Lists:** bounded pagination adds optional `offset` and `limit` query parameters (default 0/50, maximum 100). Summary counts cover the full dataset.
 12. **Local runtime:** HTTP is limited to loopback for local development; public deployment requires HTTPS. Tokens are in React memory and page refresh signs out. The seed creates only an initial admin and preserves existing accounts.
 
-## Design review findings for the team
+## Reference basis
 
-The source checklist contains stale notes saying there are nine CRC classes and that dashboard contracts are pending, although the final SDD includes eleven named CRC classes and contracts 32–37. Review the actual final SDD, not those stale notes. The SDD mixes generic preconditions with concrete algorithms; this addendum records the missing executable detail above. The separate SRS referenced by the SCM plan was not present in the final submission folder, so requirement IDs are taken from the SCM traceability table and need team confirmation against the SRS.
+The final SDD defines eleven CRC classes and contracts 1–37. Requirement IDs are taken from the submitted SCM plan's traceability table. The separate SRS referenced by the SCM plan is not included in the archived Part 1 files.

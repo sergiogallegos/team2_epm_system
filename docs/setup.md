@@ -1,6 +1,6 @@
 # Local setup and testing
 
-Every teammate uses an independent database on their laptop. These commands start from the repository root unless stated otherwise. Use the same pinned Node version on macOS, Windows, and CI.
+Each local installation uses an independent database. These commands start from the repository root unless stated otherwise. Use the same pinned Node version on macOS, Windows, and CI.
 
 ## Install prerequisites
 
@@ -90,7 +90,7 @@ docker compose --profile test up -d test-db
 npm run test:integration
 ```
 
-The example environment already sets `TEST_DATABASE_URL` to port 5433 and database `epms_test`. Tests refuse a different database name, apply migrations, and clear test records before every case. Never rename a valuable database `epms_test`. Run tests sequentially, not against a teammate's shared database.
+The example environment already sets `TEST_DATABASE_URL` to port 5433 and database `epms_test`. Tests refuse a different database name, apply migrations, and clear test records before every case. The suite clears records in `epms_test`; use a dedicated database and run it sequentially.
 
 `npm run build` compiles the backend and creates `frontend/dist`. `npm run start -w backend` runs the compiled API after migrations. Frontend production hosting and HTTPS infrastructure are outside this local setup.
 
