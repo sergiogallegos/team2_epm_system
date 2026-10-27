@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: epms
+      POSTGRES_PASSWORD: local-development-only
+      POSTGRES_DB: epms
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - epms-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U epms -d epms']
+      interval: 3s
+      timeout: 3s
+      retries: 10
+  test-db:
+    image: postgres:18
+    profiles: ['test']
+    environment:
+      POSTGRES_USER: epms
+      POSTGRES_PASSWORD: local-test-only
+      POSTGRES_DB: epms_test
+    ports:
+      - '127.0.0.1:5433:5432'
+    tmpfs:
+      - /var/lib/postgresql
+volumes:
+  epms-data:
