@@ -1,4 +1,5 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
+
 /** Initial schema. Future changes get new migrations; never enable synchronize. */
 export class InitialSchema1793059200000 implements MigrationInterface {
 	async up(queryRunner: QueryRunner): Promise<void> {
@@ -38,6 +39,7 @@ export class InitialSchema1793059200000 implements MigrationInterface {
    CREATE INDEX ix_tasks_assignee_due ON tasks(assignee_id,due_date);
   `);
 	}
+
 	async down(): Promise<void> {
 		throw new Error('Use a new forward migration to preserve team data.');
 	}

@@ -5,11 +5,13 @@ import { Actor, Project, Summary, Task } from '../types/models';
 import { ActionForm } from '../components/ActionForm';
 import { TaskCard } from '../components/TaskCard';
 import { Pagination } from '../components/Pagination';
+
 interface DashboardPageProps {
 	actor: Actor;
 	token: string;
 	onOpen: (project: Project) => void;
 }
+
 /** The dashboard combines the three read-only endpoints designed in Part 1. */
 export function DashboardPage({ actor, token, onOpen }: DashboardPageProps): ReactNode {
 	const [projects, setProjects] = useState<Project[]>([]);
@@ -19,6 +21,7 @@ export function DashboardPage({ actor, token, onOpen }: DashboardPageProps): Rea
 	const [taskOffset, setTaskOffset] = useState(0);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState('');
+
 	const load = useCallback(
 		() =>
 			Promise.all([
@@ -28,12 +31,14 @@ export function DashboardPage({ actor, token, onOpen }: DashboardPageProps): Rea
 			]),
 		[token, offset, taskOffset],
 	);
+
 	const refresh = useCallback(async (): Promise<void> => {
 		const [p, t, s] = await load();
 		setProjects(p);
 		setTasks(t);
 		setSummary(s);
 	}, [load]);
+
 	useEffect(() => {
 		let active = true;
 		setLoading(true);
@@ -52,10 +57,12 @@ export function DashboardPage({ actor, token, onOpen }: DashboardPageProps): Rea
 			.finally(() => {
 				if (active) setLoading(false);
 			});
+
 		return () => {
 			active = false;
 		};
 	}, [load]);
+
 	return (
 		<>
 			<h1>My dashboard</h1>

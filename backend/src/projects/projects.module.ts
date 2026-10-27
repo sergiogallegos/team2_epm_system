@@ -4,6 +4,7 @@ import { UsersModule } from '../users/users.module';
 import { Project, ProjectMember } from './project.entity';
 import { ProjectsService } from './projects.service';
 import { ProjectsController } from './projects.controller';
+
 @Module({
 	imports: [UsersModule, TypeOrmModule.forFeature([Project, ProjectMember])],
 	controllers: [ProjectsController],

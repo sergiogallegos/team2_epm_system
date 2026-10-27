@@ -3,6 +3,7 @@ import { ReactNode, useState } from 'react';
 import { request } from '../api/client';
 import { Actor, STATUS_LABELS, Task, UserOption } from '../types/models';
 import { ActionForm } from './ActionForm';
+
 interface TaskCardProps {
 	task: Task;
 	actor: Actor;
@@ -11,6 +12,7 @@ interface TaskCardProps {
 	members?: UserOption[];
 	memberRevision?: number;
 }
+
 /** Server authorization remains authoritative even when controls are hidden. */
 export function TaskCard({
 	task,
@@ -26,10 +28,12 @@ export function TaskCard({
 		task.assigneeId === actor.userId
 			? actor.email
 			: members.find((user) => user.id === task.assigneeId)?.email;
+
 	async function save(path: string, values: Record<string, string>): Promise<void> {
 		await request(`/tasks/${task.id}/${path}`, token, 'PATCH', values);
 		await refresh();
 	}
+
 	return (
 		<article className="task">
 			<div className="row">

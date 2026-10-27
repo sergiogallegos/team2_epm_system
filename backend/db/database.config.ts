@@ -4,6 +4,7 @@ import { User } from '../src/users/user.entity';
 import { Project, ProjectMember } from '../src/projects/project.entity';
 import { Task } from '../src/tasks/task.entity';
 import { InitialSchema1793059200000 } from './1793059200000-initial-schema';
+
 /** Shared by the app, migration command, and isolated PostgreSQL tests. */
 export function databaseOptions(config: ConfigService): DataSourceOptions {
 	return {

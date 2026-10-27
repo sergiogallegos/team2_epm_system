@@ -1,6 +1,53 @@
 # Engineering Project Management System test plan
 
-Version 0.1, 2026-10-27. This plan documents the test approach and cases for all four EPMS subsystems. It follows the structure of the course test-plan template.
+Version 0.2 · 2026-10-27 · Team 2
+
+## Document control
+
+### Approval
+
+| Approver      | Approval status | Date         |
+| ------------- | --------------- | ------------ |
+| Guidance Team | Not recorded    | Not recorded |
+| Customer      | Not recorded    | Not recorded |
+
+### Document change control
+
+| Field                              | Value                                                                 |
+| ---------------------------------- | --------------------------------------------------------------------- |
+| Initial release                    | 0.1, 2026-10-27                                                       |
+| Current release                    | 0.2, 2026-10-27                                                       |
+| Indicator of last page in document | Not applicable to unpaginated Markdown; final section is Appendix A.4 |
+| Date of last review                | Not recorded                                                          |
+| Date of next review                | Not recorded                                                          |
+| Target date for next update        | Not recorded                                                          |
+
+### Distribution list
+
+| Group         | Members                                                                                                       |
+| ------------- | ------------------------------------------------------------------------------------------------------------- |
+| Guidance Team | Course instructor and designated reviewers                                                                    |
+| Customer      | Course instructor and advisor                                                                                 |
+| Software Team | Karla Monroy; Jesus Benitez; Mt Tahmina Akter; Juan Reynosa; Brayan Mendoza; Sergio Gallegos; Miguel Renteria |
+
+Distribution identities follow the submitted SDD. Named testing assignments and test lead are not recorded.
+
+### Change summary
+
+| Version | Date       | Modifier     | Description                                                                                                    |
+| ------- | ---------- | ------------ | -------------------------------------------------------------------------------------------------------------- |
+| 0.1     | 2026-10-27 | Not recorded | Initial testing approach, case summary, and browser workflow                                                   |
+| 0.2     | 2026-10-27 | Not recorded | Template document control, test register, schedule, detailed procedures, execution status, and source appendix |
+
+## Table of contents
+
+- [Document control](#document-control)
+- [1 Introduction](#1-introduction)
+- [2 Applicable references](#2-applicable-references)
+- [3 Testing approach](#3-testing-approach)
+- [4 Test schedule](#4-test-schedule)
+- [5 Test cases](#5-test-cases)
+- [Appendix A: Test source files](#appendix-a-test-source-files)
 
 ## 1 Introduction
 
@@ -28,6 +75,10 @@ Unit tests isolate rules. Integration tests exercise the Rules/DB boundary with 
 
 Positive cases verify promised results. Negative and boundary cases verify rejected requests and unchanged state. GitHub Actions runs automated checks on pushes and pull requests to main. Browser procedures cover end-user interactions separately from HTTP testing.
 
+### 1.5 Document overview
+
+Section 2 identifies the source documents. Section 3 defines test levels, environment, fixtures, incident reporting, and the test register. Section 4 records the testing schedule. Section 5 specifies each procedure and its outcome. Appendix A contains the automated test source.
+
 ## 2 Applicable references
 
 - Final SDD, coding standards, SCM plan, and review checklists in `docs/reference/part1/`.
@@ -40,7 +91,7 @@ Positive cases verify promised results. Negative and boundary cases verify rejec
 
 ### Unit testing
 
-Run `npm test`. Jest tests `PolicyService` permissions and `TasksService.assign` with injected collaborators mocked. Objectives: allow authorized roles/assignees, deny other actors, require project membership, and avoid writes after failed preconditions. These tests do not need a server or database.
+Run `npm test`. Jest tests JWT signature, expiry, and role validation in `AuthService`, as well as `PolicyService` permissions and `TasksService.assign` with injected collaborators mocked. Objectives: allow authorized roles/assignees, deny other actors, require project membership, and avoid writes after failed preconditions. These tests do not need a server or database.
 
 ### Integration testing
 
@@ -58,58 +109,1653 @@ Browser procedures exercise local test accounts, form states, project/task lists
 
 Automated tests use installed dependencies and an isolated PostgreSQL 18 database named `epms_test`. The HTTP suite applies migrations and resets fixtures for each case. Browser tests require a running frontend, backend, and local database.
 
-## 4 Test execution
+### Procedure definition and fixtures
 
-| Trigger                      | Checks                                                        |
-| ---------------------------- | ------------------------------------------------------------- |
-| `npm test`                   | Unit tests                                                    |
-| `npm run check`              | Formatting, lint, backend/frontend builds, unit tests         |
-| `npm run test:integration`   | HTTP flows and PostgreSQL integration                         |
-| Push or pull request to main | Clean install and all automated checks through GitHub Actions |
-| Manual browser execution     | System procedures below                                       |
+Unit procedures use injected mocks; HTTP/database procedures use the real Nest application and PostgreSQL migration. Each automated case below groups related named assertions; parameterized inputs count as separate executed tests. UT01–UT03 contain 18 tests and TC01–TC26 contain 57 tests, totaling 75. These counts represent automated assertions, not browser coverage or a percentage of requirements covered.
 
-Executed outcomes and environments are recorded in [results](results.md).
+The HTTP suite creates four accounts: manager@example.com (PROJECT_MANAGER), member@example.com (TEAM_MEMBER), outsider@example.com (TEAM_MEMBER), and admin@example.com (ADMIN). The fixture password is `Test-password-123`, used only for automated tests. Before each test it resets tasks, memberships, projects, and users, restores the accounts, creates Bridge inspection, adds the member, and creates Inspect supports assigned to that member with due date 2026-11-20. IDs are generated by the database and captured from responses. The outsider initially belongs to no project. Requests use the manager token unless the procedure specifies another actor.
+
+The suite rejects database names other than `epms_test`. Browser procedures use the separate local application database. Test data and unit signing keys are fixtures, not deployed credentials.
+
+### Environment and execution
+
+| Item                  | Recorded configuration                                                                       |
+| --------------------- | -------------------------------------------------------------------------------------------- |
+| Runtime               | Node 26.12.1; npm 11.20.0                                                                    |
+| Language and tools    | TypeScript 6.0.3; Jest 30.5.2; Supertest 7.3.1                                               |
+| Database              | PostgreSQL 18; isolated epms_test database for HTTP tests                                    |
+| Local environment     | macOS; native PostgreSQL; Chrome browser                                                     |
+| CI environment        | GitHub-hosted Ubuntu runner; PostgreSQL 18 service container                                 |
+| Interfaces            | Browser to frontend; frontend to Nest HTTP API; backend to PostgreSQL                        |
+| Unit command          | `npm test`                                                                                   |
+| HTTP/database command | `npm run test:integration` with TEST_DATABASE_URL targeting epms_test                        |
+| Quality command       | `npm run check` (Prettier, ESLint, both builds, unit tests)                                  |
+| Continuous execution  | Pushes and pull requests to main run clean install, quality command, and HTTP/database suite |
+| Hardware and cost     | Hardware specifications and cost estimates not recorded                                      |
+
+### Test incidents and acceptance
+
+An automated failure produces a nonzero exit code and a named Jest failure with expected and actual results in the local output or CI job log. Browser evidence and regression outcomes are recorded in [verification results](results.md). An incident record consists of affected case, revision, environment, input, expected result, actual result, and retest outcome. Individual issue identifiers and tester attribution are not recorded.
+
+The recorded project-list incident returned HTTP 500 for two integration cases. The joined pagination query used a database column name where TypeORM required the entity property `project.createdAt`. After correction, the regression suite passed; the expanded HTTP/database suite subsequently passed all 57 tests.
+
+An automated case passes when all its assertions pass. A browser case passes when all listed steps have an observed expected outcome. Missing execution evidence remains Pending, with completion classification Incomplete. There are no recorded unresolved automated failures in the cited execution. Passing automated tests does not establish completion of unexecuted browser procedures, Windows setup, production load testing, or formal review approval.
+
+### Table 1: Test plan register
+
+Statuses below refer to execution recorded on 2026-10-27. Automated results are supported by [CI run 40549078636](https://github.com/sergiogallegos/team2_epm_system/actions/runs/40549078636) for implementation commit `bd13425` and [local verification results](results.md). This document expansion does not represent a new execution of those tests.
+
+| ID    | Test                                         | Status  | Date          | Notes                         |
+| ----- | -------------------------------------------- | ------- | ------------- | ----------------------------- |
+| UT01  | JWT validation (R1.1)                        | Passed  | 2026-10-27    | 4 unit tests                  |
+| UT02  | Authorization policy (R1.1 / R2.1 / R3.1)    | Passed  | 2026-10-27    | 11 unit tests                 |
+| UT03  | Assignment precondition (R3.1)               | Passed  | 2026-10-27    | 3 unit tests                  |
+| TC01  | Register safely, R1.1 / 1,4,7                | Passed  | 2026-10-27    | 2 HTTP/database tests         |
+| TC02  | Reject invalid registration, R1.1            | Passed  | 2026-10-27    | 2 HTTP/database tests         |
+| TC03  | Authenticate, R1.1 / 2,3,5,6,10              | Passed  | 2026-10-27    | 5 HTTP/database tests         |
+| TC04  | Role assignment, R1.1 / 11,20                | Passed  | 2026-10-27    | 3 HTTP/database tests         |
+| TC05  | Atomic project creation, R2.1 / 12,16        | Passed  | 2026-10-27    | 3 HTTP/database tests         |
+| TC06  | Project list visibility, R2.1 / 14,18,29     | Passed  | 2026-10-27    | 3 HTTP/database tests         |
+| TC07  | Project editing, R2.1 / 13,17                | Passed  | 2026-10-27    | 7 HTTP/database tests         |
+| TC08  | Membership, R2.1 / 15,19                     | Passed  | 2026-10-27    | 2 HTTP/database tests         |
+| TC09  | Task creation, R3.1 / 21,25                  | Passed  | 2026-10-27    | 2 HTTP/database tests         |
+| TC10  | Assignment invariant, R3.1 / 22,26,29        | Passed  | 2026-10-27    | 3 HTTP/database tests         |
+| TC11  | Deadline validation, R3.1 / 23,27            | Passed  | 2026-10-27    | 5 HTTP/database tests         |
+| TC12  | Status permission, R3.1 / 24,28              | Passed  | 2026-10-27    | 3 HTTP/database tests         |
+| TC13  | Project task visibility, R3.1                | Passed  | 2026-10-27    | 1 HTTP/database tests         |
+| TC14  | Personal dashboard, R4.1 / 30–37             | Passed  | 2026-10-27    | 3 HTTP/database tests         |
+| TC15  | Summary across pages, R4.1 / 31,37           | Passed  | 2026-10-27    | 1 HTTP/database tests         |
+| TC16  | Storage invariants, R3.1                     | Passed  | 2026-10-27    | 2 HTTP/database tests         |
+| TC17  | Management user directory (R1.1 / R2.1)      | Passed  | 2026-10-27    | 1 HTTP/database tests         |
+| TC18  | Administrator directory access (R1.1 / R2.1) | Passed  | 2026-10-27    | 1 HTTP/database tests         |
+| TC19  | Member directory restriction (R1.1 / R2.1)   | Passed  | 2026-10-27    | 1 HTTP/database tests         |
+| TC20  | Directory authentication (R1.1 / R2.1)       | Passed  | 2026-10-27    | 1 HTTP/database tests         |
+| TC21  | Directory pagination (R1.1 / R2.1)           | Passed  | 2026-10-27    | 1 HTTP/database tests         |
+| TC22  | Directory limit validation (R1.1 / R2.1)     | Passed  | 2026-10-27    | 1 HTTP/database tests         |
+| TC23  | Project member selection (R1.1 / R2.1)       | Passed  | 2026-10-27    | 1 HTTP/database tests         |
+| TC24  | Safe member profiles (R1.1 / R2.1)           | Passed  | 2026-10-27    | 1 HTTP/database tests         |
+| TC25  | Project directory isolation (R1.1 / R2.1)    | Passed  | 2026-10-27    | 1 HTTP/database tests         |
+| TC26  | Membership selection refresh (R1.1 / R2.1)   | Passed  | 2026-10-27    | 1 HTTP/database tests         |
+| SYS01 | Two-account browser workflow                 | Pending | Not completed | Incomplete execution evidence |
+| SYS02 | Browser membership and assignee selection    | Pending | Not completed | Incomplete execution evidence |
+| SYS03 | macOS and Windows local setup                | Pending | Not completed | Incomplete execution evidence |
+| SYS04 | Manager browser workflow                     | Passed  | 2026-10-27    | Recorded browser observation  |
+| SYS05 | Existing assignee email display              | Passed  | 2026-10-27    | Recorded browser observation  |
+
+## 4 Test schedule
+
+Calendar records are limited to the verification date below. Planned start/end dates, durations, individual assignments, and future execution dates are not recorded.
+
+| Activity                                                        | Planned date   | Recorded execution date | Outcome                                                              |
+| --------------------------------------------------------------- | -------------- | ----------------------- | -------------------------------------------------------------------- |
+| Unit testing (UT01–UT03)                                        | Not recorded   | 2026-10-27              | 18 passed                                                            |
+| Initial HTTP/database execution and project-list correction     | Not recorded   | 2026-10-27              | Initial 2 failures corrected; regression passed                      |
+| Expanded HTTP/database regression (TC01–TC26)                   | Not recorded   | 2026-10-27              | 57 passed                                                            |
+| Migration and seed repeatability                                | Not recorded   | 2026-10-27              | Each ran twice; one administrator and one applied migration remained |
+| Manager workflow and assignee display (SYS04–SYS05)             | Not recorded   | 2026-10-27              | Recorded interactions passed                                         |
+| GitHub Actions on implementation commit bd13425                 | Push-triggered | 2026-10-27              | Automated checks passed                                              |
+| Complete two-account and picker browser sequences (SYS01–SYS02) | Not recorded   | Not recorded            | Incomplete                                                           |
+| Full macOS/Windows setup procedure (SYS03)                      | Not recorded   | Not recorded            | Incomplete; Windows not verified                                     |
+| Formal test-plan review and approval                            | Not recorded   | Not recorded            | Approval not recorded                                                |
 
 ## 5 Test cases
 
-The automated cases below are implemented in `backend/test/system.e2e-spec.ts`, with additional focused cases in `backend/src/common/policy.service.spec.ts` and `backend/src/tasks/tasks.service.spec.ts`. Each suite contains individually named assertions. Current status is recorded in the results file rather than duplicated here.
+The case fields follow the supplied template. Current Status uses Passed, Failed, or Pending; completion classification uses Unwritten, Incomplete, Pass, or Fail. Testing Team identifies the project team, with missing individual assignments stated explicitly. Automated source contents appear in Appendix A. Browser screenshots and their revision limitations appear in [results](results.md).
 
-| Test ID | Objective and requirements               | Input and operator action                                                          | Expected result                                                                  | Approach and notes     |
-| ------- | ---------------------------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ---------------------- |
-| TC01    | Register safely, R1.1 / 1,4,7            | POST email/password; then inspect response and stored row                          | 201; Team Member; no hash in response; stored bcrypt hash                        | HTTP + database        |
-| TC02    | Reject invalid registration, R1.1        | Submit existing normalized email, client role, or invalid fields                   | 409 for duplicate; 400 for invalid/extra fields; no privilege escalation         | HTTP boundary          |
-| TC03    | Authenticate, R1.1 / 2,3,5,6,10          | Login with correct/wrong password; call protected route without/with invalid token | Correct credentials return token; invalid credentials/token 401; invalid DTO 400 | HTTP                   |
-| TC04    | Role assignment, R1.1 / 11,20            | Admin sets member to PM; sign in again; repeat as PM or with unknown role          | New token permits project creation; PM gets 403; bad role gets 400               | HTTP sequence          |
-| TC05    | Atomic project creation, R2.1 / 12,16    | Manager creates project; inspect membership; force second insert to fail           | Project+membership persist together; forced failure leaves no project            | HTTP + real rollback   |
-| TC06    | Project list visibility, R2.1 / 14,18,29 | List as member and outsider; submit excessive limit                                | Only own memberships; outsider empty; excessive limit 400                        | HTTP + boundary        |
-| TC07    | Project editing, R2.1 / 13,17            | Manager updates name/status/date; member repeats; invalid/missing ID               | Saved values; member 403; invalid UUID 400; missing project 404                  | HTTP                   |
-| TC08    | Membership, R2.1 / 15,19                 | Manager adds same member twice; member attempts addition                           | Exactly one membership; unauthorized actor 403                                   | HTTP + database        |
-| TC09    | Task creation, R3.1 / 21,25              | Manager creates task; Team Member attempts creation                                | TODO task persisted; member 403                                                  | HTTP                   |
-| TC10    | Assignment invariant, R3.1 / 22,26,29    | Assign outsider; inspect previous assignee; add membership and retry               | First 400 and unchanged row; second succeeds                                     | Unit + HTTP + database |
-| TC11    | Deadline validation, R3.1 / 23,27        | Set 2026-12-01; try 2026-02-30, words, timestamp; repeat as member                 | Calendar date persisted; invalid values 400; member 403                          | HTTP boundary          |
-| TC12    | Status permission, R3.1 / 24,28          | Assignee changes IN_PROGRESS then DONE; unrelated member repeats; send CANCELLED   | Valid updates succeed; other member 403; unknown status 400                      | Unit + HTTP            |
-| TC13    | Project task visibility, R3.1            | Outsider requests project task list                                                | 403                                                                              | HTTP                   |
-| TC14    | Personal dashboard, R4.1 / 30–37         | Get own tasks/projects/summary; try another userId; use empty account              | Own data only; extra identity selector 400; all empty counts zero                | HTTP                   |
-| TC15    | Summary across pages, R4.1 / 31,37       | Create 52 assigned TODO tasks and read summary                                     | todo=52 regardless of 50-row list page                                           | HTTP + database        |
-| TC16    | Storage invariants, R3.1                 | Direct SQL attempts nonmember assignee and invalid status                          | PostgreSQL FK/check rejection                                                    | Database integration   |
-| SYS01   | Full browser workflow, R1.1–R4.1         | Follow detailed sequence below                                                     | Project/task visible, completion updates summary                                 | Manual system          |
-| SYS02   | Browser rejected action, R3.1            | Manager inspects assignee options, then adds a registered nonmember to the project | Nonmember absent initially; appears after project membership is added            | Manual system          |
-| SYS03   | Cross-platform onboarding                | Fresh clone on macOS and Windows; follow setup; run checks and SYS01               | App and tests run with the documented commands                                   | Manual setup           |
+### UT01: JWT validation (R1.1)
 
-### SYS01 detailed procedure
+Objective: Verify JWT validation (R1.1).
 
-Objective: verify a user can complete the designed workflow through the browser. Executed coverage is recorded in the results document. Resources: local API, frontend, PostgreSQL, admin/manager and member accounts.
+Notes: 4 named/parameterized unit tests; source `backend/src/auth/auth.service.spec.ts` in Appendix A; no database required.
 
-| Step | Operator action                                         | Purpose                      | Expected result                           |
-| ---- | ------------------------------------------------------- | ---------------------------- | ----------------------------------------- |
-| 1    | Register a member and note their email                  | Establish member identity    | Dashboard loads; no management controls   |
-| 2    | Sign in as admin or manager; create a project           | Start managed work           | Project appears in My projects            |
-| 3    | Open project and select the member's email              | Establish allowed assignment | Saved confirmation                        |
-| 4    | Create a task with title, selected member, and due date | Assign work                  | To Do task appears with entered values    |
-| 5    | Sign in as member and open dashboard                    | Verify personal visibility   | Assigned task and correct To Do count     |
-| 6    | Change to In Progress, then Done                        | Verify status contract       | Saved status and summary count update     |
-| 7    | Sign out; refresh                                       | Verify session boundary      | Sign-in screen; no protected data remains |
+Test No.: UT01
 
-### User picker regression cases
+Current Status: Passed
 
-Verify that Admin/Project Manager can load email options, Team Members receive 403 for the global directory, unauthenticated requests receive 401, and responses contain only id/email/role. Verify bounded pagination and that project lists exclude nonmembers, deny outsider reads, and include a user after membership is added. These ten cases are automated in the user selection lists group. In the browser, check Add a member, Create a task, task reassignment, and admin role dropdowns. UUIDs remain API values and are never manually entered.
+Test title: JWT validation (R1.1)
+
+Testing approach: Isolated Jest unit tests.
+
+| Step N | Operator action                                                                                     | Purpose                                      | Expected results                                                                | Comments           |
+| ------ | --------------------------------------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------- | ------------------ |
+| 1      | Run `npm test` for `backend/src/auth/auth.service.spec.ts`                                          | Execute isolated contract checks             | Suite completes without failed assertions                                       | Recorded execution |
+| 2      | Validate signed tokens with valid expiry, expired expiry, wrong signing key, and unknown OWNER role | Evaluate positive and negative preconditions | Valid token returns actor identity; the other three raise UnauthorizedException | Recorded execution |
+
+Concluding remarks: All 4 tests passed in the recorded execution.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: 2026-10-27
+
+Completion classification: Pass
+
+### UT02: Authorization policy (R1.1 / R2.1 / R3.1)
+
+Objective: Verify Authorization policy (R1.1 / R2.1 / R3.1).
+
+Notes: 11 named/parameterized unit tests; source `backend/src/common/policy.service.spec.ts` in Appendix A; no database required.
+
+Test No.: UT02
+
+Current Status: Passed
+
+Test title: Authorization policy (R1.1 / R2.1 / R3.1)
+
+Testing approach: Isolated Jest unit tests.
+
+| Step N | Operator action                                                                                                                                  | Purpose                                      | Expected results                                                                                       | Comments           |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------ |
+| 1      | Run `npm test` for `backend/src/common/policy.service.spec.ts`                                                                                   | Execute isolated contract checks             | Suite completes without failed assertions                                                              | Recorded execution |
+| 2      | Exercise management, administrator, and task-editor policies with ADMIN, PROJECT_MANAGER, assigned member, unrelated member, and unassigned task | Evaluate positive and negative preconditions | Only permitted roles or the assigned member pass; all disallowed combinations raise ForbiddenException | Recorded execution |
+
+Concluding remarks: All 11 tests passed in the recorded execution.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: 2026-10-27
+
+Completion classification: Pass
+
+### UT03: Assignment precondition (R3.1)
+
+Objective: Verify Assignment precondition (R3.1).
+
+Notes: 3 named/parameterized unit tests; source `backend/src/tasks/tasks.service.spec.ts` in Appendix A; no database required.
+
+Test No.: UT03
+
+Current Status: Passed
+
+Test title: Assignment precondition (R3.1)
+
+Testing approach: Isolated Jest unit tests.
+
+| Step N | Operator action                                                                                    | Purpose                                      | Expected results                                                                                | Comments           |
+| ------ | -------------------------------------------------------------------------------------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------ |
+| 1      | Run `npm test` for `backend/src/tasks/tasks.service.spec.ts`                                       | Execute isolated contract checks             | Suite completes without failed assertions                                                       | Recorded execution |
+| 2      | Mock project membership true and false; assign new-member to task; inspect repository update calls | Evaluate positive and negative preconditions | Member assignment updates assigneeId; nonmember raises BadRequestException and causes no update | Recorded execution |
+
+Concluding remarks: All 3 tests passed in the recorded execution.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: 2026-10-27
+
+Completion classification: Pass
+
+### TC01: Register safely, R1.1 / 1,4,7
+
+Objective: Verify Register safely, R1.1 / 1,4,7.
+
+Notes: 2 named/parameterized tests in `backend/test/system.e2e-spec.ts` (Appendix A.4); common fixtures apply.
+
+Test No.: TC01
+
+Current Status: Passed
+
+Test title: Register safely, R1.1 / 1,4,7
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                | Purpose                                                | Expected results                                          | Comments           |
+| ------ | -------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test                              | Recorded execution |
+| 2      | POST email/password; then inspect response and stored row      | Exercise the documented contract and boundary          | 201; Team Member; no hash in response; stored bcrypt hash | Recorded execution |
+
+Concluding remarks: All 2 mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: 2026-10-27
+
+Completion classification: Pass
+
+### TC02: Reject invalid registration, R1.1
+
+Objective: Verify Reject invalid registration, R1.1.
+
+Notes: 2 named/parameterized tests in `backend/test/system.e2e-spec.ts` (Appendix A.4); common fixtures apply.
+
+Test No.: TC02
+
+Current Status: Passed
+
+Test title: Reject invalid registration, R1.1
+
+Testing approach: HTTP boundary.
+
+| Step N | Operator action                                                                                        | Purpose                                                | Expected results                                           | Comments           |
+| ------ | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ | ---------------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database                                         | Initialize actual migration, application, and fixtures | Suite runs against epms_test                               | Recorded execution |
+| 2      | Submit existing email MEMBER@EXAMPLE.COM with surrounding spaces; submit a new account with role ADMIN | Exercise the documented contract and boundary          | 409 for normalized duplicate; 400 for client-supplied role | Recorded execution |
+
+Concluding remarks: All 2 mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: 2026-10-27
+
+Completion classification: Pass
+
+### TC03: Authenticate, R1.1 / 2,3,5,6,10
+
+Objective: Verify Authenticate, R1.1 / 2,3,5,6,10.
+
+Notes: 5 named/parameterized tests in `backend/test/system.e2e-spec.ts` (Appendix A.4); common fixtures apply.
+
+Test No.: TC03
+
+Current Status: Passed
+
+Test title: Authenticate, R1.1 / 2,3,5,6,10
+
+Testing approach: HTTP.
+
+| Step N | Operator action                                                                    | Purpose                                                | Expected results                                                                 | Comments           |
+| ------ | ---------------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database                     | Initialize actual migration, application, and fixtures | Suite runs against epms_test                                                     | Recorded execution |
+| 2      | Login with correct/wrong password; call protected route without/with invalid token | Exercise the documented contract and boundary          | Correct credentials return token; invalid credentials/token 401; invalid DTO 400 | Recorded execution |
+
+Concluding remarks: All 5 mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: 2026-10-27
+
+Completion classification: Pass
+
+### TC04: Role assignment, R1.1 / 11,20
+
+Objective: Verify Role assignment, R1.1 / 11,20.
+
+Notes: 3 named/parameterized tests in `backend/test/system.e2e-spec.ts` (Appendix A.4); common fixtures apply.
+
+Test No.: TC04
+
+Current Status: Passed
+
+Test title: Role assignment, R1.1 / 11,20
+
+Testing approach: HTTP sequence.
+
+| Step N | Operator action                                                           | Purpose                                                | Expected results                                                   | Comments           |
+| ------ | ------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------ | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database            | Initialize actual migration, application, and fixtures | Suite runs against epms_test                                       | Recorded execution |
+| 2      | Admin sets member to PM; sign in again; repeat as PM or with unknown role | Exercise the documented contract and boundary          | New token permits project creation; PM gets 403; bad role gets 400 | Recorded execution |
+
+Concluding remarks: All 3 mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: 2026-10-27
+
+Completion classification: Pass
+
+### TC05: Atomic project creation, R2.1 / 12,16
+
+Objective: Verify Atomic project creation, R2.1 / 12,16.
+
+Notes: 3 named/parameterized tests in `backend/test/system.e2e-spec.ts` (Appendix A.4); common fixtures apply.
+
+Test No.: TC05
+
+Current Status: Passed
+
+Test title: Atomic project creation, R2.1 / 12,16
+
+Testing approach: HTTP + real rollback.
+
+| Step N | Operator action                                                          | Purpose                                                | Expected results                                                      | Comments           |
+| ------ | ------------------------------------------------------------------------ | ------------------------------------------------------ | --------------------------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database           | Initialize actual migration, application, and fixtures | Suite runs against epms_test                                          | Recorded execution |
+| 2      | Manager creates project; inspect membership; force second insert to fail | Exercise the documented contract and boundary          | Project+membership persist together; forced failure leaves no project | Recorded execution |
+
+Concluding remarks: All 3 mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: 2026-10-27
+
+Completion classification: Pass
+
+### TC06: Project list visibility, R2.1 / 14,18,29
+
+Objective: Verify Project list visibility, R2.1 / 14,18,29.
+
+Notes: 3 named/parameterized tests in `backend/test/system.e2e-spec.ts` (Appendix A.4); common fixtures apply.
+
+Test No.: TC06
+
+Current Status: Passed
+
+Test title: Project list visibility, R2.1 / 14,18,29
+
+Testing approach: HTTP + boundary.
+
+| Step N | Operator action                                                | Purpose                                                | Expected results                                          | Comments           |
+| ------ | -------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test                              | Recorded execution |
+| 2      | List as member and outsider; submit excessive limit            | Exercise the documented contract and boundary          | Only own memberships; outsider empty; excessive limit 400 | Recorded execution |
+
+Concluding remarks: All 3 mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: 2026-10-27
+
+Completion classification: Pass
+
+### TC07: Project editing, R2.1 / 13,17
+
+Objective: Verify Project editing, R2.1 / 13,17.
+
+Notes: 7 named/parameterized tests in `backend/test/system.e2e-spec.ts` (Appendix A.4); common fixtures apply.
+
+Test No.: TC07
+
+Current Status: Passed
+
+Test title: Project editing, R2.1 / 13,17
+
+Testing approach: HTTP.
+
+| Step N | Operator action                                                      | Purpose                                                | Expected results                                                | Comments           |
+| ------ | -------------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database       | Initialize actual migration, application, and fixtures | Suite runs against epms_test                                    | Recorded execution |
+| 2      | Manager updates name/status/date; member repeats; invalid/missing ID | Exercise the documented contract and boundary          | Saved values; member 403; invalid UUID 400; missing project 404 | Recorded execution |
+
+Concluding remarks: All 7 mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: 2026-10-27
+
+Completion classification: Pass
+
+### TC08: Membership, R2.1 / 15,19
+
+Objective: Verify Membership, R2.1 / 15,19.
+
+Notes: 2 named/parameterized tests in `backend/test/system.e2e-spec.ts` (Appendix A.4); common fixtures apply.
+
+Test No.: TC08
+
+Current Status: Passed
+
+Test title: Membership, R2.1 / 15,19
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                | Purpose                                                | Expected results                               | Comments           |
+| ------ | -------------------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test                   | Recorded execution |
+| 2      | Manager adds same member twice; member attempts addition       | Exercise the documented contract and boundary          | Exactly one membership; unauthorized actor 403 | Recorded execution |
+
+Concluding remarks: All 2 mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: 2026-10-27
+
+Completion classification: Pass
+
+### TC09: Task creation, R3.1 / 21,25
+
+Objective: Verify Task creation, R3.1 / 21,25.
+
+Notes: 2 named/parameterized tests in `backend/test/system.e2e-spec.ts` (Appendix A.4); common fixtures apply.
+
+Test No.: TC09
+
+Current Status: Passed
+
+Test title: Task creation, R3.1 / 21,25
+
+Testing approach: HTTP.
+
+| Step N | Operator action                                                | Purpose                                                | Expected results                | Comments           |
+| ------ | -------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test    | Recorded execution |
+| 2      | Manager creates task; Team Member attempts creation            | Exercise the documented contract and boundary          | TODO task persisted; member 403 | Recorded execution |
+
+Concluding remarks: All 2 mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: 2026-10-27
+
+Completion classification: Pass
+
+### TC10: Assignment invariant, R3.1 / 22,26,29
+
+Objective: Verify Assignment invariant, R3.1 / 22,26,29.
+
+Notes: 3 named/parameterized tests in `backend/test/system.e2e-spec.ts` (Appendix A.4); common fixtures apply.
+
+Test No.: TC10
+
+Current Status: Passed
+
+Test title: Assignment invariant, R3.1 / 22,26,29
+
+Testing approach: Unit + HTTP + database.
+
+| Step N | Operator action                                                      | Purpose                                                | Expected results                             | Comments           |
+| ------ | -------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database       | Initialize actual migration, application, and fixtures | Suite runs against epms_test                 | Recorded execution |
+| 2      | Assign outsider; inspect previous assignee; add membership and retry | Exercise the documented contract and boundary          | First 400 and unchanged row; second succeeds | Recorded execution |
+
+Concluding remarks: All 3 mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: 2026-10-27
+
+Completion classification: Pass
+
+### TC11: Deadline validation, R3.1 / 23,27
+
+Objective: Verify Deadline validation, R3.1 / 23,27.
+
+Notes: 5 named/parameterized tests in `backend/test/system.e2e-spec.ts` (Appendix A.4); common fixtures apply.
+
+Test No.: TC11
+
+Current Status: Passed
+
+Test title: Deadline validation, R3.1 / 23,27
+
+Testing approach: HTTP boundary.
+
+| Step N | Operator action                                                    | Purpose                                                | Expected results                                        | Comments           |
+| ------ | ------------------------------------------------------------------ | ------------------------------------------------------ | ------------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database     | Initialize actual migration, application, and fixtures | Suite runs against epms_test                            | Recorded execution |
+| 2      | Set 2026-12-01; try 2026-02-30, words, timestamp; repeat as member | Exercise the documented contract and boundary          | Calendar date persisted; invalid values 400; member 403 | Recorded execution |
+
+Concluding remarks: All 5 mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: 2026-10-27
+
+Completion classification: Pass
+
+### TC12: Status permission, R3.1 / 24,28
+
+Objective: Verify Status permission, R3.1 / 24,28.
+
+Notes: 3 named/parameterized tests in `backend/test/system.e2e-spec.ts` (Appendix A.4); common fixtures apply.
+
+Test No.: TC12
+
+Current Status: Passed
+
+Test title: Status permission, R3.1 / 24,28
+
+Testing approach: Unit + HTTP.
+
+| Step N | Operator action                                                                  | Purpose                                                | Expected results                                            | Comments           |
+| ------ | -------------------------------------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database                   | Initialize actual migration, application, and fixtures | Suite runs against epms_test                                | Recorded execution |
+| 2      | Assignee changes IN_PROGRESS then DONE; unrelated member repeats; send CANCELLED | Exercise the documented contract and boundary          | Valid updates succeed; other member 403; unknown status 400 | Recorded execution |
+
+Concluding remarks: All 3 mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: 2026-10-27
+
+Completion classification: Pass
+
+### TC13: Project task visibility, R3.1
+
+Objective: Verify Project task visibility, R3.1.
+
+Notes: 1 named/parameterized tests in `backend/test/system.e2e-spec.ts` (Appendix A.4); common fixtures apply.
+
+Test No.: TC13
+
+Current Status: Passed
+
+Test title: Project task visibility, R3.1
+
+Testing approach: HTTP.
+
+| Step N | Operator action                                                | Purpose                                                | Expected results             | Comments           |
+| ------ | -------------------------------------------------------------- | ------------------------------------------------------ | ---------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test | Recorded execution |
+| 2      | Outsider requests project task list                            | Exercise the documented contract and boundary          | 403                          | Recorded execution |
+
+Concluding remarks: All 1 mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: 2026-10-27
+
+Completion classification: Pass
+
+### TC14: Personal dashboard, R4.1 / 30–37
+
+Objective: Verify Personal dashboard, R4.1 / 30–37.
+
+Notes: 3 named/parameterized tests in `backend/test/system.e2e-spec.ts` (Appendix A.4); common fixtures apply.
+
+Test No.: TC14
+
+Current Status: Passed
+
+Test title: Personal dashboard, R4.1 / 30–37
+
+Testing approach: HTTP.
+
+| Step N | Operator action                                                                       | Purpose                                                | Expected results                                                                 | Comments           |
+| ------ | ------------------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database                        | Initialize actual migration, application, and fixtures | Suite runs against epms_test                                                     | Recorded execution |
+| 2      | Request dashboard with another userId; request summary and assigned tasks as outsider | Exercise the documented contract and boundary          | Extra identity selector 400; empty account has zero counts and no assigned tasks | Recorded execution |
+
+Concluding remarks: All 3 mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: 2026-10-27
+
+Completion classification: Pass
+
+### TC15: Summary across pages, R4.1 / 31,37
+
+Objective: Verify Summary across pages, R4.1 / 31,37.
+
+Notes: 1 named/parameterized tests in `backend/test/system.e2e-spec.ts` (Appendix A.4); common fixtures apply.
+
+Test No.: TC15
+
+Current Status: Passed
+
+Test title: Summary across pages, R4.1 / 31,37
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                | Purpose                                                | Expected results                       | Comments           |
+| ------ | -------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test           | Recorded execution |
+| 2      | Create 52 assigned TODO tasks and read summary                 | Exercise the documented contract and boundary          | todo=52 regardless of 50-row list page | Recorded execution |
+
+Concluding remarks: All 1 mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: 2026-10-27
+
+Completion classification: Pass
+
+### TC16: Storage invariants, R3.1
+
+Objective: Verify Storage invariants, R3.1.
+
+Notes: 2 named/parameterized tests in `backend/test/system.e2e-spec.ts` (Appendix A.4); common fixtures apply.
+
+Test No.: TC16
+
+Current Status: Passed
+
+Test title: Storage invariants, R3.1
+
+Testing approach: Database integration.
+
+| Step N | Operator action                                                | Purpose                                                | Expected results              | Comments           |
+| ------ | -------------------------------------------------------------- | ------------------------------------------------------ | ----------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test  | Recorded execution |
+| 2      | Direct SQL attempts nonmember assignee and invalid status      | Exercise the documented contract and boundary          | PostgreSQL FK/check rejection | Recorded execution |
+
+Concluding remarks: All 2 mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: 2026-10-27
+
+Completion classification: Pass
+
+### TC17: Management user directory (R1.1 / R2.1)
+
+Objective: Verify Management user directory (R1.1 / R2.1).
+
+Notes: 1 named/parameterized tests in `backend/test/system.e2e-spec.ts` (Appendix A.4); common fixtures apply.
+
+Test No.: TC17
+
+Current Status: Passed
+
+Test title: Management user directory (R1.1 / R2.1)
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                | Purpose                                                | Expected results                                             | Comments           |
+| ------ | -------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------ | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test                                 | Recorded execution |
+| 2      | GET /users as manager                                          | Exercise the documented contract and boundary          | 200; profiles sorted by email, containing only id/email/role | Recorded execution |
+
+Concluding remarks: All 1 mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: 2026-10-27
+
+Completion classification: Pass
+
+### TC18: Administrator directory access (R1.1 / R2.1)
+
+Objective: Verify Administrator directory access (R1.1 / R2.1).
+
+Notes: 1 named/parameterized tests in `backend/test/system.e2e-spec.ts` (Appendix A.4); common fixtures apply.
+
+Test No.: TC18
+
+Current Status: Passed
+
+Test title: Administrator directory access (R1.1 / R2.1)
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                | Purpose                                                | Expected results             | Comments           |
+| ------ | -------------------------------------------------------------- | ------------------------------------------------------ | ---------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test | Recorded execution |
+| 2      | GET /users as administrator                                    | Exercise the documented contract and boundary          | 200                          | Recorded execution |
+
+Concluding remarks: All 1 mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: 2026-10-27
+
+Completion classification: Pass
+
+### TC19: Member directory restriction (R1.1 / R2.1)
+
+Objective: Verify Member directory restriction (R1.1 / R2.1).
+
+Notes: 1 named/parameterized tests in `backend/test/system.e2e-spec.ts` (Appendix A.4); common fixtures apply.
+
+Test No.: TC19
+
+Current Status: Passed
+
+Test title: Member directory restriction (R1.1 / R2.1)
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                | Purpose                                                | Expected results             | Comments           |
+| ------ | -------------------------------------------------------------- | ------------------------------------------------------ | ---------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test | Recorded execution |
+| 2      | GET /users as Team Member                                      | Exercise the documented contract and boundary          | 403                          | Recorded execution |
+
+Concluding remarks: All 1 mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: 2026-10-27
+
+Completion classification: Pass
+
+### TC20: Directory authentication (R1.1 / R2.1)
+
+Objective: Verify Directory authentication (R1.1 / R2.1).
+
+Notes: 1 named/parameterized tests in `backend/test/system.e2e-spec.ts` (Appendix A.4); common fixtures apply.
+
+Test No.: TC20
+
+Current Status: Passed
+
+Test title: Directory authentication (R1.1 / R2.1)
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                | Purpose                                                | Expected results             | Comments           |
+| ------ | -------------------------------------------------------------- | ------------------------------------------------------ | ---------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test | Recorded execution |
+| 2      | GET /users without token                                       | Exercise the documented contract and boundary          | 401                          | Recorded execution |
+
+Concluding remarks: All 1 mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: 2026-10-27
+
+Completion classification: Pass
+
+### TC21: Directory pagination (R1.1 / R2.1)
+
+Objective: Verify Directory pagination (R1.1 / R2.1).
+
+Notes: 1 named/parameterized tests in `backend/test/system.e2e-spec.ts` (Appendix A.4); common fixtures apply.
+
+Test No.: TC21
+
+Current Status: Passed
+
+Test title: Directory pagination (R1.1 / R2.1)
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                | Purpose                                                | Expected results                             | Comments           |
+| ------ | -------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test                 | Recorded execution |
+| 2      | GET /users?offset=1&limit=1 as manager                         | Exercise the documented contract and boundary          | 200; exactly the manager fixture is returned | Recorded execution |
+
+Concluding remarks: All 1 mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: 2026-10-27
+
+Completion classification: Pass
+
+### TC22: Directory limit validation (R1.1 / R2.1)
+
+Objective: Verify Directory limit validation (R1.1 / R2.1).
+
+Notes: 1 named/parameterized tests in `backend/test/system.e2e-spec.ts` (Appendix A.4); common fixtures apply.
+
+Test No.: TC22
+
+Current Status: Passed
+
+Test title: Directory limit validation (R1.1 / R2.1)
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                | Purpose                                                | Expected results             | Comments           |
+| ------ | -------------------------------------------------------------- | ------------------------------------------------------ | ---------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test | Recorded execution |
+| 2      | GET /users?limit=101 as manager                                | Exercise the documented contract and boundary          | 400                          | Recorded execution |
+
+Concluding remarks: All 1 mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: 2026-10-27
+
+Completion classification: Pass
+
+### TC23: Project member selection (R1.1 / R2.1)
+
+Objective: Verify Project member selection (R1.1 / R2.1).
+
+Notes: 1 named/parameterized tests in `backend/test/system.e2e-spec.ts` (Appendix A.4); common fixtures apply.
+
+Test No.: TC23
+
+Current Status: Passed
+
+Test title: Project member selection (R1.1 / R2.1)
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                | Purpose                                                | Expected results                                   | Comments           |
+| ------ | -------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test                       | Recorded execution |
+| 2      | GET /projects/:id/members as manager                           | Exercise the documented contract and boundary          | 200; only manager and member fixtures are returned | Recorded execution |
+
+Concluding remarks: All 1 mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: 2026-10-27
+
+Completion classification: Pass
+
+### TC24: Safe member profiles (R1.1 / R2.1)
+
+Objective: Verify Safe member profiles (R1.1 / R2.1).
+
+Notes: 1 named/parameterized tests in `backend/test/system.e2e-spec.ts` (Appendix A.4); common fixtures apply.
+
+Test No.: TC24
+
+Current Status: Passed
+
+Test title: Safe member profiles (R1.1 / R2.1)
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                | Purpose                                                | Expected results                              | Comments           |
+| ------ | -------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test                  | Recorded execution |
+| 2      | GET /projects/:id/members as project member                    | Exercise the documented contract and boundary          | 200; each profile contains only id/email/role | Recorded execution |
+
+Concluding remarks: All 1 mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: 2026-10-27
+
+Completion classification: Pass
+
+### TC25: Project directory isolation (R1.1 / R2.1)
+
+Objective: Verify Project directory isolation (R1.1 / R2.1).
+
+Notes: 1 named/parameterized tests in `backend/test/system.e2e-spec.ts` (Appendix A.4); common fixtures apply.
+
+Test No.: TC25
+
+Current Status: Passed
+
+Test title: Project directory isolation (R1.1 / R2.1)
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                | Purpose                                                | Expected results             | Comments           |
+| ------ | -------------------------------------------------------------- | ------------------------------------------------------ | ---------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test | Recorded execution |
+| 2      | GET /projects/:id/members as outsider                          | Exercise the documented contract and boundary          | 403                          | Recorded execution |
+
+Concluding remarks: All 1 mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: 2026-10-27
+
+Completion classification: Pass
+
+### TC26: Membership selection refresh (R1.1 / R2.1)
+
+Objective: Verify Membership selection refresh (R1.1 / R2.1).
+
+Notes: 1 named/parameterized tests in `backend/test/system.e2e-spec.ts` (Appendix A.4); common fixtures apply.
+
+Test No.: TC26
+
+Current Status: Passed
+
+Test title: Membership selection refresh (R1.1 / R2.1)
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                       | Purpose                                                | Expected results                   | Comments           |
+| ------ | --------------------------------------------------------------------- | ------------------------------------------------------ | ---------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database        | Initialize actual migration, application, and fixtures | Suite runs against epms_test       | Recorded execution |
+| 2      | Add outsider with POST /projects/:id/members; GET the project members | Exercise the documented contract and boundary          | 201 then 200; outsider is included | Recorded execution |
+
+Concluding remarks: All 1 mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: 2026-10-27
+
+Completion classification: Pass
+
+### SYS01: Two-account browser workflow
+
+Objective: Verify Two-account browser workflow (R1.1–R4.1).
+
+Notes: Running local frontend, backend, and database; accounts and memberships appropriate to each step; setup procedure in docs/setup.md.
+
+Test No.: SYS01
+
+Current Status: Pending
+
+Test title: Two-account browser workflow
+
+Testing approach: Manual browser system testing.
+
+| Step N | Operator action                                                       | Purpose                 | Expected results                              | Comments                    |
+| ------ | --------------------------------------------------------------------- | ----------------------- | --------------------------------------------- | --------------------------- |
+| 1      | Register a new member and record email                                | Establish account       | Dashboard loads with member controls          | Full procedure not recorded |
+| 2      | Sign in as manager; create a project                                  | Create managed work     | Project appears in My projects                | Full procedure not recorded |
+| 3      | Open project and add the registered member through the email selector | Establish membership    | Member appears in project member list         | Full procedure not recorded |
+| 4      | Create task with title, selected member, and due date                 | Assign work             | To Do task shows the supplied values          | Full procedure not recorded |
+| 5      | Sign in as member and open dashboard                                  | Check personal scope    | Assigned task and To Do count are visible     | Full procedure not recorded |
+| 6      | Change task to In Progress, then Done                                 | Exercise status updates | Saved state and summary count update          | Full procedure not recorded |
+| 7      | Sign out and refresh                                                  | Check session boundary  | Sign-in screen appears without protected data | Full procedure not recorded |
+
+Concluding remarks: The complete two-account sequence is not recorded. Manager-only interactions are recorded under SYS04.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: Not recorded
+
+Completion classification: Incomplete
+
+### SYS02: Browser membership and assignee selection
+
+Objective: Verify Browser membership and assignee selection (R2.1 / R3.1).
+
+Notes: Running local frontend, backend, and database; accounts and memberships appropriate to each step; setup procedure in docs/setup.md.
+
+Test No.: SYS02
+
+Current Status: Pending
+
+Test title: Browser membership and assignee selection
+
+Testing approach: Manual browser system testing.
+
+| Step N | Operator action                                              | Purpose                        | Expected results                               | Comments                    |
+| ------ | ------------------------------------------------------------ | ------------------------------ | ---------------------------------------------- | --------------------------- |
+| 1      | Sign in as manager; open project with a registered nonmember | Establish initial scope        | Nonmember is absent from task assignee options | Full procedure not recorded |
+| 2      | Select that user in Add a member and save                    | Add membership                 | User appears in the project member list        | Full procedure not recorded |
+| 3      | Open task creation and reassignment selectors                | Refresh assignment eligibility | New member is selectable by email              | Full procedure not recorded |
+| 4      | Assign task to the new member and reload                     | Verify persistence             | Selected email remains the assignee            | Full procedure not recorded |
+
+Concluding remarks: API membership and picker cases pass; the complete browser transition is not recorded.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: Not recorded
+
+Completion classification: Incomplete
+
+### SYS03: macOS and Windows local setup
+
+Objective: Verify macOS and Windows local setup (Cross-platform operation).
+
+Notes: Running local frontend, backend, and database; accounts and memberships appropriate to each step; setup procedure in docs/setup.md.
+
+Test No.: SYS03
+
+Current Status: Pending
+
+Test title: macOS and Windows local setup
+
+Testing approach: Manual cross-platform setup and system testing.
+
+| Step N | Operator action                                                               | Purpose                        | Expected results                                                    | Comments                    |
+| ------ | ----------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------- | --------------------------- |
+| 1      | On a fresh macOS and Windows checkout, execute the repository setup procedure | Prepare supported environments | Dependencies, configuration, database, migration, and seed complete | Full procedure not recorded |
+| 2      | Run npm run check and npm run test:integration against epms_test              | Check reproducibility          | Formatting, lint, builds and automated tests pass                   | Full procedure not recorded |
+| 3      | Start backend and frontend; execute SYS01                                     | Check local operation          | Browser workflow succeeds on both operating systems                 | Full procedure not recorded |
+
+Concluding remarks: macOS native PostgreSQL and Ubuntu CI execution are recorded. Windows and local Docker Compose execution are not verified.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: Not recorded
+
+Completion classification: Incomplete
+
+### SYS04: Manager browser workflow
+
+Objective: Verify Manager browser workflow (R1.1–R4.1).
+
+Notes: Running local frontend, backend, and database; accounts and memberships appropriate to each step; setup procedure in docs/setup.md.
+
+Test No.: SYS04
+
+Current Status: Passed
+
+Test title: Manager browser workflow
+
+Testing approach: Manual browser system testing.
+
+| Step N | Operator action                                                | Purpose                  | Expected results                           | Comments           |
+| ------ | -------------------------------------------------------------- | ------------------------ | ------------------------------------------ | ------------------ |
+| 1      | Sign in as manager                                             | Authenticate             | Dashboard opens                            | Recorded execution |
+| 2      | Create a project and a task assigned to the manager membership | Create assigned work     | Project and task are saved                 | Recorded execution |
+| 3      | Mark task Done and view dashboard                              | Check completion summary | Task shows Done; dashboard Done count is 1 | Recorded execution |
+
+Concluding remarks: Observed in Chrome. Project and dashboard screenshots in results.md predate the grayscale theme and email-picker changes.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: 2026-10-27
+
+Completion classification: Pass
+
+### SYS05: Existing assignee email display
+
+Objective: Verify Existing assignee email display (R3.1).
+
+Notes: Running local frontend, backend, and database; accounts and memberships appropriate to each step; setup procedure in docs/setup.md.
+
+Test No.: SYS05
+
+Current Status: Passed
+
+Test title: Existing assignee email display
+
+Testing approach: Manual browser system testing.
+
+| Step N | Operator action                         | Purpose                  | Expected results                        | Comments           |
+| ------ | --------------------------------------- | ------------------------ | --------------------------------------- | ------------------ |
+| 1      | Open the existing Project X task screen | Inspect saved assignment | Existing assignee appears as an email   | Recorded execution |
+| 2      | Inspect the assignment selector         | Check selection state    | Existing assignee is selected correctly | Recorded execution |
+
+Concluding remarks: Read-only browser observation; this case does not establish that a new assignment was saved.
+
+Testing Team: Team 2; individual testing members and lead not recorded.
+
+Date Completed: 2026-10-27
+
+Completion classification: Pass
+
+## Appendix A: Test source files
+
+Source from implementation commit `bd13425`, with blank-line formatting updated for readability. These four files define all 75 automated tests referenced above.
+
+### A.1: backend/src/auth/auth.service.spec.ts
+
+```typescript
+import { UnauthorizedException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { JwtService } from '@nestjs/jwt';
+import { UsersService } from '../users/users.service';
+import { Role } from '../common/types';
+import { AuthService } from './auth.service';
+
+/** Verify real signatures and expiration without HTTP or database setup. */
+describe('contract 3 token validation', () => {
+	const secret = 'unit-test-only-secret-more-than-32-characters';
+	const jwt = new JwtService();
+	const auth = new AuthService({} as UsersService, jwt, new ConfigService({ JWT_SECRET: secret }));
+	const claims = { sub: 'user-id', email: 'member@example.com', role: Role.TEAM_MEMBER };
+	test('accepts a signed, unexpired token', async () => {
+		const token = await jwt.signAsync(claims, { secret, expiresIn: '1h' });
+		await expect(auth.validateToken(token)).resolves.toEqual({
+			userId: claims.sub,
+			email: claims.email,
+			role: claims.role,
+		});
+	});
+
+	test('rejects an expired token', async () => {
+		const token = await jwt.signAsync({ ...claims, exp: 1 }, { secret });
+		await expect(auth.validateToken(token)).rejects.toThrow(UnauthorizedException);
+	});
+
+	test('rejects a token signed with a different key', async () => {
+		const token = await jwt.signAsync(claims, { secret: 'another-test-key', expiresIn: '1h' });
+		await expect(auth.validateToken(token)).rejects.toThrow(UnauthorizedException);
+	});
+
+	test('rejects an unknown role even in a signed token', async () => {
+		const token = await jwt.signAsync({ ...claims, role: 'OWNER' }, { secret, expiresIn: '1h' });
+		await expect(auth.validateToken(token)).rejects.toThrow(UnauthorizedException);
+	});
+});
+```
+
+### A.2: backend/src/common/policy.service.spec.ts
+
+```typescript
+import { ForbiddenException } from '@nestjs/common';
+import { PolicyService } from './policy.service';
+import { Actor, Role } from './types';
+
+const policy = new PolicyService();
+
+const actor = (role: Role): Actor => ({ userId: 'member-id', email: 'member@example.com', role });
+
+describe('management contracts', () => {
+	test.each([Role.ADMIN, Role.PROJECT_MANAGER])(
+		'allows %s to manage projects and tasks',
+		(role) => {
+			expect(() => policy.requireManager(actor(role))).not.toThrow();
+		},
+	);
+
+	test('rejects Team Members from management', () => {
+		expect(() => policy.requireManager(actor(Role.TEAM_MEMBER))).toThrow(ForbiddenException);
+	});
+});
+
+describe('contract 28 status permission', () => {
+	test('allows the assigned member', () => {
+		expect(() => policy.requireTaskEditor(actor(Role.TEAM_MEMBER), 'member-id')).not.toThrow();
+	});
+
+	test('rejects an unrelated member', () => {
+		expect(() => policy.requireTaskEditor(actor(Role.TEAM_MEMBER), 'other-id')).toThrow(
+			ForbiddenException,
+		);
+	});
+
+	test('rejects a member editing an unassigned task', () => {
+		expect(() => policy.requireTaskEditor(actor(Role.TEAM_MEMBER), null)).toThrow(
+			ForbiddenException,
+		);
+	});
+
+	test.each([Role.ADMIN, Role.PROJECT_MANAGER])(
+		'allows %s to update an unassigned task',
+		(role) => {
+			expect(() => policy.requireTaskEditor(actor(role), null)).not.toThrow();
+		},
+	);
+});
+
+describe('contract 20 role assignment', () => {
+	test('allows administrators', () => {
+		expect(() => policy.requireAdmin(actor(Role.ADMIN))).not.toThrow();
+	});
+
+	test.each([Role.PROJECT_MANAGER, Role.TEAM_MEMBER])('rejects %s', (role) => {
+		expect(() => policy.requireAdmin(actor(role))).toThrow(ForbiddenException);
+	});
+});
+```
+
+### A.3: backend/src/tasks/tasks.service.spec.ts
+
+```typescript
+import { BadRequestException } from '@nestjs/common';
+import { Repository } from 'typeorm';
+import { TasksService } from './tasks.service';
+import { Task } from './task.entity';
+import { ProjectsService } from '../projects/projects.service';
+import { UsersService } from '../users/users.service';
+import { PolicyService } from '../common/policy.service';
+import { Role, TaskStatus } from '../common/types';
+
+/** Mocks isolate the membership rule from PostgreSQL and HTTP. */
+describe('contract 26 task assignment', () => {
+	const actor = { userId: 'manager', email: 'manager@example.com', role: Role.PROJECT_MANAGER };
+	const task = {
+		id: 'task',
+		projectId: 'project',
+		assigneeId: 'old-member',
+		status: TaskStatus.TODO,
+	};
+	const repository = { findOneBy: jest.fn(), update: jest.fn() };
+	const projects = { isMember: jest.fn() };
+	const users = { findById: jest.fn() };
+	const service = new TasksService(
+		repository as unknown as Repository<Task>,
+		projects as unknown as ProjectsService,
+		users as unknown as UsersService,
+		new PolicyService(),
+	);
+	beforeEach(() => {
+		jest.resetAllMocks();
+		repository.findOneBy.mockResolvedValue({ ...task });
+		users.findById.mockResolvedValue({ id: 'new-member' });
+	});
+
+	test('stores a project member as the assignee', async () => {
+		projects.isMember.mockResolvedValue(true);
+		await service.assign('task', 'new-member', actor);
+		expect(repository.update).toHaveBeenCalledWith('task', { assigneeId: 'new-member' });
+	});
+
+	test('rejects a nonmember', async () => {
+		projects.isMember.mockResolvedValue(false);
+		await expect(service.assign('task', 'outsider', actor)).rejects.toThrow(BadRequestException);
+	});
+
+	test('does not write when the assignee is not a member', async () => {
+		projects.isMember.mockResolvedValue(false);
+		await service.assign('task', 'outsider', actor).catch(() => undefined);
+		expect(repository.update).not.toHaveBeenCalled();
+	});
+});
+```
+
+### A.4: backend/test/system.e2e-spec.ts
+
+```typescript
+import 'reflect-metadata';
+import { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { DataSource } from 'typeorm';
+import request from 'supertest';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { AppModule } from '../src/app.module';
+import { configureApp } from '../src/configure-app';
+import { User } from '../src/users/user.entity';
+import { Project, ProjectMember } from '../src/projects/project.entity';
+import { Task } from '../src/tasks/task.entity';
+import { Role, TaskStatus } from '../src/common/types';
+import { ProjectsService } from '../src/projects/projects.service';
+import { databaseOptions } from '../db/database.config';
+
+interface Account {
+	id: string;
+	email: string;
+	token: string;
+}
+
+let app: INestApplication;
+let database: DataSource;
+let manager: Account;
+let member: Account;
+let outsider: Account;
+let admin: Account;
+let projectId: string;
+let taskId: string;
+let fixtureUsers: User[];
+
+const password = 'Test-password-123';
+
+async function account(email: string, role = Role.TEAM_MEMBER): Promise<Account> {
+	const response = await request(app.getHttpServer())
+		.post('/auth/register')
+		.send({ email, password })
+		.expect(201);
+	const id = response.body.id as string;
+	// Test fixture only: public HTTP registration must never set a privileged role.
+	await database.getRepository(User).update(id, { role });
+	const login = await request(app.getHttpServer())
+		.post('/auth/login')
+		.send({ email, password })
+		.expect(200);
+
+	return { id, email, token: login.body.accessToken as string };
+}
+
+function api(method: 'get' | 'post' | 'patch', path: string, user = manager): request.Test {
+	return request(app.getHttpServer())[method](path).auth(user.token, { type: 'bearer' });
+}
+
+beforeAll(async () => {
+	await ConfigModule.forRoot();
+	const config = new ConfigService();
+	const url = config.getOrThrow<string>('TEST_DATABASE_URL');
+
+	// Fail closed: this suite resets data and may only use a database named epms_test.
+	if (new URL(url).pathname !== '/epms_test')
+		throw new Error('TEST_DATABASE_URL must target epms_test.');
+
+	process.env.DATABASE_URL = url;
+	process.env.JWT_SECRET = 'test-only-secret-with-more-than-32-characters';
+	process.env.FRONTEND_ORIGIN = 'http://localhost:5173';
+	const migrationDatabase = await new DataSource(databaseOptions(new ConfigService())).initialize();
+
+	try {
+		await migrationDatabase.runMigrations({ transaction: 'all' });
+	} finally {
+		await migrationDatabase.destroy();
+	}
+
+	const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
+	app = module.createNestApplication();
+	app.useLogger(false);
+	configureApp(app);
+	await app.init();
+	database = app.get(DataSource);
+	await database.query('TRUNCATE TABLE tasks, project_members, projects, users CASCADE');
+	manager = await account('manager@example.com', Role.PROJECT_MANAGER);
+	member = await account('member@example.com');
+	outsider = await account('outsider@example.com');
+	admin = await account('admin@example.com', Role.ADMIN);
+	fixtureUsers = await database
+		.getRepository(User)
+		.createQueryBuilder('user')
+		.addSelect('user.passwordHash')
+		.getMany();
+});
+
+beforeEach(async () => {
+	await database.query('TRUNCATE TABLE tasks, project_members, projects, users CASCADE');
+	await database.getRepository(User).insert(fixtureUsers);
+	const project = await api('post', '/projects').send({ name: 'Bridge inspection' }).expect(201);
+	projectId = project.body.id as string;
+	await api('post', `/projects/${projectId}/members`).send({ userId: member.id }).expect(201);
+	const task = await api('post', `/projects/${projectId}/tasks`)
+		.send({ title: 'Inspect supports', assigneeId: member.id, dueDate: '2026-11-20' })
+		.expect(201);
+	taskId = task.body.id as string;
+});
+
+afterAll(async () => {
+	if (app) await app.close();
+});
+
+describe('authentication and roles (contracts 1–11, 20)', () => {
+	test('registration returns a safe Team Member profile', async () => {
+		const result = await request(app.getHttpServer())
+			.post('/auth/register')
+			.send({ email: 'new@example.com', password })
+			.expect(201);
+		expect(result.body).toEqual({
+			id: expect.any(String),
+			email: 'new@example.com',
+			role: Role.TEAM_MEMBER,
+		});
+	});
+
+	test('stores a bcrypt hash rather than the password', async () => {
+		const rows: { password_hash: string }[] = await database.query(
+			'SELECT password_hash FROM users WHERE id=$1',
+			[member.id],
+		);
+		expect(rows[0].password_hash).toMatch(/^\$2[ab]\$/);
+	});
+
+	test('rejects duplicate normalized email', async () => {
+		await request(app.getHttpServer())
+			.post('/auth/register')
+			.send({ email: ' MEMBER@EXAMPLE.COM ', password })
+			.expect(409);
+	});
+
+	test('rejects public role escalation', async () => {
+		await request(app.getHttpServer())
+			.post('/auth/register')
+			.send({ email: 'new@example.com', password, role: Role.ADMIN })
+			.expect(400);
+	});
+
+	test.each(['wrong-password', ''])('rejects invalid password %s', async (value) => {
+		await request(app.getHttpServer())
+			.post('/auth/login')
+			.send({ email: member.email, password: value })
+			.expect(value ? 401 : 400);
+	});
+
+	test('rejects absent tokens', async () => {
+		await request(app.getHttpServer()).get('/projects').expect(401);
+	});
+
+	test('rejects tampered tokens', async () => {
+		await request(app.getHttpServer())
+			.get('/projects')
+			.auth('not-a-signed-jwt', { type: 'bearer' })
+			.expect(401);
+	});
+
+	test('returns verified identity', async () => {
+		const result = await api('get', '/auth/me', member).expect(200);
+		expect(result.body.userId).toBe(member.id);
+	});
+
+	test('admin changes a role; new login receives it', async () => {
+		await api('patch', `/users/${member.id}/role`, admin)
+			.send({ role: Role.PROJECT_MANAGER })
+			.expect(200);
+		const login = await request(app.getHttpServer())
+			.post('/auth/login')
+			.send({ email: member.email, password })
+			.expect(200);
+		await api('post', '/projects', { ...member, token: login.body.accessToken as string })
+			.send({ name: 'New project' })
+			.expect(201);
+	});
+
+	test('manager cannot change roles', async () => {
+		await api('patch', `/users/${member.id}/role`).send({ role: Role.ADMIN }).expect(403);
+	});
+
+	test('rejects unknown role values', async () => {
+		await api('patch', `/users/${member.id}/role`, admin).send({ role: 'OWNER' }).expect(400);
+	});
+});
+
+describe('projects (contracts 12–19, 29)', () => {
+	test('creator is a member after project creation', async () => {
+		expect(
+			await database.getRepository(ProjectMember).existsBy({ projectId, userId: manager.id }),
+		).toBe(true);
+	});
+
+	test('lists only personal memberships', async () => {
+		const result = await api('get', '/projects', outsider).expect(200);
+		expect(result.body).toEqual([]);
+	});
+
+	test('members can see joined projects', async () => {
+		const result = await api('get', '/projects', member).expect(200);
+		expect(result.body.map((project: Project) => project.id)).toEqual([projectId]);
+	});
+
+	test('rejects member project creation', async () => {
+		await api('post', '/projects', member).send({ name: 'Forbidden' }).expect(403);
+	});
+
+	test('manager edits project fields', async () => {
+		const result = await api('patch', `/projects/${projectId}`)
+			.send({ name: 'Updated', status: 'COMPLETED', dueDate: '2026-12-01' })
+			.expect(200);
+		expect(result.body).toMatchObject({
+			name: 'Updated',
+			status: 'COMPLETED',
+			dueDate: '2026-12-01',
+		});
+	});
+
+	test('member cannot edit a project', async () => {
+		await api('patch', `/projects/${projectId}`, member).send({ name: 'Forbidden' }).expect(403);
+	});
+
+	test('member cannot add project members', async () => {
+		await api('post', `/projects/${projectId}/members`, member)
+			.send({ userId: outsider.id })
+			.expect(403);
+	});
+
+	test('duplicate member assignment is idempotent', async () => {
+		await api('post', `/projects/${projectId}/members`).send({ userId: member.id }).expect(201);
+		expect(
+			await database.getRepository(ProjectMember).countBy({ projectId, userId: member.id }),
+		).toBe(1);
+	});
+
+	test('invalid project ID is rejected', async () => {
+		await api('patch', '/projects/not-a-uuid').send({ name: 'Bad' }).expect(400);
+	});
+
+	test('missing project is 404', async () => {
+		await api('patch', '/projects/00000000-0000-4000-8000-000000000000')
+			.send({ name: 'Missing' })
+			.expect(404);
+	});
+
+	test.each([{ name: ' ' }, { name: 'x', extra: true }, { name: null }])(
+		'rejects invalid project input %j',
+		async (body) => {
+			await api('post', '/projects').send(body).expect(400);
+		},
+	);
+
+	test('rolls back project creation when membership insert fails', async () => {
+		const service = app.get(ProjectsService);
+		const before = await database.getRepository(Project).count();
+		// Force the second write to fail inside the real transaction.
+		await database.query(
+			`CREATE FUNCTION reject_membership() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'forced test failure'; END $$`,
+		);
+
+		await database.query(
+			'CREATE TRIGGER test_reject_membership BEFORE INSERT ON project_members FOR EACH ROW EXECUTE FUNCTION reject_membership()',
+		);
+
+		try {
+			await service
+				.create(
+					{ name: 'Must roll back' },
+					{ userId: manager.id, email: manager.email, role: Role.PROJECT_MANAGER },
+				)
+				.catch(() => undefined);
+
+			expect(await database.getRepository(Project).count()).toBe(before);
+		} finally {
+			await database.query('DROP TRIGGER test_reject_membership ON project_members');
+			await database.query('DROP FUNCTION reject_membership()');
+		}
+	});
+});
+
+describe('tasks and dashboard (contracts 21–37)', () => {
+	test('created task starts in To Do', async () => {
+		expect((await database.getRepository(Task).findOneByOrFail({ id: taskId })).status).toBe(
+			TaskStatus.TODO,
+		);
+	});
+
+	test('rejects nonmember assignment and preserves old assignee', async () => {
+		await api('patch', `/tasks/${taskId}/assignee`).send({ userId: outsider.id }).expect(400);
+		expect((await database.getRepository(Task).findOneByOrFail({ id: taskId })).assigneeId).toBe(
+			member.id,
+		);
+	});
+
+	test('assignment succeeds after adding project membership', async () => {
+		await api('post', `/projects/${projectId}/members`).send({ userId: outsider.id }).expect(201);
+		const result = await api('patch', `/tasks/${taskId}/assignee`)
+			.send({ userId: outsider.id })
+			.expect(200);
+		expect(result.body.assigneeId).toBe(outsider.id);
+	});
+
+	test('member cannot create tasks', async () => {
+		await api('post', `/projects/${projectId}/tasks`, member)
+			.send({ title: 'Forbidden' })
+			.expect(403);
+	});
+
+	test('member cannot reassign tasks', async () => {
+		await api('patch', `/tasks/${taskId}/assignee`, member)
+			.send({ userId: manager.id })
+			.expect(403);
+	});
+
+	test('member cannot change due dates', async () => {
+		await api('patch', `/tasks/${taskId}/due-date`, member)
+			.send({ dueDate: '2026-12-01' })
+			.expect(403);
+	});
+
+	test('manager can change due dates', async () => {
+		const result = await api('patch', `/tasks/${taskId}/due-date`)
+			.send({ dueDate: '2026-12-01' })
+			.expect(200);
+		expect(result.body.dueDate).toBe('2026-12-01');
+	});
+
+	test.each(['2026-02-30', 'tomorrow', '2026-12-01T23:00:00Z'])(
+		'rejects invalid calendar date %s',
+		async (dueDate) => {
+			await api('patch', `/tasks/${taskId}/due-date`).send({ dueDate }).expect(400);
+		},
+	);
+
+	test('assigned member completes the task and dashboard reflects it', async () => {
+		await api('patch', `/tasks/${taskId}/status`, member)
+			.send({ status: TaskStatus.IN_PROGRESS })
+			.expect(200);
+
+		await api('patch', `/tasks/${taskId}/status`, member)
+			.send({ status: TaskStatus.DONE })
+			.expect(200);
+		const result = await api('get', '/dashboard/summary', member).expect(200);
+		expect(result.body).toEqual({ todo: 0, inProgress: 0, done: 1 });
+	});
+
+	test('other members cannot change task status', async () => {
+		await api('patch', `/tasks/${taskId}/status`, outsider)
+			.send({ status: TaskStatus.DONE })
+			.expect(403);
+	});
+
+	test('rejects unknown statuses', async () => {
+		await api('patch', `/tasks/${taskId}/status`).send({ status: 'CANCELLED' }).expect(400);
+	});
+
+	test('nonmembers cannot read project tasks', async () => {
+		await api('get', `/projects/${projectId}/tasks`, outsider).expect(403);
+	});
+
+	test('personal tasks cannot be selected by another user ID', async () => {
+		await api('get', `/dashboard/tasks?userId=${member.id}`, outsider).expect(400);
+	});
+
+	test('empty dashboard includes zero counts', async () => {
+		const result = await api('get', '/dashboard/summary', outsider).expect(200);
+		expect(result.body).toEqual({ todo: 0, inProgress: 0, done: 0 });
+	});
+
+	test('assigned task list contains only personal tasks', async () => {
+		const result = await api('get', '/dashboard/tasks', outsider).expect(200);
+		expect(result.body).toEqual([]);
+	});
+
+	test('database rejects nonmember assignment independently of the API', async () => {
+		await expect(
+			database.query('UPDATE tasks SET assignee_id=$1 WHERE id=$2', [outsider.id, taskId]),
+		).rejects.toMatchObject({ code: '23503' });
+	});
+
+	test('database rejects an invalid status independently of the API', async () => {
+		await expect(
+			database.query("UPDATE tasks SET status='INVALID' WHERE id=$1", [taskId]),
+		).rejects.toMatchObject({ code: '23514' });
+	});
+
+	test('pagination rejects unbounded requests', async () => {
+		await api('get', '/projects?limit=10000').expect(400);
+	});
+
+	test('dashboard summary is not limited to a single page', async () => {
+		await database.getRepository(Task).insert(
+			Array.from({ length: 51 }, (_, index) => ({
+				projectId,
+				title: `Task ${index}`,
+				assigneeId: member.id,
+				status: TaskStatus.TODO,
+			})),
+		);
+		const result = await api('get', '/dashboard/summary', member).expect(200);
+		expect(result.body.todo).toBe(52);
+	});
+});
+
+describe('user selection lists', () => {
+	test('managers receive safe user options ordered by email', async () => {
+		const result = await api('get', '/users').expect(200);
+		expect(result.body).toEqual(
+			[admin, manager, member, outsider].map((user) => ({
+				id: user.id,
+				email: user.email,
+				role:
+					user === admin ? Role.ADMIN : user === manager ? Role.PROJECT_MANAGER : Role.TEAM_MEMBER,
+			})),
+		);
+	});
+
+	test('administrators can load user options', async () => {
+		await api('get', '/users', admin).expect(200);
+	});
+
+	test('team members cannot browse the user directory', async () => {
+		await api('get', '/users', member).expect(403);
+	});
+
+	test('the user directory requires authentication', async () => {
+		await request(app.getHttpServer()).get('/users').expect(401);
+	});
+
+	test('user options support bounded pagination', async () => {
+		const result = await api('get', '/users?offset=1&limit=1').expect(200);
+		expect(result.body.map((user: User) => user.id)).toEqual([manager.id]);
+	});
+
+	test('rejects an excessive directory page size', async () => {
+		await api('get', '/users?limit=101').expect(400);
+	});
+
+	test('eligible assignees include only project members', async () => {
+		const result = await api('get', `/projects/${projectId}/members`).expect(200);
+		expect(result.body.map((user: User) => user.email).sort()).toEqual(
+			[manager.email, member.email].sort(),
+		);
+	});
+
+	test('a member can read safe profiles in their own project', async () => {
+		const result = await api('get', `/projects/${projectId}/members`, member).expect(200);
+		expect(
+			result.body.every(
+				(user: Record<string, unknown>) => Object.keys(user).sort().join(',') === 'email,id,role',
+			),
+		).toBe(true);
+	});
+
+	test('outsiders cannot read project membership', async () => {
+		await api('get', `/projects/${projectId}/members`, outsider).expect(403);
+	});
+
+	test('adding a user makes them eligible for the task picker', async () => {
+		await api('post', `/projects/${projectId}/members`).send({ userId: outsider.id }).expect(201);
+		const result = await api('get', `/projects/${projectId}/members`).expect(200);
+		expect(result.body.map((user: User) => user.id)).toContain(outsider.id);
+	});
+});
+```

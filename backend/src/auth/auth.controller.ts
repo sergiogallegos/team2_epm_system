@@ -4,18 +4,22 @@ import { SafeUser } from '../users/user.entity';
 import { AuthService } from './auth.service';
 import { LoginDto, RegisterDto } from './auth.dto';
 import { CurrentUser, Public } from './auth.decorators';
+
 /** CRC AuthController; contracts 4–6. HTTP handling only. */
 @Controller('auth')
 export class AuthController {
 	constructor(private readonly auth: AuthService) {}
+
 	@Public() @Post('register') register(@Body() dto: RegisterDto): Promise<SafeUser> {
 		return this.auth.register(dto);
 	}
+
 	@Public() @Post('login') @HttpCode(200) login(
 		@Body() dto: LoginDto,
 	): Promise<{ accessToken: string }> {
 		return this.auth.login(dto);
 	}
+
 	@Get('me') getProfile(@CurrentUser() actor: Actor): Actor {
 		return actor;
 	}

@@ -4,6 +4,7 @@ import { Actor, Project } from './types/models';
 import { LoginPage } from './pages/LoginPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { ProjectPage } from './pages/ProjectPage';
+
 /** A small in-memory session keeps setup and navigation easy to follow. */
 export function App(): ReactNode {
 	const [token, setToken] = useState('');
@@ -12,6 +13,7 @@ export function App(): ReactNode {
 	const [error, setError] = useState('');
 	useEffect(() => {
 		if (!token) return;
+
 		let active = true;
 		request<Actor>('/auth/me', token)
 			.then((user) => {
@@ -20,17 +22,21 @@ export function App(): ReactNode {
 			.catch((failure: Error) => {
 				if (active) setError(failure.message);
 			});
+
 		return () => {
 			active = false;
 		};
 	}, [token]);
+
 	function logout(): void {
 		setToken('');
 		setActor(null);
 		setProject(null);
 		setError('');
 	}
+
 	if (!token) return <LoginPage onLogin={setToken} />;
+
 	return (
 		<>
 			<header>

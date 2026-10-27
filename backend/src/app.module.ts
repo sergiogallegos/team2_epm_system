@@ -11,9 +11,11 @@ import { TasksModule } from './tasks/tasks.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { JwtAuthGuard } from './auth/jwt-auth.guard';
 import { RolesGuard } from './auth/roles.guard';
+
 @Global()
 @Module({ providers: [PolicyService], exports: [PolicyService] })
 class PolicyModule {}
+
 @Module({
 	imports: [
 		ConfigModule.forRoot({ isGlobal: true }),

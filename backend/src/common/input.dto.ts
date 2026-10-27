@@ -1,5 +1,6 @@
 import { Transform } from 'class-transformer';
 import { IsInt, IsOptional, Max, Min } from 'class-validator';
+
 /** Bounded pages keep list queries predictable as the dataset grows. */
 export class PageDto {
 	@Transform(({ value }: { value: unknown }) => Number(value))
@@ -7,6 +8,7 @@ export class PageDto {
 	@Min(0)
 	@IsOptional()
 	offset = 0;
+
 	@Transform(({ value }: { value: unknown }) => Number(value))
 	@IsInt()
 	@Min(1)

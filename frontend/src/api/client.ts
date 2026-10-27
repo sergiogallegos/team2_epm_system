@@ -15,6 +15,7 @@ export async function request<T>(
 	});
 	const text = await response.text();
 	const data: unknown = text ? JSON.parse(text) : undefined;
+
 	if (!response.ok) {
 		const message = typeof data === 'object' && data && 'message' in data ? data.message : data;
 		throw new Error(
@@ -25,8 +26,10 @@ export async function request<T>(
 					: 'The request failed.',
 		);
 	}
+
 	return data as T;
 }
+
 /** Omit empty optional fields; keep an empty description so users can clear it. */
 export function formValues(form: HTMLFormElement): Record<string, string> {
 	return Object.fromEntries(

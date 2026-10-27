@@ -6,6 +6,7 @@ import { ProjectsService } from '../projects/projects.service';
 import { UsersService } from '../users/users.service';
 import { PolicyService } from '../common/policy.service';
 import { Role, TaskStatus } from '../common/types';
+
 /** Mocks isolate the membership rule from PostgreSQL and HTTP. */
 describe('contract 26 task assignment', () => {
 	const actor = { userId: 'manager', email: 'manager@example.com', role: Role.PROJECT_MANAGER };
@@ -29,15 +30,18 @@ describe('contract 26 task assignment', () => {
 		repository.findOneBy.mockResolvedValue({ ...task });
 		users.findById.mockResolvedValue({ id: 'new-member' });
 	});
+
 	test('stores a project member as the assignee', async () => {
 		projects.isMember.mockResolvedValue(true);
 		await service.assign('task', 'new-member', actor);
 		expect(repository.update).toHaveBeenCalledWith('task', { assigneeId: 'new-member' });
 	});
+
 	test('rejects a nonmember', async () => {
 		projects.isMember.mockResolvedValue(false);
 		await expect(service.assign('task', 'outsider', actor)).rejects.toThrow(BadRequestException);
 	});
+
 	test('does not write when the assignee is not a member', async () => {
 		projects.isMember.mockResolvedValue(false);
 		await service.assign('task', 'outsider', actor).catch(() => undefined);

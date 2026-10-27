@@ -1,5 +1,6 @@
 import { ReactNode } from 'react';
 import { useUsers } from '../hooks/useUsers';
+
 interface UserSelectProps {
 	token: string;
 	path?: string;
@@ -10,6 +11,7 @@ interface UserSelectProps {
 	revision?: number;
 	excludeIds?: string[];
 }
+
 /** Show readable emails while submitting the stable ID expected by the API. */
 export function UserSelect({
 	token,
@@ -22,7 +24,9 @@ export function UserSelect({
 	excludeIds = [],
 }: UserSelectProps): ReactNode {
 	const { users, loading, error } = useUsers(path, token, revision);
+
 	const options = users.filter((user) => !excludeIds.includes(user.id));
+
 	const isProjectList = path.startsWith('/projects/');
 	const allUsersAreMembers = users.length > 0 && options.length === 0;
 	const emptyLabel = allUsersAreMembers
@@ -35,6 +39,7 @@ export function UserSelect({
 		: isProjectList
 			? 'Add a member to this project before assigning a task.'
 			: 'No users are registered yet. Each person registers once and can join multiple projects.';
+
 	return (
 		<>
 			<label>

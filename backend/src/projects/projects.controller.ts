@@ -6,15 +6,18 @@ import { CurrentUser, Roles } from '../auth/auth.decorators';
 import { Project } from './project.entity';
 import { AssignMemberDto, CreateProjectDto, UpdateProjectDto } from './project.dto';
 import { ProjectsService } from './projects.service';
+
 /** CRC ProjectsController; contracts 12–15. */
 @Controller('projects')
 export class ProjectsController {
 	constructor(private readonly projects: ProjectsService) {}
+
 	@Post()
 	@Roles(Role.ADMIN, Role.PROJECT_MANAGER)
 	createProject(@Body() dto: CreateProjectDto, @CurrentUser() actor: Actor): Promise<Project> {
 		return this.projects.create(dto, actor);
 	}
+
 	@Patch(':id')
 	@Roles(Role.ADMIN, Role.PROJECT_MANAGER)
 	updateProject(
@@ -24,9 +27,11 @@ export class ProjectsController {
 	): Promise<Project> {
 		return this.projects.update(id, dto, actor);
 	}
+
 	@Get() getProjects(@CurrentUser() actor: Actor, @Query() page: PageDto): Promise<Project[]> {
 		return this.projects.findAllForUser(actor.userId, page);
 	}
+
 	@Get(':id/members')
 	listMembers(
 		@Param('id', ParseUUIDPipe) id: string,
@@ -35,6 +40,7 @@ export class ProjectsController {
 	): Promise<SafeUser[]> {
 		return this.projects.listMembers(id, actor, page);
 	}
+
 	@Post(':id/members')
 	@Roles(Role.ADMIN, Role.PROJECT_MANAGER)
 	addMember(

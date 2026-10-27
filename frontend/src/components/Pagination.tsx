@@ -1,9 +1,11 @@
 import { ReactNode } from 'react';
+
 interface PaginationProps {
 	offset: number;
 	count: number;
 	onChange: (offset: number) => void;
 }
+
 /** Lists load 50 records at a time; all records remain reachable. */
 export function Pagination({ offset, count, onChange }: PaginationProps): ReactNode {
 	return (

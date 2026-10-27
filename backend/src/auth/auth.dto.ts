@@ -1,5 +1,6 @@
 import { Transform } from 'class-transformer';
 import { IsEmail, IsString, MaxLength, MinLength } from 'class-validator';
+
 /** Public registration never accepts a role. */
 export class RegisterDto {
 	@Transform(({ value }: { value: unknown }) =>
@@ -8,8 +9,10 @@ export class RegisterDto {
 	@IsEmail()
 	@MaxLength(254)
 	email!: string;
+
 	@IsString() @MinLength(8) @MaxLength(72) password!: string;
 }
+
 /** Login uses the same email normalization without imposing new password rules. */
 export class LoginDto {
 	@Transform(({ value }: { value: unknown }) =>
@@ -18,5 +21,6 @@ export class LoginDto {
 	@IsEmail()
 	@MaxLength(254)
 	email!: string;
+
 	@IsString() @MinLength(1) @MaxLength(72) password!: string;
 }

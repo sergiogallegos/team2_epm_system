@@ -19,14 +19,17 @@ describe('contract 3 token validation', () => {
 			role: claims.role,
 		});
 	});
+
 	test('rejects an expired token', async () => {
 		const token = await jwt.signAsync({ ...claims, exp: 1 }, { secret });
 		await expect(auth.validateToken(token)).rejects.toThrow(UnauthorizedException);
 	});
+
 	test('rejects a token signed with a different key', async () => {
 		const token = await jwt.signAsync(claims, { secret: 'another-test-key', expiresIn: '1h' });
 		await expect(auth.validateToken(token)).rejects.toThrow(UnauthorizedException);
 	});
+
 	test('rejects an unknown role even in a signed token', async () => {
 		const token = await jwt.signAsync({ ...claims, role: 'OWNER' }, { secret, expiresIn: '1h' });
 		await expect(auth.validateToken(token)).rejects.toThrow(UnauthorizedException);

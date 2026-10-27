@@ -1,17 +1,22 @@
 import { ReactNode, useState } from 'react';
 import { request } from '../api/client';
 import { ActionForm } from '../components/ActionForm';
+
 interface LoginPageProps {
 	onLogin: (token: string) => void;
 }
+
 /** Registration creates a Team Member and then signs in with the same credentials. */
 export function LoginPage({ onLogin }: LoginPageProps): ReactNode {
 	const [register, setRegister] = useState(false);
+
 	async function submit(values: Record<string, string>): Promise<void> {
 		if (register) await request('/auth/register', '', 'POST', values);
+
 		const result = await request<{ accessToken: string }>('/auth/login', '', 'POST', values);
 		onLogin(result.accessToken);
 	}
+
 	return (
 		<main className="login">
 			<p className="eyebrow">TEAM 2 · ENGINEERING PROJECT MANAGEMENT</p>

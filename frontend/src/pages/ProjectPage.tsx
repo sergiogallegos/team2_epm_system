@@ -6,12 +6,14 @@ import { Actor, Project, Task } from '../types/models';
 import { ActionForm } from '../components/ActionForm';
 import { TaskCard } from '../components/TaskCard';
 import { Pagination } from '../components/Pagination';
+
 interface ProjectPageProps {
 	project: Project;
 	actor: Actor;
 	token: string;
 	onBack: () => void;
 }
+
 /** Project workspace: members read tasks; managers create and maintain them. */
 export function ProjectPage({ project, actor, token, onBack }: ProjectPageProps): ReactNode {
 	const [current, setCurrent] = useState(project);
@@ -21,10 +23,12 @@ export function ProjectPage({ project, actor, token, onBack }: ProjectPageProps)
 	const [offset, setOffset] = useState(0);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState('');
+
 	const refresh = useCallback(async (): Promise<void> => {
 		const data = await request<Task[]>(`/projects/${project.id}/tasks?offset=${offset}`, token);
 		setTasks(data);
 	}, [project.id, token, offset]);
+
 	useEffect(() => {
 		let active = true;
 		setLoading(true);
@@ -39,11 +43,13 @@ export function ProjectPage({ project, actor, token, onBack }: ProjectPageProps)
 			.finally(() => {
 				if (active) setLoading(false);
 			});
+
 		return () => {
 			active = false;
 		};
 	}, [project.id, token, offset]);
 	const canManage = actor.role !== 'TEAM_MEMBER';
+
 	return (
 		<>
 			<button className="secondary" onClick={onBack}>
