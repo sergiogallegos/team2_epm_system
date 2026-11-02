@@ -1,6 +1,6 @@
 # EPMS redesign
 
-NestJS, TypeORM, and PostgreSQL backend with a React and Vite frontend. The UI is being redesigned. [docs/design/contracts.md](docs/design/contracts.md) is the authority: decisions 13–29, contracts 38–63, and the UI and behavior specification (tokens, layout, rules, metric formulas, copy).
+NestJS, TypeORM, and PostgreSQL backend with a React and Vite frontend. The UI is being redesigned. [docs/design/contracts.md](docs/design/contracts.md) is the authority: decisions 13–32, contracts 38–64, and the UI and behavior specification (tokens, layout, rules, metric formulas, copy).
 
 ## Process
 
@@ -27,13 +27,13 @@ Stretch:
 8. Remaining Settings, transfer ownership, delete project
 9. Dashboard (5d)
 
-Phases 0, 1, and 2 are complete. Update this line as phases finish.
+Phases 0, 1, 2, and 3 are complete. Update this line as phases finish.
 
 ## Key decisions
 
 - **Roles:** global roles stay on `users` and in the JWT. Project roles (OWNER, MANAGER, MEMBER) live on `project_members`, are read per request, and are enforced by the policy service, not `@Roles`. One Owner per project. ADMIN can override through direct URLs; personal lists stay membership-filtered.
 - **Project creation:** any user can create a project and becomes its Owner.
-- **Adding members:** by user ID (global Admin and Project Manager directory) or registered email, until invitations replace the form.
+- **Adding members:** by user ID (global Admin and Project Manager directory) or registered email, until invitations replace the form. Email enumeration here is an accepted v1 limitation.
 - **Project status:** ACTIVE and COMPLETED only. Completed is read-only on the server.
 - **Custom statuses:** `tasks.status` is the category and `tasks.status_id` is the status. A composite foreign key on `(project_id, status_id, status)` with `ON UPDATE CASCADE` keeps them consistent.
 - **Automatic progress:** TODO 0; IN_PROGRESS 75 when coming from DONE or 100% (rework), otherwise at least 25; DONE 100; CANCELLED unchanged.

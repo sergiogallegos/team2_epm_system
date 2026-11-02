@@ -1,12 +1,29 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
+import {
+	Body,
+	Controller,
+	Delete,
+	Get,
+	HttpCode,
+	Param,
+	ParseUUIDPipe,
+	Patch,
+	Post,
+	Query,
+} from '@nestjs/common';
 import { Actor } from '../common/types';
-import { PageDto } from '../common/input.dto';
 import { CurrentUser } from '../auth/auth.decorators';
-import { Task } from './task.entity';
-import { AssignTaskDto, CreateTaskDto, SetDueDateDto, UpdateTaskStatusDto } from './task.dto';
+import { OpenTaskCount, Task } from './task.entity';
+import {
+	AssignTaskDto,
+	CreateTaskDto,
+	SetDueDateDto,
+	TaskListQueryDto,
+	UpdateTaskDto,
+	UpdateTaskStatusDto,
+} from './task.dto';
 import { TasksService } from './tasks.service';
 
-/** CRC TasksController; contracts 21–24 plus the project's task list. TasksService checks roles. */
+/** CRC TasksController; contracts 21–24, 41–43, and 64. TasksService checks project roles. */
 @Controller()
 export class TasksController {
 	constructor(private readonly tasks: TasksService) {}
@@ -24,9 +41,32 @@ export class TasksController {
 	getTasks(
 		@Param('projectId', ParseUUIDPipe) id: string,
 		@CurrentUser() actor: Actor,
-		@Query() page: PageDto,
+		@Query() query: TaskListQueryDto,
 	): Promise<Task[]> {
-		return this.tasks.findForProject(id, actor, page);
+		return this.tasks.findForProject(id, actor, query);
+	}
+
+	@Get('projects/:projectId/open-task-counts')
+	getOpenTaskCounts(
+		@Param('projectId', ParseUUIDPipe) id: string,
+		@CurrentUser() actor: Actor,
+	): Promise<OpenTaskCount[]> {
+		return this.tasks.countOpenByAssignee(id, actor);
+	}
+
+	@Patch('tasks/:id')
+	updateTask(
+		@Param('id', ParseUUIDPipe) id: string,
+		@Body() dto: UpdateTaskDto,
+		@CurrentUser() actor: Actor,
+	): Promise<Task> {
+		return this.tasks.update(id, dto, actor);
+	}
+
+	@Delete('tasks/:id')
+	@HttpCode(204)
+	deleteTask(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() actor: Actor): Promise<void> {
+		return this.tasks.remove(id, actor);
 	}
 
 	@Patch('tasks/:id/assignee')

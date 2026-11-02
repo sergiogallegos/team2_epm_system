@@ -1,4 +1,4 @@
-import { Actor, ProjectRole } from '../types/models';
+import { Actor, PROJECT_ROLE_LABELS, ProjectRole, ProjectSummary } from '../types/models';
 import { useSignedInSession } from './useSession';
 
 export interface ProjectPermissions {
@@ -18,6 +18,18 @@ export function getProjectPermissions(
 		canEditTaskStatus: (assigneeId) =>
 			canManage || (projectRole === 'MEMBER' && assigneeId === actor.userId),
 	};
+}
+
+/** The sidebar's role line: nothing outside a project, Admin when viewing without membership. */
+export function getProjectRoleLabel(
+	actor: Actor,
+	project: ProjectSummary | undefined,
+): string | null {
+	if (!project) return null;
+
+	if (project.myRole) return PROJECT_ROLE_LABELS[project.myRole];
+
+	return actor.role === 'ADMIN' ? 'Admin' : null;
 }
 
 export function useProjectPermissions(projectRole: ProjectRole | null): ProjectPermissions {

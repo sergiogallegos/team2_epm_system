@@ -22,6 +22,9 @@ export class Project {
 
 	@Column({ type: 'varchar', default: ProjectStatus.ACTIVE }) status!: ProjectStatus;
 
+	/** Internal counter for task numbers, excluded from ordinary reads. */
+	@Column({ name: 'next_task_number', select: false, default: 1 }) nextTaskNumber!: number;
+
 	@CreateDateColumn({ name: 'created_at' }) createdAt!: Date;
 
 	@UpdateDateColumn({ name: 'updated_at' }) updatedAt!: Date;

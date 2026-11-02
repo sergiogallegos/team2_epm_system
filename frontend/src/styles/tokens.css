@@ -46,6 +46,11 @@
 	--color-role-member-bg: #f5f5f5;
 
 	--color-avatar-bg: #e3ecf5;
+	--color-control-border: #c5ccd3;
+	--color-progress-track: #edf0f3;
+	--color-line-row: #eeeeee;
+	--color-panel: #f7f9fb;
+	--color-input-tint: #f7fafd;
 	--color-auth-card: #fcfcfd;
 	--color-auth-card-border: #dde1e6;
 	--color-auth-input: #e9f1f8;
@@ -65,6 +70,8 @@
 	--text-caption: 13px;
 	--text-field: 15px;
 	--text-title: 17px;
+	--text-task-number: 22px;
+	--text-task-title: 26px;
 	--text-brand: 19px;
 
 	--radius-badge: 4px;
@@ -91,4 +98,6 @@
 	--grid-template-columns-topbar: 1fr auto 1fr;
 	--grid-template-columns-topbar-compact: auto minmax(0, 1fr) auto;
 	--grid-template-columns-work: 1fr 1.35fr;
+	--grid-template-columns-task-list: 40px minmax(0, 1fr) 190px 140px 84px 84px 70px 160px;
+	--grid-template-columns-task-modal: minmax(0, 1fr) 300px;
 }

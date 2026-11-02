@@ -4,6 +4,7 @@ import { DataSource, QueryRunner } from 'typeorm';
 import { InitialSchema1793059200000 } from '../db/1793059200000-initial-schema';
 import { AddUserFullName1793404800000 } from '../db/1793404800000-add-user-full-name';
 import { AddProjectMemberRole1793491200000 } from '../db/1793491200000-add-project-member-role';
+import { AddTaskFields1793577600000 } from '../db/1793577600000-add-task-fields';
 
 const SCHEMA = 'migration_test';
 
@@ -152,5 +153,90 @@ describe('add project member role', () => {
 				[project, other],
 			),
 		).rejects.toThrow('uq_project_members_owner');
+	});
+});
+
+describe('add task fields', () => {
+	async function prepare(): Promise<{ first: string; second: string }> {
+		const owner = await insertOldUser('owner@example.com', 'PROJECT_MANAGER');
+		const addProject = async (name: string): Promise<string> => {
+			const rows: { id: string }[] = await runner.query(
+				'INSERT INTO projects (name, manager_id) VALUES ($1, $2) RETURNING id',
+				[name, owner],
+			);
+
+			return rows[0].id;
+		};
+
+		return { first: await addProject('First'), second: await addProject('Second') };
+	}
+
+	const addOldTask = (
+		projectId: string,
+		title: string,
+		status: string,
+		day = 10,
+	): Promise<unknown> =>
+		runner.query(
+			'INSERT INTO tasks (project_id, title, status, created_at) VALUES ($1, $2, $3, $4)',
+			[projectId, title, status, `2026-10-${day}T00:00:00Z`],
+		);
+
+	const migrate = async (): Promise<void> => {
+		await new AddUserFullName1793404800000().up(runner);
+		await new AddProjectMemberRole1793491200000().up(runner);
+		await new AddTaskFields1793577600000().up(runner);
+	};
+
+	test('numbers tasks per project in creation order', async () => {
+		const { first, second } = await prepare();
+		await addOldTask(first, 'Later', 'TODO', 20);
+		await addOldTask(first, 'Earlier', 'TODO', 10);
+		await addOldTask(second, 'Only', 'TODO', 15);
+		await migrate();
+		const rows: unknown[] = await runner.query(
+			'SELECT title, task_number FROM tasks ORDER BY title',
+		);
+		expect(rows).toEqual([
+			{ title: 'Earlier', task_number: 1 },
+			{ title: 'Later', task_number: 2 },
+			{ title: 'Only', task_number: 1 },
+		]);
+	});
+
+	test('continues each project counter after its last task', async () => {
+		const { first, second } = await prepare();
+		await addOldTask(first, 'One', 'TODO', 10);
+		await addOldTask(first, 'Two', 'TODO', 11);
+		await migrate();
+		const rows: { id: string; next_task_number: number }[] = await runner.query(
+			'SELECT id, next_task_number FROM projects',
+		);
+		const counters = new Map(rows.map((row) => [row.id, row.next_task_number]));
+		expect(counters.get(first)).toBe(3);
+		expect(counters.get(second)).toBe(1);
+	});
+
+	test.each([
+		['TODO', 0],
+		['IN_PROGRESS', 25],
+		['DONE', 100],
+	])('sets %s progress to %i with Medium priority', async (status, progress) => {
+		const { first } = await prepare();
+		await addOldTask(first, 'Task', status);
+		await migrate();
+		const rows: unknown[] = await runner.query('SELECT progress, priority FROM tasks');
+		expect(rows).toEqual([{ progress, priority: 'MEDIUM' }]);
+	});
+
+	test('keeps an old due date, which has no start date to conflict with', async () => {
+		const { first } = await prepare();
+		await addOldTask(first, 'Task', 'TODO');
+		await runner.query("UPDATE tasks SET due_date = '2020-01-01'");
+		await migrate();
+		const rows: { start_date: string | null }[] = await runner.query(
+			'SELECT start_date FROM tasks',
+		);
+		expect(rows[0].start_date).toBeNull();
 	});
 });

@@ -1,14 +1,15 @@
 import { ReactNode } from 'react';
-import { Actor, ROLE_LABELS } from '../../types/models';
+import { Actor } from '../../types/models';
 import { UserAvatar } from '../ui/UserAvatar';
 import { cx } from '../ui/cx';
 
 interface SidebarUserProps {
 	actor: Actor;
+	roleLabel: string | null;
 	isCollapsed: boolean;
 }
 
-export function SidebarUser({ actor, isCollapsed }: SidebarUserProps): ReactNode {
+export function SidebarUser({ actor, roleLabel, isCollapsed }: SidebarUserProps): ReactNode {
 	return (
 		<div
 			className={cx(
@@ -20,7 +21,7 @@ export function SidebarUser({ actor, isCollapsed }: SidebarUserProps): ReactNode
 			{!isCollapsed && (
 				<span className="flex min-w-0 flex-col">
 					<span className="truncate font-medium">{actor.fullName}</span>
-					<span className="text-tiny text-muted">{ROLE_LABELS[actor.role]}</span>
+					{roleLabel && <span className="text-tiny text-muted">{roleLabel}</span>}
 				</span>
 			)}
 		</div>

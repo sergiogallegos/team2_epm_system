@@ -23,7 +23,6 @@ export default ts.config(
 		ignores: [
 			'frontend/src/**/*.test.{ts,tsx}',
 			'frontend/src/pages/MyWorkPage.tsx',
-			'frontend/src/pages/ProjectPage.tsx',
 			'frontend/src/components/TaskCard.tsx',
 			'frontend/src/components/UserSelect.tsx',
 		],

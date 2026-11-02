@@ -1,0 +1,43 @@
+import { ReactNode } from 'react';
+import { PRIORITY_LABELS, TaskPriority } from '../../../types/models';
+import { Icon } from '../../layout/Icon';
+import { cx } from '../../ui/cx';
+
+const PRIORITY_COLORS: Record<TaskPriority, string> = {
+	HIGH: 'text-danger',
+	MEDIUM: 'text-warning',
+	LOW: 'text-success',
+};
+
+interface PriorityFieldProps {
+	priority: TaskPriority;
+	canEdit: boolean;
+	onChange: (priority: TaskPriority) => void;
+}
+
+export function PriorityField({ priority, canEdit, onChange }: PriorityFieldProps): ReactNode {
+	return (
+		<label className="flex items-center gap-2">
+			<span className="text-caption text-ink-secondary">Priority</span>
+			{canEdit ? (
+				<select
+					className={cx(
+						'rounded-input border border-line-strong bg-white px-3 py-1.75 font-medium',
+						PRIORITY_COLORS[priority],
+					)}
+					value={priority}
+					onChange={(event) => onChange(event.target.value as TaskPriority)}
+				>
+					<option value="HIGH">High</option>
+					<option value="MEDIUM">Medium (normal)</option>
+					<option value="LOW">Low</option>
+				</select>
+			) : (
+				<span className={cx('flex items-center gap-2 font-semibold', PRIORITY_COLORS[priority])}>
+					<Icon name="lock" size={13} />
+					{PRIORITY_LABELS[priority]}
+				</span>
+			)}
+		</label>
+	);
+}

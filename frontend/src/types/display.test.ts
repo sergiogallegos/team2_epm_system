@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'vitest';
-import { formatDateWithYear, getInitials, getProjectColorClass, getProjectKey } from './display';
+import {
+	formatDateWithYear,
+	formatShortDate,
+	getInitials,
+	getProjectColorClass,
+	getProjectKey,
+} from './display';
 
 describe('display helpers', () => {
 	test('uses the first letters of the first two words as initials', () => {
@@ -20,5 +26,15 @@ describe('display helpers', () => {
 
 	test('formats a calendar date without shifting its day', () => {
 		expect(formatDateWithYear('2026-11-01')).toBe('Nov 1, 2026');
+	});
+});
+
+describe('formatShortDate', () => {
+	test('drops the year and leading zero', () => {
+		expect(formatShortDate('2026-11-03')).toBe('Nov 3');
+	});
+
+	test('shows a dash without a date', () => {
+		expect(formatShortDate(null)).toBe('—');
 	});
 });

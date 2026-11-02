@@ -1,12 +1,44 @@
 import { describe, expect, test } from 'vitest';
-import { Actor, Role } from '../types/models';
-import { getProjectPermissions } from './useProjectPermissions';
+import { Actor, ProjectRole, ProjectSummary, Role } from '../types/models';
+import { getProjectPermissions, getProjectRoleLabel } from './useProjectPermissions';
 
 const actor = (role: Role): Actor => ({
 	userId: 'me',
 	email: 'me@example.com',
 	fullName: 'Me',
 	role,
+});
+
+const project = (myRole: ProjectRole | null): ProjectSummary => ({
+	id: 'p1',
+	name: 'Bridge',
+	description: '',
+	dueDate: null,
+	status: 'ACTIVE',
+	memberCount: 1,
+	myRole,
+});
+
+describe('sidebar role label', () => {
+	test.each([
+		['OWNER', 'Owner'],
+		['MANAGER', 'Manager'],
+		['MEMBER', 'Member'],
+	] as const)('shows the project role %s', (role, label) => {
+		expect(getProjectRoleLabel(actor('TEAM_MEMBER'), project(role))).toBe(label);
+	});
+
+	test('prefers the project role for an administrator who is a member', () => {
+		expect(getProjectRoleLabel(actor('ADMIN'), project('MEMBER'))).toBe('Member');
+	});
+
+	test('shows Admin for an administrator outside the project', () => {
+		expect(getProjectRoleLabel(actor('ADMIN'), project(null))).toBe('Admin');
+	});
+
+	test('is hidden when no project is open', () => {
+		expect(getProjectRoleLabel(actor('ADMIN'), undefined)).toBeNull();
+	});
 });
 
 describe('project permissions', () => {

@@ -23,6 +23,12 @@ export enum TaskStatus {
 	DONE = 'DONE',
 }
 
+export enum TaskPriority {
+	LOW = 'LOW',
+	MEDIUM = 'MEDIUM',
+	HIGH = 'HIGH',
+}
+
 export interface Actor {
 	userId: string;
 	email: string;

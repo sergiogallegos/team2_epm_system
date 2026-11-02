@@ -63,6 +63,16 @@ Verification date: 2026-11-01, on Windows 11 with Node 26.12.1 and PostgreSQL 18
 | `npm run test:integration` | Passed: 156 tests across 3 suites, including the permission matrix and role migration on old-format rows                          |
 | Browser procedure (SYS07)  | 23 scripted checks passed in headless Edge at 1440px with Owner, Member, promoted Manager, non-member, and administrator accounts |
 
+## UI redesign, Phase 3
+
+Verification date: 2026-11-01, on Windows 11 with Node 26.12.1 and PostgreSQL 18 in Docker Compose.
+
+| Check                      | Result                                                                                                                       |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `npm run check`            | Passed: formatting, lint, both builds, 55 backend and 85 frontend unit tests                                                 |
+| `npm run test:integration` | Passed: 237 tests across 4 suites, including task numbering under concurrency and the task field backfill                    |
+| Browser procedure (SYS08)  | 48 scripted checks passed in headless Edge at 1440px with Owner and Member accounts, plus 3 layout checks at 900px and 390px |
+
 ## Regression history
 
 The initial integration run returned HTTP 500 for two project-list cases. The joined pagination query was corrected to order by the TypeORM entity property `project.createdAt`. The regression run passed, followed by the expanded 57-case HTTP/database suite.

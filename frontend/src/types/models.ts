@@ -9,12 +9,6 @@ export interface Actor {
 	role: Role;
 }
 
-export const ROLE_LABELS: Record<Role, string> = {
-	ADMIN: 'Admin',
-	PROJECT_MANAGER: 'Project Manager',
-	TEAM_MEMBER: 'Team Member',
-};
-
 export interface Project {
 	id: string;
 	name: string;
@@ -36,14 +30,34 @@ export interface ProjectSummary extends Project {
 	myRole: ProjectRole | null;
 }
 
+export type TaskPriority = 'LOW' | 'MEDIUM' | 'HIGH';
+
+export const PRIORITY_LABELS: Record<TaskPriority, string> = {
+	HIGH: 'High',
+	MEDIUM: 'Medium',
+	LOW: 'Low',
+};
+
 export interface Task {
 	id: string;
 	projectId: string;
+	taskNumber: number;
 	title: string;
 	description: string;
 	assigneeId: string | null;
+	priority: TaskPriority;
+	startDate: string | null;
 	dueDate: string | null;
+	progress: number;
+	estimatedHours: number | null;
 	status: TaskStatus;
+}
+
+export type TaskChanges = Partial<Omit<Task, 'id' | 'projectId' | 'taskNumber'>>;
+
+export interface OpenTaskCount {
+	assigneeId: string | null;
+	count: number;
 }
 
 export interface Summary {

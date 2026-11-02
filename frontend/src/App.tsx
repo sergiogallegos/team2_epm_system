@@ -4,7 +4,8 @@ import { AppShell } from './components/layout/AppShell';
 import { RequireSession } from './components/RequireSession';
 import { MyWorkPage } from './pages/MyWorkPage';
 import { ProjectLayoutPage } from './pages/ProjectLayoutPage';
-import { ProjectPage } from './pages/ProjectPage';
+import { ProjectListPage } from './pages/ProjectListPage';
+import { ProjectTeamPage } from './pages/ProjectTeamPage';
 import { ProjectTabPlaceholder } from './pages/ProjectTabPlaceholder';
 import { SignInPage } from './pages/SignInPage';
 import { SignUpPage } from './pages/SignUpPage';
@@ -20,10 +21,10 @@ export function App(): ReactNode {
 					<Route index element={<MyWorkPage />} />
 					<Route path="projects/:projectId" element={<ProjectLayoutPage />}>
 						<Route index element={<Navigate to="list" replace />} />
-						<Route path="list" element={<ProjectPage />} />
+						<Route path="list" element={<ProjectListPage />} />
 						<Route path="board" element={<ProjectTabPlaceholder tabName="Board" />} />
 						<Route path="dashboard" element={<ProjectTabPlaceholder tabName="Dashboard" />} />
-						<Route path="team" element={<ProjectTabPlaceholder tabName="Team" />} />
+						<Route path="team" element={<ProjectTeamPage />} />
 					</Route>
 				</Route>
 			</Route>

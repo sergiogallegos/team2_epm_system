@@ -252,6 +252,18 @@ describe('projects (contracts 12–19, 29)', () => {
 		});
 	});
 
+	test('a partial project edit returns the unchanged fields', async () => {
+		await api('patch', `/projects/${projectId}`).send({ dueDate: '2026-12-01' }).expect(200);
+		const result = await api('patch', `/projects/${projectId}`)
+			.send({ name: 'Only name' })
+			.expect(200);
+		expect(result.body).toMatchObject({
+			name: 'Only name',
+			dueDate: '2026-12-01',
+			status: 'ACTIVE',
+		});
+	});
+
 	test('member cannot edit a project', async () => {
 		await api('patch', `/projects/${projectId}`, member).send({ name: 'Forbidden' }).expect(403);
 	});
@@ -429,6 +441,7 @@ describe('tasks and dashboard (contracts 21–37)', () => {
 			Array.from({ length: 51 }, (_, index) => ({
 				projectId,
 				title: `Task ${index}`,
+				taskNumber: index + 2,
 				assigneeId: member.id,
 				status: TaskStatus.TODO,
 			})),

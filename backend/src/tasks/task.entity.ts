@@ -5,7 +5,7 @@ import {
 	PrimaryGeneratedColumn,
 	UpdateDateColumn,
 } from 'typeorm';
-import { TaskStatus } from '../common/types';
+import { TaskPriority, TaskStatus } from '../common/types';
 
 /** The database also enforces that an assignee belongs to this project. */
 @Entity('tasks')
@@ -14,17 +14,42 @@ export class Task {
 
 	@Column({ name: 'project_id', type: 'uuid' }) projectId!: string;
 
+	@Column({ name: 'task_number', type: 'int' }) taskNumber!: number;
+
 	@Column() title!: string;
 
 	@Column({ default: '' }) description!: string;
 
 	@Column({ name: 'assignee_id', type: 'uuid', nullable: true }) assigneeId!: string | null;
 
+	@Column({ type: 'varchar', default: TaskPriority.MEDIUM }) priority!: TaskPriority;
+
+	@Column({ name: 'start_date', type: 'date', nullable: true }) startDate!: string | null;
+
 	@Column({ name: 'due_date', type: 'date', nullable: true }) dueDate!: string | null;
+
+	@Column({ type: 'smallint', default: 0 }) progress!: number;
+
+	/** PostgreSQL returns NUMERIC as text, so the API would otherwise expose a string. */
+	@Column({
+		name: 'estimated_hours',
+		type: 'numeric',
+		nullable: true,
+		transformer: {
+			to: (value: number | null | undefined) => value,
+			from: (value: string | null) => (value === null ? null : Number(value)),
+		},
+	})
+	estimatedHours!: number | null;
 
 	@Column({ type: 'varchar' }) status!: TaskStatus;
 
 	@CreateDateColumn({ name: 'created_at' }) createdAt!: Date;
 
 	@UpdateDateColumn({ name: 'updated_at' }) updatedAt!: Date;
+}
+
+export interface OpenTaskCount {
+	assigneeId: string | null;
+	count: number;
 }

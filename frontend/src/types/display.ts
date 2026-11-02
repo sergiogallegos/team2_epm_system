@@ -33,3 +33,12 @@ export function formatDateWithYear(isoDate: string): string {
 
 	return `${MONTHS[Number(month) - 1]} ${Number(day)}, ${year}`;
 }
+
+/** The short form used in task lists, such as Nov 13. */
+export function formatShortDate(isoDate: string | null): string {
+	if (!isoDate) return '—';
+
+	const [, month, day] = isoDate.split('-');
+
+	return `${MONTHS[Number(month) - 1]} ${Number(day)}`;
+}

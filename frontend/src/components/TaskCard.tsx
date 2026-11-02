@@ -2,7 +2,7 @@ import { UserSelect } from './UserSelect';
 import { ReactNode, useState } from 'react';
 import { request } from '../api/client';
 import { getProjectPermissions } from '../hooks/useProjectPermissions';
-import { Actor, ProjectRole, STATUS_LABELS, Task, UserOption } from '../types/models';
+import { Actor, ProjectRole, STATUS_LABELS, Task } from '../types/models';
 import { ActionForm } from './ActionForm';
 import { Disclosure } from './ui/Disclosure';
 import { FormField } from './ui/FormField';
@@ -15,26 +15,13 @@ interface TaskCardProps {
 	token: string;
 	refresh: () => Promise<void>;
 	projectRole: ProjectRole | null;
-	members?: UserOption[];
-	memberRevision?: number;
 }
 
 /** Server authorization remains authoritative even when controls are hidden. */
-export function TaskCard({
-	task,
-	actor,
-	token,
-	refresh,
-	projectRole,
-	members = [],
-	memberRevision = 0,
-}: TaskCardProps): ReactNode {
+export function TaskCard({ task, actor, token, refresh, projectRole }: TaskCardProps): ReactNode {
 	const { canManage, canEditTaskStatus } = getProjectPermissions(actor, projectRole);
 	const [isManaging, setIsManaging] = useState(false);
-	const assignee =
-		task.assigneeId === actor.userId
-			? actor.email
-			: members.find((user) => user.id === task.assigneeId)?.email;
+	const assignee = task.assigneeId === actor.userId ? actor.email : undefined;
 
 	async function save(path: string, values: Record<string, string>): Promise<void> {
 		await request(`/tasks/${task.id}/${path}`, token, 'PATCH', values);
@@ -79,7 +66,6 @@ export function TaskCard({
 								path={`/projects/${task.projectId}/members`}
 								label="Assignee"
 								defaultValue={task.assigneeId ?? ''}
-								revision={memberRevision}
 							/>
 						)}
 					</ActionForm>

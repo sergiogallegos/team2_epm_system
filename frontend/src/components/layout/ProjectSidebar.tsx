@@ -1,6 +1,8 @@
 import { ReactNode } from 'react';
 import { ProjectsState } from '../../hooks/useProjects';
+import { getProjectRoleLabel } from '../../hooks/useProjectPermissions';
 import { useSignedInSession } from '../../hooks/useSession';
+import { ProjectSummary } from '../../types/models';
 import { cx } from '../ui/cx';
 import { NewProjectCard } from './NewProjectCard';
 import { ProjectCard } from './ProjectCard';
@@ -11,7 +13,7 @@ import { SidebarUser } from './SidebarUser';
 
 interface ProjectSidebarProps {
 	projectsState: ProjectsState;
-	currentProjectId: string | undefined;
+	currentProject: ProjectSummary | undefined;
 	isCollapsed: boolean;
 	isDrawerOpen: boolean;
 	onToggleCollapsed: () => void;
@@ -21,7 +23,7 @@ interface ProjectSidebarProps {
 
 /** Any user can create a project and becomes its Owner. */
 export function ProjectSidebar(props: ProjectSidebarProps): ReactNode {
-	const { projectsState, currentProjectId, isCollapsed, isDrawerOpen } = props;
+	const { projectsState, currentProject, isCollapsed, isDrawerOpen } = props;
 	const { actor } = useSignedInSession();
 
 	return (
@@ -45,14 +47,18 @@ export function ProjectSidebar(props: ProjectSidebarProps): ReactNode {
 						<ProjectCard
 							key={project.id}
 							project={project}
-							isActive={project.id === currentProjectId}
+							isActive={project.id === currentProject?.id}
 							isCollapsed={isCollapsed}
 							onOpen={props.onCloseDrawer}
 						/>
 					))}
 					<NewProjectCard isCollapsed={isCollapsed} onNewProject={props.onNewProject} />
 				</div>
-				<SidebarUser actor={actor} isCollapsed={isCollapsed} />
+				<SidebarUser
+					actor={actor}
+					roleLabel={getProjectRoleLabel(actor, currentProject)}
+					isCollapsed={isCollapsed}
+				/>
 			</aside>
 		</>
 	);

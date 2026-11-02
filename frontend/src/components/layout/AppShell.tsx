@@ -38,7 +38,7 @@ export function AppShell(): ReactNode {
 			<div className={getBodyClass(panels.isCollapsed)}>
 				<ProjectSidebar
 					projectsState={projectsState}
-					currentProjectId={projectId}
+					currentProject={currentProject.project}
 					isCollapsed={panels.isCollapsed}
 					isDrawerOpen={panels.isDrawerOpen}
 					onToggleCollapsed={panels.onToggleCollapsed}
@@ -49,7 +49,9 @@ export function AppShell(): ReactNode {
 					<Outlet context={outlet} />
 				</div>
 			</div>
-			{panels.isSettingsOpen && <SettingsModal onClose={panels.onCloseSettings} />}
+			{panels.isSettingsOpen && (
+				<SettingsModal currentProject={currentProject} onClose={panels.onCloseSettings} />
+			)}
 			{panels.isCreatingProject && (
 				<NewProjectModal onClose={panels.onCloseNewProject} onCreated={projectsState.onRefresh} />
 			)}

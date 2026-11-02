@@ -1,8 +1,8 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
+import { EntityManager, In, Repository } from 'typeorm';
 import { Actor, ProjectRole, ProjectStatus } from '../common/types';
-import { PageDto } from '../common/input.dto';
+import { definedFields, PageDto } from '../common/input.dto';
 import { PolicyService } from '../common/policy.service';
 import { UsersService } from '../users/users.service';
 import { MemberProfile, Project, ProjectMember, ProjectSummary } from './project.entity';
@@ -68,7 +68,7 @@ export class ProjectsService {
 	async update(id: string, dto: UpdateProjectDto, actor: Actor): Promise<Project> {
 		const project = await this.requireManagement(id, actor);
 
-		return this.projects.save(Object.assign(project, dto));
+		return this.projects.save(Object.assign(project, definedFields(dto)));
 	}
 
 	/** Contract 18. Even administrators see only their memberships in personal lists. */
@@ -153,6 +153,20 @@ export class ProjectsService {
 		this.policy.requireProjectAccess(actor, await this.findRole(projectId, actor.userId));
 
 		return project;
+	}
+
+	/** Contract 25. The row update serializes concurrent creators; numbers are never reused. */
+	async allocateTaskNumber(projectId: string, manager: EntityManager): Promise<number> {
+		const result = await manager
+			.createQueryBuilder()
+			.update(Project)
+			.set({ nextTaskNumber: () => 'next_task_number + 1' })
+			.where('id = :projectId', { projectId })
+			.returning('next_task_number')
+			.execute();
+		const [row] = result.raw as { next_task_number: number }[];
+
+		return row.next_task_number - 1;
 	}
 
 	private async resolveUserId(dto: AssignMemberDto): Promise<string> {
