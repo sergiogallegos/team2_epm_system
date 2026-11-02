@@ -3,7 +3,7 @@ import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query } from 
 import { Actor, Role } from '../common/types';
 import { PageDto } from '../common/input.dto';
 import { CurrentUser, Roles } from '../auth/auth.decorators';
-import { Project } from './project.entity';
+import { Project, ProjectSummary } from './project.entity';
 import { AssignMemberDto, CreateProjectDto, UpdateProjectDto } from './project.dto';
 import { ProjectsService } from './projects.service';
 
@@ -28,7 +28,10 @@ export class ProjectsController {
 		return this.projects.update(id, dto, actor);
 	}
 
-	@Get() getProjects(@CurrentUser() actor: Actor, @Query() page: PageDto): Promise<Project[]> {
+	@Get() getProjects(
+		@CurrentUser() actor: Actor,
+		@Query() page: PageDto,
+	): Promise<ProjectSummary[]> {
 		return this.projects.findAllForUser(actor.userId, page);
 	}
 

@@ -1,0 +1,89 @@
+/* Design tokens from the UI specification in docs/design/contracts.md. */
+@theme {
+	/* Clearing the default palette means only these named colors exist as classes. */
+	--color-*: initial;
+	--color-white: #ffffff;
+
+	--color-primary: #0070c9;
+	--color-primary-hover: #005da8;
+	--color-primary-tint: #eef5fb;
+	--color-primary-border: #b9d3ea;
+
+	--color-ink: #333333;
+	--color-ink-secondary: #4d5560;
+	--color-muted: #737373;
+	--color-subtle: #8a939c;
+	--color-faint: #a6adb4;
+
+	--color-line: #e6e6e6;
+	--color-line-soft: #e8ebee;
+	--color-line-strong: #d9d9d9;
+	--color-line-dashed: #dddddd;
+	--color-surface: #f5f7f9;
+	--color-canvas: #f3f5f7;
+	--color-hover: #f1f4f7;
+	--color-disabled: #e6eaee;
+	--color-scrim: rgb(15 23 42 / 0.35);
+
+	--color-status-todo: #a6adb4;
+	--color-status-in-progress: #0070c9;
+	--color-status-done: #12a150;
+	--color-status-cancelled: #d92d3f;
+
+	--color-success: #00733a;
+	--color-success-bg: #e5f6ec;
+	--color-success-border: #b5e2c6;
+	--color-warning: #b54708;
+	--color-warning-bg: #fff4e5;
+	--color-danger: #b42318;
+	--color-danger-bg: #fdf0f1;
+	--color-danger-border: #f6c9ce;
+	--color-overdue: #d92d3f;
+
+	--color-avatar-bg: #e3ecf5;
+	--color-auth-card: #fcfcfd;
+	--color-auth-card-border: #dde1e6;
+	--color-auth-input: #e9f1f8;
+	--color-auth-input-border: #d3dee8;
+
+	--color-project-1: #0070c9;
+	--color-project-2: #3f8fd6;
+	--color-project-3: #333333;
+	--color-project-4: #00733a;
+
+	--font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+	--font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+	--text-logo: 8px;
+	--text-micro: 10px;
+	--text-tiny: 11px;
+	--text-caption: 13px;
+	--text-field: 15px;
+	--text-title: 17px;
+	--text-brand: 19px;
+
+	--radius-badge: 4px;
+	--radius-control: 6px;
+	--radius-input: 8px;
+	--radius-button: 10px;
+	--radius-card: 12px;
+	--radius-dialog: 14px;
+
+	--shadow-tab: 0 1px 2px rgb(0 0 0 / 0.06);
+	--shadow-submit: 0 3px 8px rgb(0 112 201 / 0.25);
+	--shadow-menu: 0 12px 28px rgb(15 23 42 / 0.14);
+	--shadow-dialog: 0 24px 60px rgb(15 23 42 / 0.25);
+
+	--spacing-topbar: 56px;
+	--spacing-bottombar: 40px;
+	--spacing-sidebar: 256px;
+	--spacing-sidebar-collapsed: 64px;
+
+	--grid-template-rows-shell: var(--spacing-topbar) minmax(0, 1fr);
+	--grid-template-rows-project: minmax(0, 1fr) auto;
+	--grid-template-columns-shell: var(--spacing-sidebar) minmax(0, 1fr);
+	--grid-template-columns-shell-collapsed: var(--spacing-sidebar-collapsed) minmax(0, 1fr);
+	--grid-template-columns-topbar: 1fr auto 1fr;
+	--grid-template-columns-topbar-compact: auto minmax(0, 1fr) auto;
+	--grid-template-columns-work: 1fr 1.35fr;
+}

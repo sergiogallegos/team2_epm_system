@@ -1,4 +1,5 @@
 import { ReactNode } from 'react';
+import { Button } from './ui/Button';
 
 interface PaginationProps {
 	offset: number;
@@ -9,18 +10,18 @@ interface PaginationProps {
 /** Lists load 50 records at a time; all records remain reachable. */
 export function Pagination({ offset, count, onChange }: PaginationProps): ReactNode {
 	return (
-		<nav aria-label="Pagination" className="row">
-			<button
-				className="secondary"
+		<nav aria-label="Pagination" className="mt-3.5 flex items-center justify-between gap-2 text-xs">
+			<Button
+				variant="secondary"
 				disabled={offset === 0}
 				onClick={() => onChange(Math.max(0, offset - 50))}
 			>
 				Previous
-			</button>
+			</Button>
 			<span>Page {offset / 50 + 1}</span>
-			<button className="secondary" disabled={count < 50} onClick={() => onChange(offset + 50)}>
+			<Button variant="secondary" disabled={count < 50} onClick={() => onChange(offset + 50)}>
 				Next
-			</button>
+			</Button>
 		</nav>
 	);
 }

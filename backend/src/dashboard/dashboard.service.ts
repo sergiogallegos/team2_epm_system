@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PageDto } from '../common/input.dto';
 import { Summary } from '../common/types';
-import { Project } from '../projects/project.entity';
+import { ProjectSummary } from '../projects/project.entity';
 import { ProjectsService } from '../projects/projects.service';
 import { Task } from '../tasks/task.entity';
 import { TasksService } from '../tasks/tasks.service';
@@ -14,7 +14,7 @@ export class DashboardService {
 		private readonly tasks: TasksService,
 	) {}
 
-	getMyProjects(userId: string, page: PageDto): Promise<Project[]> {
+	getMyProjects(userId: string, page: PageDto): Promise<ProjectSummary[]> {
 		return this.projects.findAllForUser(userId, page);
 	}
 

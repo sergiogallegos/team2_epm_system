@@ -27,7 +27,9 @@ export class UsersService {
 	}
 
 	/** Contract 7. Postcondition: one user saved, or duplicate email rejected atomically. */
-	async create(input: Pick<User, 'email' | 'passwordHash' | 'role'>): Promise<SafeUser> {
+	async create(
+		input: Pick<User, 'email' | 'fullName' | 'passwordHash' | 'role'>,
+	): Promise<SafeUser> {
 		try {
 			return safeUser(await this.users.save(this.users.create(input)));
 		} catch (error: unknown) {

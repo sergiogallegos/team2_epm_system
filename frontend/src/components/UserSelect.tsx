@@ -1,5 +1,8 @@
 import { ReactNode } from 'react';
 import { useUsers } from '../hooks/useUsers';
+import { ErrorMessage } from './ui/ErrorMessage';
+import { FormField } from './ui/FormField';
+import { SelectInput } from './ui/SelectInput';
 
 interface UserSelectProps {
 	token: string;
@@ -42,9 +45,8 @@ export function UserSelect({
 
 	return (
 		<>
-			<label>
-				{label}
-				<select
+			<FormField label={label}>
+				<SelectInput
 					key={`${revision}-${loading}`}
 					name={name}
 					required={required}
@@ -66,10 +68,12 @@ export function UserSelect({
 							{user.email}
 						</option>
 					))}
-				</select>
-			</label>
-			{error && <p role="alert">{error}</p>}
-			{!loading && !error && options.length === 0 && <p className="muted">{emptyMessage}</p>}
+				</SelectInput>
+			</FormField>
+			{error && <ErrorMessage>{error}</ErrorMessage>}
+			{!loading && !error && options.length === 0 && (
+				<p className="my-3 text-muted">{emptyMessage}</p>
+			)}
 		</>
 	);
 }

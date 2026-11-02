@@ -10,6 +10,12 @@ export class RegisterDto {
 	@MaxLength(254)
 	email!: string;
 
+	@Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
+	@IsString()
+	@MinLength(1)
+	@MaxLength(120)
+	fullName!: string;
+
 	@IsString() @MinLength(8) @MaxLength(72) password!: string;
 }
 

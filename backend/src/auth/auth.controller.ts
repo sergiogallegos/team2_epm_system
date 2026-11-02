@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
-import { Actor } from '../common/types';
+import { Actor, Profile } from '../common/types';
 import { SafeUser } from '../users/user.entity';
 import { AuthService } from './auth.service';
 import { LoginDto, RegisterDto } from './auth.dto';
@@ -20,7 +20,7 @@ export class AuthController {
 		return this.auth.login(dto);
 	}
 
-	@Get('me') getProfile(@CurrentUser() actor: Actor): Actor {
-		return actor;
+	@Get('me') getProfile(@CurrentUser() actor: Actor): Promise<Profile> {
+		return this.auth.getProfile(actor);
 	}
 }

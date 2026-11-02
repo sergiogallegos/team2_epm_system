@@ -17,6 +17,10 @@ export interface Actor {
 	role: Role;
 }
 
+export interface Profile extends Actor {
+	fullName: string;
+}
+
 export interface Summary {
 	todo: number;
 	inProgress: number;

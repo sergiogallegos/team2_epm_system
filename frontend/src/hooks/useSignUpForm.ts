@@ -1,0 +1,54 @@
+import { useState } from 'react';
+
+const MIN_PASSWORD_LENGTH = 8;
+
+export interface SignUpFormValues {
+	email: string;
+	fullName: string;
+	password: string;
+	confirmation: string;
+}
+
+export interface SignUpFormState {
+	values: SignUpFormValues;
+	error: string;
+	isValid: boolean;
+	onChange: (field: keyof SignUpFormValues, value: string) => void;
+}
+
+const EMPTY_VALUES: SignUpFormValues = { email: '', fullName: '', password: '', confirmation: '' };
+
+/** The first problem with what has been typed so far; untouched fields show no error yet. */
+export function getSignUpError(values: SignUpFormValues): string {
+	if (values.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(values.email.trim()))
+		return 'Enter a valid email address, like name@example.com.';
+
+	if (values.password && values.password.length < MIN_PASSWORD_LENGTH)
+		return 'Password needs at least 8 characters.';
+
+	if (values.confirmation && values.confirmation !== values.password)
+		return "Passwords don't match.";
+
+	return '';
+}
+
+export function isSignUpComplete(values: SignUpFormValues): boolean {
+	return (
+		getSignUpError(values) === '' &&
+		values.email.trim() !== '' &&
+		values.fullName.trim() !== '' &&
+		values.password !== '' &&
+		values.confirmation !== ''
+	);
+}
+
+export function useSignUpForm(): SignUpFormState {
+	const [values, setValues] = useState(EMPTY_VALUES);
+
+	return {
+		values,
+		error: getSignUpError(values),
+		isValid: isSignUpComplete(values),
+		onChange: (field, value) => setValues({ ...values, [field]: value }),
+	};
+}

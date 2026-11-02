@@ -31,10 +31,14 @@ let fixtureUsers: User[];
 
 const password = 'Test-password-123';
 
+function fixtureName(email: string): string {
+	return email.split('@')[0];
+}
+
 async function account(email: string, role = Role.TEAM_MEMBER): Promise<Account> {
 	const response = await request(app.getHttpServer())
 		.post('/auth/register')
-		.send({ email, password })
+		.send({ email, fullName: fixtureName(email), password })
 		.expect(201);
 	const id = response.body.id as string;
 	// Test fixture only: public HTTP registration must never set a privileged role.
@@ -109,13 +113,25 @@ describe('authentication and roles (contracts 1–11, 20)', () => {
 	test('registration returns a safe Team Member profile', async () => {
 		const result = await request(app.getHttpServer())
 			.post('/auth/register')
-			.send({ email: 'new@example.com', password })
+			.send({ email: 'new@example.com', fullName: '  Paula Witherspoon ', password })
 			.expect(201);
 		expect(result.body).toEqual({
 			id: expect.any(String),
 			email: 'new@example.com',
+			fullName: 'Paula Witherspoon',
 			role: Role.TEAM_MEMBER,
 		});
+	});
+
+	test.each([
+		['missing', undefined],
+		['blank', '   '],
+		['too long', 'x'.repeat(121)],
+	])('rejects a %s full name', async (_case, fullName) => {
+		await request(app.getHttpServer())
+			.post('/auth/register')
+			.send({ email: 'new@example.com', fullName, password })
+			.expect(400);
 	});
 
 	test('stores a bcrypt hash rather than the password', async () => {
@@ -129,14 +145,14 @@ describe('authentication and roles (contracts 1–11, 20)', () => {
 	test('rejects duplicate normalized email', async () => {
 		await request(app.getHttpServer())
 			.post('/auth/register')
-			.send({ email: ' MEMBER@EXAMPLE.COM ', password })
+			.send({ email: ' MEMBER@EXAMPLE.COM ', fullName: 'Duplicate', password })
 			.expect(409);
 	});
 
 	test('rejects public role escalation', async () => {
 		await request(app.getHttpServer())
 			.post('/auth/register')
-			.send({ email: 'new@example.com', password, role: Role.ADMIN })
+			.send({ email: 'new@example.com', fullName: 'New', password, role: Role.ADMIN })
 			.expect(400);
 	});
 
@@ -161,6 +177,11 @@ describe('authentication and roles (contracts 1–11, 20)', () => {
 	test('returns verified identity', async () => {
 		const result = await api('get', '/auth/me', member).expect(200);
 		expect(result.body.userId).toBe(member.id);
+	});
+
+	test('the current profile includes the stored full name', async () => {
+		const result = await api('get', '/auth/me', member).expect(200);
+		expect(result.body.fullName).toBe(fixtureName(member.email));
 	});
 
 	test('admin changes a role; new login receives it', async () => {
@@ -190,6 +211,11 @@ describe('projects (contracts 12–19, 29)', () => {
 		expect(
 			await database.getRepository(ProjectMember).existsBy({ projectId, userId: manager.id }),
 		).toBe(true);
+	});
+
+	test('project lists include the member count', async () => {
+		const result = await api('get', '/projects', member).expect(200);
+		expect(result.body.map((project: { memberCount: number }) => project.memberCount)).toEqual([2]);
 	});
 
 	test('lists only personal memberships', async () => {
@@ -410,6 +436,7 @@ describe('user selection lists', () => {
 			[admin, manager, member, outsider].map((user) => ({
 				id: user.id,
 				email: user.email,
+				fullName: fixtureName(user.email),
 				role:
 					user === admin ? Role.ADMIN : user === manager ? Role.PROJECT_MANAGER : Role.TEAM_MEMBER,
 			})),
@@ -448,7 +475,8 @@ describe('user selection lists', () => {
 		const result = await api('get', `/projects/${projectId}/members`, member).expect(200);
 		expect(
 			result.body.every(
-				(user: Record<string, unknown>) => Object.keys(user).sort().join(',') === 'email,id,role',
+				(user: Record<string, unknown>) =>
+					Object.keys(user).sort().join(',') === 'email,fullName,id,role',
 			),
 		).toBe(true);
 	});

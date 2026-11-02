@@ -3,6 +3,10 @@ import { ReactNode, useState } from 'react';
 import { request } from '../api/client';
 import { Actor, STATUS_LABELS, Task, UserOption } from '../types/models';
 import { ActionForm } from './ActionForm';
+import { Disclosure } from './ui/Disclosure';
+import { FormField } from './ui/FormField';
+import { SelectInput } from './ui/SelectInput';
+import { TextInput } from './ui/TextInput';
 
 interface TaskCardProps {
 	task: Task;
@@ -35,31 +39,36 @@ export function TaskCard({
 	}
 
 	return (
-		<article className="task">
-			<div className="row">
-				<h3>{task.title}</h3>
-				<span className="badge">{STATUS_LABELS[task.status]}</span>
+		<article className="border-t border-line py-3.5 wrap-anywhere">
+			<div className="flex flex-wrap items-center justify-between gap-2">
+				<h3 className="my-1 font-bold">{task.title}</h3>
+				<span className="rounded-badge border border-line bg-surface px-2 py-0.5 text-xs">
+					{STATUS_LABELS[task.status]}
+				</span>
 			</div>
-			<p>{task.description || 'No description.'}</p>
-			<p className="muted">Due: {task.dueDate ?? 'Not set'}</p>
-			<small>Assignee: {assignee ?? (task.assigneeId ? 'Project member' : 'Unassigned')}</small>
+			<p className="my-1.5">{task.description || 'No description.'}</p>
+			<p className="my-1.5 text-muted">Due: {task.dueDate ?? 'Not set'}</p>
+			<small className="text-muted">
+				Assignee: {assignee ?? (task.assigneeId ? 'Project member' : 'Unassigned')}
+			</small>
 			{(canManage || task.assigneeId === actor.userId) && (
 				<ActionForm label="Update status" onSave={(values) => save('status', values)}>
-					<label>
-						Status
-						<select name="status" defaultValue={task.status}>
+					<FormField label="Status">
+						<SelectInput name="status" defaultValue={task.status}>
 							{Object.entries(STATUS_LABELS).map(([value, label]) => (
 								<option key={value} value={value}>
 									{label}
 								</option>
 							))}
-						</select>
-					</label>
+						</SelectInput>
+					</FormField>
 				</ActionForm>
 			)}
 			{canManage && (
-				<details onToggle={(event) => setIsManaging(event.currentTarget.open)}>
-					<summary>Manage assignment and deadline</summary>
+				<Disclosure
+					summary="Manage assignment and deadline"
+					onToggle={(event) => setIsManaging(event.currentTarget.open)}
+				>
 					<ActionForm label="Assign task" onSave={(values) => save('assignee', values)}>
 						{isManaging && (
 							<UserSelect
@@ -72,12 +81,11 @@ export function TaskCard({
 						)}
 					</ActionForm>
 					<ActionForm label="Set due date" onSave={(values) => save('due-date', values)}>
-						<label>
-							Due date
-							<input type="date" name="dueDate" required defaultValue={task.dueDate ?? ''} />
-						</label>
+						<FormField label="Due date">
+							<TextInput type="date" name="dueDate" required defaultValue={task.dueDate ?? ''} />
+						</FormField>
 					</ActionForm>
-				</details>
+				</Disclosure>
 			)}
 		</article>
 	);

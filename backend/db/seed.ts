@@ -12,6 +12,7 @@ async function seed(): Promise<void> {
 	const config = new ConfigService();
 	const email = config.getOrThrow<string>('SEED_ADMIN_EMAIL').trim().toLowerCase();
 	const password = config.getOrThrow<string>('SEED_ADMIN_PASSWORD');
+	const fullName = config.get<string>('SEED_ADMIN_NAME')?.trim() || 'Administrator';
 
 	if (password.length < 8 || Buffer.byteLength(password) > 72 || password.startsWith('replace-'))
 		throw new Error('Set a unique seed password of 8–72 UTF-8 bytes.');
@@ -24,7 +25,7 @@ async function seed(): Promise<void> {
 			.getRepository(User)
 			.createQueryBuilder()
 			.insert()
-			.values({ email, passwordHash, role: Role.ADMIN })
+			.values({ email, fullName, passwordHash, role: Role.ADMIN })
 			.orIgnore()
 			.execute();
 

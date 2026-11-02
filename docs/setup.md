@@ -45,7 +45,7 @@ Generate a local JWT secret on either OS:
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-Open `backend/.env` in your editor. Replace `JWT_SECRET` with the generated value. Set `SEED_ADMIN_EMAIL` and replace `SEED_ADMIN_PASSWORD` with your own password (8–72 UTF-8 bytes). The application rejects unchanged placeholder secrets. Keep this file private; Git ignores it.
+Open `backend/.env` in your editor. Replace `JWT_SECRET` with the generated value. Set `SEED_ADMIN_EMAIL` and optionally `SEED_ADMIN_NAME`, and replace `SEED_ADMIN_PASSWORD` with your own password (8–72 UTF-8 bytes). The application rejects unchanged placeholder secrets. Keep this file private; Git ignores it.
 
 ## Start the database and application
 

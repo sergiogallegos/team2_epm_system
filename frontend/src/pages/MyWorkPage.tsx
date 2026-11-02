@@ -1,19 +1,26 @@
 import { UserSelect } from '../components/UserSelect';
 import { ReactNode, useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { request } from '../api/client';
-import { Actor, Project, Summary, Task } from '../types/models';
+import { Project, Summary, Task } from '../types/models';
 import { ActionForm } from '../components/ActionForm';
+import { StatCard } from '../components/StatCard';
 import { TaskCard } from '../components/TaskCard';
 import { Pagination } from '../components/Pagination';
+import { Card } from '../components/ui/Card';
+import { ErrorMessage } from '../components/ui/ErrorMessage';
+import { FormField } from '../components/ui/FormField';
+import { PageContent } from '../components/ui/PageContent';
+import { PageTitle } from '../components/ui/PageTitle';
+import { SectionTitle } from '../components/ui/SectionTitle';
+import { SelectInput } from '../components/ui/SelectInput';
+import { StatusMessage } from '../components/ui/StatusMessage';
+import { useSignedInSession } from '../hooks/useSession';
 
-interface DashboardPageProps {
-	actor: Actor;
-	token: string;
-	onOpen: (project: Project) => void;
-}
-
-/** The dashboard combines the three read-only endpoints designed in Part 1. */
-export function DashboardPage({ actor, token, onOpen }: DashboardPageProps): ReactNode {
+/** Personal work (R4.1) combines the three read-only endpoints designed in Part 1. */
+export function MyWorkPage(): ReactNode {
+	const { actor, token } = useSignedInSession();
+	const navigate = useNavigate();
 	const [projects, setProjects] = useState<Project[]>([]);
 	const [tasks, setTasks] = useState<Task[]>([]);
 	const [summary, setSummary] = useState<Summary>({ todo: 0, inProgress: 0, done: 0 });
@@ -64,81 +71,55 @@ export function DashboardPage({ actor, token, onOpen }: DashboardPageProps): Rea
 	}, [load]);
 
 	return (
-		<>
-			<h1>My dashboard</h1>
-			<p className="muted">Your projects and assigned work.</p>
+		<PageContent>
+			<PageTitle>My work</PageTitle>
+			<p className="my-3 text-muted">Your projects and assigned work.</p>
 			{loading ? (
-				<p role="status">Loading dashboard…</p>
+				<StatusMessage>Loading dashboard…</StatusMessage>
 			) : error ? (
-				<p role="alert">{error} Try signing in again if your session expired.</p>
+				<ErrorMessage>{error} Try signing in again if your session expired.</ErrorMessage>
 			) : (
 				<>
-					<div className="stats">
-						<section>
-							<strong>{summary.todo}</strong>To Do
-						</section>
-						<section>
-							<strong>{summary.inProgress}</strong>In Progress
-						</section>
-						<section>
-							<strong>{summary.done}</strong>Done
-						</section>
+					<div className="grid grid-cols-3 gap-3.5 max-md:grid-cols-1">
+						<StatCard label="To Do" value={summary.todo} />
+						<StatCard label="In Progress" value={summary.inProgress} />
+						<StatCard label="Done" value={summary.done} />
 					</div>
-					<div className="columns">
-						<section>
-							<h2>My projects</h2>
-							{projects.length === 0 && <p>No projects on this page. Ask a manager to add you.</p>}
+					<div className="grid grid-cols-work items-start gap-5 max-md:grid-cols-1">
+						<Card>
+							<SectionTitle>My projects</SectionTitle>
+							{projects.length === 0 && (
+								<p className="my-3">No projects on this page. Ask a manager to add you.</p>
+							)}
 							{projects.map((project) => (
-								<button className="project-link" key={project.id} onClick={() => onOpen(project)}>
-									<strong>{project.name}</strong>
-									<span>
+								<button
+									className="my-3 flex w-full flex-col items-start rounded-input border border-line bg-white px-3.5 py-2.5 text-left hover:bg-surface"
+									key={project.id}
+									onClick={() => void navigate(`/projects/${project.id}/list`)}
+								>
+									<strong className="font-bold">{project.name}</strong>
+									<span className="text-xs text-muted">
 										{project.status} · {project.dueDate ?? 'No deadline'}
 									</span>
 								</button>
 							))}
 							<Pagination offset={offset} count={projects.length} onChange={setOffset} />
-							{actor.role !== 'TEAM_MEMBER' && (
-								<details>
-									<summary>Create a project</summary>
-									<ActionForm
-										label="Create project"
-										reset
-										onSave={async (values) => {
-											await request('/projects', token, 'POST', values);
-											await refresh();
-										}}
-									>
-										<label>
-											Name
-											<input name="name" required maxLength={120} />
-										</label>
-										<label>
-											Description
-											<textarea name="description" maxLength={2000} />
-										</label>
-										<label>
-											Due date (optional)
-											<input name="dueDate" type="date" />
-										</label>
-									</ActionForm>
-								</details>
-							)}
-						</section>
-						<section>
-							<h2>My tasks</h2>
-							{tasks.length === 0 && <p>No assigned tasks on this page.</p>}
+						</Card>
+						<Card>
+							<SectionTitle>My tasks</SectionTitle>
+							{tasks.length === 0 && <p className="my-3">No assigned tasks on this page.</p>}
 							{tasks.map((task) => (
 								<TaskCard key={task.id} task={task} actor={actor} token={token} refresh={refresh} />
 							))}
 							<Pagination offset={taskOffset} count={tasks.length} onChange={setTaskOffset} />
-						</section>
+						</Card>
 					</div>
 				</>
 			)}
 			{actor.role === 'ADMIN' && (
-				<section>
-					<h2>Assign a user role</h2>
-					<p>
+				<Card>
+					<SectionTitle>Assign a user role</SectionTitle>
+					<p className="my-3">
 						Select a registered user. The new role takes effect when they sign in again. Existing
 						tokens expire after one hour.
 					</p>
@@ -149,17 +130,16 @@ export function DashboardPage({ actor, token, onOpen }: DashboardPageProps): Rea
 						}}
 					>
 						<UserSelect token={token} />
-						<label>
-							Role
-							<select name="role">
+						<FormField label="Role">
+							<SelectInput name="role">
 								<option value="TEAM_MEMBER">Team Member</option>
 								<option value="PROJECT_MANAGER">Project Manager</option>
 								<option value="ADMIN">Admin</option>
-							</select>
-						</label>
+							</SelectInput>
+						</FormField>
 					</ActionForm>
-				</section>
+				</Card>
 			)}
-		</>
+		</PageContent>
 	);
 }

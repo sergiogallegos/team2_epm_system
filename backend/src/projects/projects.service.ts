@@ -6,7 +6,7 @@ import { Actor, Role } from '../common/types';
 import { PageDto } from '../common/input.dto';
 import { PolicyService } from '../common/policy.service';
 import { UsersService } from '../users/users.service';
-import { Project, ProjectMember } from './project.entity';
+import { Project, ProjectMember, ProjectSummary } from './project.entity';
 import { CreateProjectDto, UpdateProjectDto } from './project.dto';
 
 /** CRC ProjectsService: owns membership; other features ask this service about it. */
@@ -60,8 +60,8 @@ export class ProjectsService {
 	}
 
 	/** Contract 18. Even administrators see only their memberships in personal lists. */
-	findAllForUser(userId: string, page = new PageDto()): Promise<Project[]> {
-		return this.projects
+	async findAllForUser(userId: string, page = new PageDto()): Promise<ProjectSummary[]> {
+		const projects = await this.projects
 			.createQueryBuilder('project')
 			.innerJoin(ProjectMember, 'member', 'member.project_id = project.id')
 			.where('member.user_id = :userId', { userId })
@@ -70,6 +70,9 @@ export class ProjectsService {
 			.skip(page.offset)
 			.take(page.limit)
 			.getMany();
+		const counts = await this.countMembers(projects.map((project) => project.id));
+
+		return projects.map((project) => ({ ...project, memberCount: counts.get(project.id) ?? 0 }));
 	}
 
 	/** Contract 19. Repeating the same assignment leaves exactly one membership. */
@@ -105,5 +108,20 @@ export class ProjectsService {
 	async requireMember(projectId: string, userId: string): Promise<void> {
 		if (!(await this.isMember(projectId, userId)))
 			throw new ForbiddenException('Project membership is required.');
+	}
+
+	/** One grouped query keeps project lists from issuing a count per project. */
+	private async countMembers(projectIds: string[]): Promise<Map<string, number>> {
+		if (projectIds.length === 0) return new Map();
+
+		const rows = await this.members
+			.createQueryBuilder('member')
+			.select('member.projectId', 'projectId')
+			.addSelect('COUNT(*)', 'count')
+			.where('member.projectId IN (:...projectIds)', { projectIds })
+			.groupBy('member.projectId')
+			.getRawMany<{ projectId: string; count: string }>();
+
+		return new Map(rows.map((row) => [row.projectId, Number(row.count)]));
 	}
 }

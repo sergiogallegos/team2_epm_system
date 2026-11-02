@@ -2,7 +2,7 @@ import { Controller, Get, Query } from '@nestjs/common';
 import { CurrentUser } from '../auth/auth.decorators';
 import { Actor, Summary } from '../common/types';
 import { PageDto } from '../common/input.dto';
-import { Project } from '../projects/project.entity';
+import { ProjectSummary } from '../projects/project.entity';
 import { Task } from '../tasks/task.entity';
 import { DashboardService } from './dashboard.service';
 
@@ -14,7 +14,7 @@ export class DashboardController {
 	@Get('projects') getMyProjects(
 		@CurrentUser() actor: Actor,
 		@Query() page: PageDto,
-	): Promise<Project[]> {
+	): Promise<ProjectSummary[]> {
 		return this.dashboard.getMyProjects(actor.userId, page);
 	}
 

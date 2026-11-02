@@ -2,7 +2,7 @@ import { BadRequestException, Injectable, Logger, UnauthorizedException } from '
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
-import { Actor, Role } from '../common/types';
+import { Actor, Profile, Role } from '../common/types';
 import { UsersService } from '../users/users.service';
 import { SafeUser } from '../users/user.entity';
 import { LoginDto, RegisterDto } from './auth.dto';
@@ -26,7 +26,19 @@ export class AuthService {
 
 		const passwordHash = await bcrypt.hash(dto.password, 12);
 
-		return this.users.create({ email: dto.email, passwordHash, role: Role.TEAM_MEMBER });
+		return this.users.create({
+			email: dto.email,
+			fullName: dto.fullName,
+			passwordHash,
+			role: Role.TEAM_MEMBER,
+		});
+	}
+
+	/** Contract 6: the name is stored, while identity and role stay those of the verified token. */
+	async getProfile(actor: Actor): Promise<Profile> {
+		const { fullName } = await this.users.findById(actor.userId);
+
+		return { ...actor, fullName };
 	}
 
 	/** Contract 2: only a matching password receives a signed, one-hour access token. */

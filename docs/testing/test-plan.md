@@ -1129,6 +1129,23 @@ Date Completed: 2026-10-27
 
 Completion classification: Pass
 
+## Redesign test additions
+
+These cases extend the register above as the UI redesign proceeds. Executed checks are recorded in [verification results](results.md). Appendix A remains the source from commit `bd13425`; current tests are in the repository.
+
+| ID    | Test                                                    | Source                                          | Status | Date       |
+| ----- | ------------------------------------------------------- | ----------------------------------------------- | ------ | ---------- |
+| TC27  | Full name required at registration, R1.1 / 1,4,7        | backend/test/system.e2e-spec.ts                 | Passed | 2026-11-01 |
+| TC28  | Current profile includes the full name, R1.1 / 6        | backend/test/system.e2e-spec.ts                 | Passed | 2026-11-01 |
+| TC29  | Project lists include member counts, R2.1 / 18          | backend/test/system.e2e-spec.ts                 | Passed | 2026-11-01 |
+| TC30  | Full-name migration backfills and constrains, R1.1      | backend/test/migrations.int-spec.ts             | Passed | 2026-11-01 |
+| FE01  | Display helpers                                         | frontend/src/types/display.test.ts              | Passed | 2026-11-01 |
+| FE02  | Sign-up validation, R1.1                                | frontend/src/hooks/useSignUpForm.test.ts        | Passed | 2026-11-01 |
+| FE03  | Safe return path after sign-in                          | frontend/src/hooks/useReturnPath.test.ts        | Passed | 2026-11-01 |
+| FE04  | Route guarding and return to the same URL, R1.1         | frontend/src/components/RequireSession.test.tsx | Passed | 2026-11-01 |
+| FE05  | Class name joining                                      | frontend/src/components/ui/cx.test.ts           | Passed | 2026-11-01 |
+| SYS06 | Shell, tabs, sign-in return, drawer, and phone fallback | Manual browser procedure                        | Passed | 2026-11-01 |
+
 ## Appendix A: Test source files
 
 Source from implementation commit `bd13425`, with blank-line formatting updated for readability. These four files define all 75 automated tests referenced above.

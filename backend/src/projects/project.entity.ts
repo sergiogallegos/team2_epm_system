@@ -27,6 +27,11 @@ export class Project {
 	@UpdateDateColumn({ name: 'updated_at' }) updatedAt!: Date;
 }
 
+/** A project as listed for a user, with its membership size for the project sidebar. */
+export interface ProjectSummary extends Project {
+	memberCount: number;
+}
+
 /** The composite key prevents duplicate membership. */
 @Entity('project_members')
 export class ProjectMember {

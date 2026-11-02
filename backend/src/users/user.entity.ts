@@ -14,6 +14,8 @@ export class User {
 
 	@Column() email!: string;
 
+	@Column({ name: 'full_name' }) fullName!: string;
+
 	@Column({ name: 'password_hash', select: false }) passwordHash!: string;
 
 	@Column({ type: 'varchar' }) role!: Role;
@@ -26,10 +28,11 @@ export class User {
 export interface SafeUser {
 	id: string;
 	email: string;
+	fullName: string;
 	role: Role;
 }
 
 /** Explicit projection also protects responses after an insert or update. */
 export function safeUser(user: User): SafeUser {
-	return { id: user.id, email: user.email, role: user.role };
+	return { id: user.id, email: user.email, fullName: user.fullName, role: user.role };
 }

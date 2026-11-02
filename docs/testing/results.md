@@ -42,6 +42,17 @@ The updated light-theme sign-in screen:
 
 ![Grayscale sign-in screen](screenshots/monochrome-login.png)
 
+## UI redesign, Phase 1
+
+Verification date: 2026-11-01, on Windows 11 with Node 26.12.1 and PostgreSQL 18 in Docker Compose.
+
+| Check                      | Result                                                                                       |
+| -------------------------- | -------------------------------------------------------------------------------------------- |
+| `npm run check`            | Passed: formatting, lint, both builds, 18 backend and 23 frontend unit tests                 |
+| `npm run test:integration` | Passed: 64 tests across 2 suites, including the migration backfill on old-format rows        |
+| Fresh migration and seed   | Passed on a throwaway database; a repeated seed preserved one administrator                  |
+| Browser procedure (SYS06)  | 33 scripted checks passed in headless Edge at 1440px, 900px, and 390px, with a clean console |
+
 ## Regression history
 
 The initial integration run returned HTTP 500 for two project-list cases. The joined pagination query was corrected to order by the TypeORM entity property `project.createdAt`. The regression run passed, followed by the expanded 57-case HTTP/database suite.
