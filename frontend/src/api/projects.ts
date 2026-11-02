@@ -26,12 +26,12 @@ export function createProject(token: string, values: Record<string, string>): Pr
 	return request<Project>('/projects', token, 'POST', values);
 }
 
-export function addProjectMember(
+export function removeProjectMember(
 	token: string,
 	projectId: string,
-	values: Record<string, string>,
+	userId: string,
 ): Promise<void> {
-	return request<void>(`/projects/${projectId}/members`, token, 'POST', values);
+	return request<void>(`/projects/${projectId}/members/${userId}`, token, 'DELETE');
 }
 
 export function updateProjectMemberRole(

@@ -70,7 +70,7 @@ Open http://localhost:5173. The frontend forwards `/api` requests to port 3000. 
 1. Register a Team Member in a second browser window. Remember the email used to register.
 2. As admin, assign the Project Manager role to a test account if desired. That account signs out and back in.
 3. As admin or manager, create a project. The creator becomes its initial member.
-4. Open the project and select the Team Member's email under Add a member.
+4. Open the project's Team tab, choose Invite user with the Team Member's email, and copy the link. Open it in the second window to join.
 5. Create a task by selecting that member's email and a due date.
 6. As the member, sign in again or reopen the dashboard. Move the task to In Progress, then Done.
 7. Check that the summary changes and that the member has no management controls.

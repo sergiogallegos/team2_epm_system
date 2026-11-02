@@ -1,6 +1,4 @@
-import { Transform } from 'class-transformer';
 import {
-	IsEmail,
 	IsEnum,
 	IsIn,
 	IsISO8601,
@@ -54,19 +52,9 @@ export class UpdateProjectDto {
 	status?: ProjectStatus;
 }
 
-/** Identifies the new member by ID (directory picker) or email (decision 29), never both. */
+/** Contract 19. People join by email only through invitations, which reveal no accounts. */
 export class AssignMemberDto {
-	@ValidateIf((object: AssignMemberDto) => object.email === undefined)
-	@IsUUID()
-	userId?: string;
-
-	@ValidateIf((object: AssignMemberDto) => object.userId === undefined)
-	@Transform(({ value }: { value: unknown }) =>
-		typeof value === 'string' ? value.trim().toLowerCase() : value,
-	)
-	@IsEmail()
-	@MaxLength(254)
-	email?: string;
+	@IsUUID() userId!: string;
 
 	@ValidateIf((_object, value: unknown) => value !== undefined)
 	@IsIn(ASSIGNABLE_ROLES)
@@ -75,6 +63,14 @@ export class AssignMemberDto {
 
 export class UpdateMemberRoleDto {
 	@IsIn(ASSIGNABLE_ROLES) role!: ProjectRole;
+}
+
+/** Contract 50. The caller's calendar date, because the server's may already be another day. */
+export class ProjectMetricsQueryDto {
+	@ValidateIf((_object, value: unknown) => value !== undefined)
+	@IsISO8601({ strict: true })
+	@Matches(/^\d{4}-\d{2}-\d{2}$/)
+	today?: string;
 }
 
 /** Contract 50. Percentages are whole numbers; dates are calendar dates or null when unknown. */

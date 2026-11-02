@@ -18,9 +18,13 @@ export interface SignUpFormState {
 
 const EMPTY_VALUES: SignUpFormValues = { email: '', fullName: '', password: '', confirmation: '' };
 
+export function isValidEmail(email: string): boolean {
+	return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
+}
+
 /** The first problem with what has been typed so far; untouched fields show no error yet. */
 export function getSignUpError(values: SignUpFormValues): string {
-	if (values.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(values.email.trim()))
+	if (values.email && !isValidEmail(values.email))
 		return 'Enter a valid email address, like name@example.com.';
 
 	if (values.password && values.password.length < MIN_PASSWORD_LENGTH)
@@ -42,8 +46,9 @@ export function isSignUpComplete(values: SignUpFormValues): boolean {
 	);
 }
 
-export function useSignUpForm(): SignUpFormState {
-	const [values, setValues] = useState(EMPTY_VALUES);
+/** An invitation fixes the email, so it starts filled in. */
+export function useSignUpForm(email = ''): SignUpFormState {
+	const [values, setValues] = useState({ ...EMPTY_VALUES, email });
 
 	return {
 		values,

@@ -30,6 +30,36 @@ export interface ProjectSummary extends Project {
 	myRole: ProjectRole | null;
 }
 
+export type InvitationStatus = 'PENDING' | 'CANCELLED';
+
+export interface Invitation {
+	id: string;
+	email: string;
+	role: ProjectRole;
+	status: InvitationStatus;
+	lastLinkAt: string;
+	expiresAt: string;
+}
+
+/** The token exists only in the response that created the link. */
+export interface IssuedInvitation extends Invitation {
+	token: string;
+}
+
+export interface InvitationPreview {
+	email: string;
+	role: ProjectRole;
+	projectName: string;
+	inviterName: string;
+	expiresAt: string;
+}
+
+export interface AcceptedInvitation {
+	projectId: string;
+	projectName: string;
+	role: ProjectRole;
+}
+
 export interface ProjectMetrics {
 	pp: number;
 	planned: number;

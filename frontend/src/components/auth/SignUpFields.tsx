@@ -5,9 +5,10 @@ import { PasswordField } from './PasswordField';
 
 interface SignUpFieldsProps {
 	form: SignUpFormState;
+	isEmailFixed?: boolean;
 }
 
-export function SignUpFields({ form }: SignUpFieldsProps): ReactNode {
+export function SignUpFields({ form, isEmailFixed = false }: SignUpFieldsProps): ReactNode {
 	const { values, error, onChange } = form;
 
 	return (
@@ -18,6 +19,7 @@ export function SignUpFields({ form }: SignUpFieldsProps): ReactNode {
 				autoComplete="email"
 				maxLength={254}
 				value={values.email}
+				readOnly={isEmailFixed}
 				onChange={(value) => onChange('email', value)}
 			/>
 			<AuthTextField

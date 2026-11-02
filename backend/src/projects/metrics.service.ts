@@ -139,13 +139,18 @@ export class MetricsService {
 		@Inject(CLOCK) private readonly clock: Clock,
 	) {}
 
-	async getProjectMetrics(projectId: string, actor: Actor): Promise<ProjectMetricsDto> {
+	/** Today is the caller's date when given, so a browser and the List agree about overdue tasks. */
+	async getProjectMetrics(
+		projectId: string,
+		actor: Actor,
+		today = formatLocalDate(this.clock()),
+	): Promise<ProjectMetricsDto> {
 		await this.projects.requireAccess(projectId, actor);
 		const tasks = await this.tasks.find({
 			where: { projectId, status: Not(TaskStatus.CANCELLED) },
 			select: { status: true, progress: true, startDate: true, dueDate: true },
 		});
 
-		return calculateProjectMetrics(tasks, formatLocalDate(this.clock()));
+		return calculateProjectMetrics(tasks, today);
 	}
 }

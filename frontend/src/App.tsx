@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/layout/AppShell';
+import { AcceptInvitePage } from './pages/AcceptInvitePage';
 import { RequireSession } from './components/RequireSession';
 import { MyWorkPage } from './pages/MyWorkPage';
 import { ProjectBoardPage } from './pages/ProjectBoardPage';
@@ -17,6 +18,7 @@ export function App(): ReactNode {
 		<Routes>
 			<Route path="/signin" element={<SignInPage />} />
 			<Route path="/signup" element={<SignUpPage />} />
+			<Route path="/invite/:token" element={<AcceptInvitePage />} />
 			<Route element={<RequireSession />}>
 				<Route element={<AppShell />}>
 					<Route index element={<MyWorkPage />} />

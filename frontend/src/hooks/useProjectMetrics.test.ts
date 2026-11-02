@@ -4,6 +4,7 @@ import { getProjectMetrics } from '../api/metrics';
 import { request } from '../api/client';
 import { cancelTask, createTask, deleteTask, restoreTask, updateTask } from '../api/tasks';
 import { ProjectMetrics } from '../types/models';
+import { getLocalToday } from '../types/workingDays';
 import { useProjectMetrics } from './useProjectMetrics';
 
 vi.mock('../api/metrics', () => ({ getProjectMetrics: vi.fn() }));
@@ -30,7 +31,7 @@ describe('useProjectMetrics', () => {
 	test('loads the metrics', async () => {
 		const { result } = renderHook(() => useProjectMetrics('p1', 'token', 0));
 		await waitFor(() => expect(result.current).toEqual(METRICS));
-		expect(getProjectMetrics).toHaveBeenCalledWith('token', 'p1');
+		expect(getProjectMetrics).toHaveBeenCalledWith('token', 'p1', getLocalToday());
 	});
 
 	test.each([

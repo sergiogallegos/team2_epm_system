@@ -1,50 +1,63 @@
 import { ReactNode, useState } from 'react';
-import { AddMemberForm } from '../components/members/AddMemberForm';
-import { MemberListCard } from '../components/members/MemberListCard';
-import { Card } from '../components/ui/Card';
+import { Icon } from '../components/layout/Icon';
+import { TeamHeader } from '../components/members/TeamHeader';
+import { TeamInvitations } from '../components/members/TeamInvitations';
+import { TeamMembers } from '../components/members/TeamMembers';
+import { Button } from '../components/ui/Button';
+import { EmptyState } from '../components/ui/EmptyState';
 import { PageContent } from '../components/ui/PageContent';
-import { PageTitle } from '../components/ui/PageTitle';
-import { SectionTitle } from '../components/ui/SectionTitle';
 import { useProjectOutlet } from '../hooks/useProjectOutlet';
 import { useProjectPermissions } from '../hooks/useProjectPermissions';
 import { useSignedInSession } from '../hooks/useSession';
-import { useUsers } from '../hooks/useUsers';
-import { ProjectMember } from '../types/models';
+import { useTeam } from '../hooks/useTeam';
 
-/** Interim Team tab: the member tools from the old project page, until invitations arrive. */
+function InviteButton({ onClick }: { onClick: () => void }): ReactNode {
+	return (
+		<Button size="small" onClick={onClick}>
+			<Icon name="user-plus" size={16} />
+			Invite user
+		</Button>
+	);
+}
+
+/** The Team tab. Everyone sees the members; only Owners, Managers, and admins change anything. */
 export function ProjectTeamPage(): ReactNode {
 	const { project, onProjectChange } = useProjectOutlet();
 	const { token } = useSignedInSession();
 	const { canManage } = useProjectPermissions(project.myRole);
-	const [revision, setRevision] = useState(0);
-	const members = useUsers<ProjectMember>(`/projects/${project.id}/members`, token, revision);
-	const onMembersChange = async (): Promise<void> => {
-		setRevision((value) => value + 1);
-		await onProjectChange();
-	};
+	const [search, setSearch] = useState('');
+	const team = useTeam({ projectId: project.id, token, canManage, onProjectChange });
+	const { members, invitations } = team;
+	const isAlone = !members.loading && members.users.length === 1 && canManage;
+	const inviteButton = <InviteButton onClick={team.onInvite} />;
 
 	return (
 		<PageContent>
-			<PageTitle>Team</PageTitle>
-			<MemberListCard
-				projectId={project.id}
-				members={members.users}
-				isLoading={members.loading}
-				error={members.error}
-				canManage={canManage}
-				onChange={onMembersChange}
+			<TeamHeader
+				projectName={project.name}
+				memberCount={members.users.length}
+				search={search}
+				onSearchChange={setSearch}
+				action={canManage && inviteButton}
 			/>
-			{canManage && (
-				<Card>
-					<SectionTitle>Add a member</SectionTitle>
-					<AddMemberForm
-						projectId={project.id}
-						memberIds={members.users.map((member) => member.id)}
-						revision={revision}
-						onAdded={onMembersChange}
-					/>
-				</Card>
+			<TeamMembers
+				projectId={project.id}
+				projectName={project.name}
+				members={members}
+				counts={team.counts}
+				search={search}
+				canManage={canManage}
+				onChange={team.onMembersChange}
+			/>
+			{isAlone && invitations.invitations.length === 0 && (
+				<EmptyState
+					title="You're the only member"
+					text="Invite people with a link. They join as a Member or Manager."
+				>
+					{inviteButton}
+				</EmptyState>
 			)}
+			<TeamInvitations projectId={project.id} team={team} />
 		</PageContent>
 	);
 }

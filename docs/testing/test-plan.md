@@ -1034,7 +1034,7 @@ Testing approach: Manual browser system testing.
 | Step N | Operator action                                              | Purpose                        | Expected results                               | Comments                    |
 | ------ | ------------------------------------------------------------ | ------------------------------ | ---------------------------------------------- | --------------------------- |
 | 1      | Sign in as manager; open project with a registered nonmember | Establish initial scope        | Nonmember is absent from task assignee options | Full procedure not recorded |
-| 2      | Select that user in Add a member and save                    | Add membership                 | User appears in the project member list        | Full procedure not recorded |
+| 2      | Invite that user from the Team tab and accept the link       | Add membership                 | User appears in the project member list        | Full procedure not recorded |
 | 3      | Open task creation and reassignment selectors                | Refresh assignment eligibility | New member is selectable by email              | Full procedure not recorded |
 | 4      | Assign task to the new member and reload                     | Verify persistence             | Selected email remains the assignee            | Full procedure not recorded |
 
@@ -1145,7 +1145,7 @@ These cases extend the register above as the UI redesign proceeds. Executed chec
 | FE04  | Route guarding and return to the same URL, R1.1                                             | frontend/src/components/RequireSession.test.tsx                                                                 | Passed | 2026-11-01 |
 | FE05  | Class name joining                                                                          | frontend/src/components/ui/cx.test.ts                                                                           | Passed | 2026-11-01 |
 | TC31  | Project role permission matrix, R1.1 / R2.1 / R3.1 / 39                                     | backend/test/project-roles.e2e-spec.ts                                                                          | Passed | 2026-11-01 |
-| TC32  | List members, read project, and add by email, R2.1 / 15,19,38,63                            | backend/test/project-roles.e2e-spec.ts                                                                          | Passed | 2026-11-01 |
+| TC32  | List members, read project, and add by user ID, R2.1 / 15,19,38,63                          | backend/test/project-roles.e2e-spec.ts                                                                          | Passed | 2026-11-01 |
 | TC33  | Change member role and one-Owner invariant, R2.1 / 40                                       | backend/test/project-roles.e2e-spec.ts                                                                          | Passed | 2026-11-01 |
 | TC34  | Project role migration maps and constrains, R2.1                                            | backend/test/migrations.int-spec.ts                                                                             | Passed | 2026-11-01 |
 | FE06  | Project permissions for controls, R2.1                                                      | frontend/src/hooks/useProjectPermissions.test.ts                                                                | Passed | 2026-11-01 |
@@ -1179,6 +1179,14 @@ These cases extend the register above as the UI redesign proceeds. Executed chec
 | FE17  | Reloading metrics after task writes and status changes                                      | frontend/src/hooks/useProjectMetrics.test.ts                                                                    | Passed | 2026-11-02 |
 | FE18  | Bottom bar values, colors, tooltips, and late warning                                       | frontend/src/components/layout/BottomBar.test.tsx                                                               | Passed | 2026-11-02 |
 | SYS11 | Bottom bar metrics, tooltips, and refresh browser workflow, desktop and phone               | Manual browser procedure                                                                                        | Passed | 2026-11-02 |
+| UT07  | Regenerate cooldown and token replacement, R2.1 / 53                                        | backend/src/invitations/invitations.service.spec.ts                                                             | Passed | 2026-11-02 |
+| TC44  | Invitations: create, list, regenerate, cancel, read, accept, permissions, R2.1 / 52–56      | backend/test/invitations.e2e-spec.ts                                                                            | Passed | 2026-11-02 |
+| TC45  | Remove a member and unassign their tasks, R2.1 / 57                                         | backend/test/invitations.e2e-spec.ts                                                                            | Passed | 2026-11-02 |
+| TC46  | Metrics use the date the browser sends, R2.1 / 50                                           | backend/test/project-roles.e2e-spec.ts                                                                          | Passed | 2026-11-02 |
+| FE19  | Team search, cooldown, links, and removal wording                                           | frontend/src/types/team.test.ts                                                                                 | Passed | 2026-11-02 |
+| FE20  | Member menu, role change, removal, and invitation actions                                   | frontend/src/components/members/MemberRow.test.tsx; frontend/src/components/members/InvitationActions.test.tsx  | Passed | 2026-11-02 |
+| FE21  | Accepting an invitation in every state                                                      | frontend/src/pages/AcceptInvitePage.test.tsx                                                                    | Passed | 2026-11-02 |
+| SYS12 | Team tab, invitations, and accept-invite browser workflow, desktop and phone                | Manual browser procedure                                                                                        | Passed | 2026-11-02 |
 
 ## Appendix A: Test source files
 

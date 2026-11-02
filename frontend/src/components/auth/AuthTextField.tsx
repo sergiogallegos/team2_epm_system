@@ -10,6 +10,7 @@ interface AuthTextFieldProps {
 	value: string;
 	onChange: (value: string) => void;
 	placeholder?: string;
+	readOnly?: boolean;
 }
 
 export function AuthTextField({ label, onChange, ...inputProps }: AuthTextFieldProps): ReactNode {

@@ -168,6 +168,18 @@ describe('MetricsService', () => {
 		expect(metrics).toMatchObject({ pp: 47, proy: '2026-11-18', health: 90 });
 	});
 
+	test('prefers the date the caller sends over the clock', async () => {
+		const service = new MetricsService(
+			{ find: jest.fn().mockResolvedValue(FIXTURE) } as unknown as Repository<Task>,
+			{ requireAccess: jest.fn().mockResolvedValue({}) } as unknown as ProjectsService,
+			() => new Date(2026, 10, 20, 12),
+		);
+
+		const metrics = await service.getProjectMetrics('p1', ACTOR, TODAY);
+
+		expect(metrics).toMatchObject({ planned: 46, proy: '2026-11-18', health: 90 });
+	});
+
 	test('reads no tasks when access is refused', async () => {
 		const find = jest.fn();
 		const service = new MetricsService(

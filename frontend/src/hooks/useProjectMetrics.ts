@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { getProjectMetrics } from '../api/metrics';
 import { subscribeToTaskWrites } from '../api/tasks';
 import { ProjectMetrics } from '../types/models';
+import { getLocalToday } from '../types/workingDays';
 
 interface LoadedMetrics {
 	projectId: string;
@@ -24,7 +25,7 @@ export function useProjectMetrics(
 		const load = (): void => {
 			latestRequest += 1;
 			const thisRequest = latestRequest;
-			getProjectMetrics(token, projectId)
+			getProjectMetrics(token, projectId, getLocalToday())
 				.then((metrics) => {
 					if (thisRequest === latestRequest) setLoaded({ projectId, metrics });
 				})

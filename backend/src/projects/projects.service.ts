@@ -4,6 +4,7 @@ import { EntityManager, In, Repository } from 'typeorm';
 import { Actor, ProjectRole, ProjectStatus } from '../common/types';
 import { definedFields, PageDto } from '../common/input.dto';
 import { PolicyService } from '../common/policy.service';
+import { Task } from '../tasks/task.entity';
 import { UsersService } from '../users/users.service';
 import { MemberProfile, Project, ProjectMember, ProjectSummary } from './project.entity';
 import { getDefaultStatuses, TaskStatusDefinition } from './task-status.entity';
@@ -91,7 +92,7 @@ export class ProjectsService {
 	/** Contract 19. Repeating an assignment leaves one membership and keeps its role. */
 	async assignMember(projectId: string, dto: AssignMemberDto, actor: Actor): Promise<void> {
 		await this.requireManagement(projectId, actor);
-		const userId = await this.resolveUserId(dto);
+		const { id: userId } = await this.users.findById(dto.userId);
 		await this.members
 			.createQueryBuilder()
 			.insert()
@@ -118,6 +119,22 @@ export class ProjectsService {
 		await this.members.update({ projectId, userId }, { role });
 
 		return { ...(await this.users.findById(userId)), projectRole: role };
+	}
+
+	/** Contract 57. Their tasks stay in the project, unassigned; the account is untouched. */
+	async removeMember(projectId: string, userId: string, actor: Actor): Promise<void> {
+		await this.requireManagement(projectId, actor);
+		const member = await this.members.findOneBy({ projectId, userId });
+
+		if (!member) throw new NotFoundException('Project member not found.');
+
+		if (member.role === ProjectRole.OWNER)
+			throw new BadRequestException('Transfer ownership before removing the Owner.');
+
+		await this.members.manager.transaction(async (manager) => {
+			await manager.update(Task, { projectId, assigneeId: userId }, { assigneeId: null });
+			await manager.delete(ProjectMember, { projectId, userId });
+		});
 	}
 
 	/** Contract 29. Missing project is 404; absent membership is false. */
@@ -169,19 +186,6 @@ export class ProjectsService {
 		const [row] = result.raw as { next_task_number: number }[];
 
 		return row.next_task_number - 1;
-	}
-
-	private async resolveUserId(dto: AssignMemberDto): Promise<string> {
-		if (dto.userId && dto.email)
-			throw new BadRequestException('Provide either a user ID or an email, not both.');
-
-		if (dto.userId) return (await this.users.findById(dto.userId)).id;
-
-		const user = dto.email ? await this.users.findByEmail(dto.email) : null;
-
-		if (!user) throw new NotFoundException('No account uses that email.');
-
-		return user.id;
 	}
 
 	/** Two grouped lookups keep project lists from issuing queries per project. */

@@ -15,6 +15,6 @@ import { ProjectsController } from './projects.controller';
 	],
 	controllers: [ProjectsController],
 	providers: [ProjectsService, MetricsService, { provide: CLOCK, useValue: () => new Date() }],
-	exports: [ProjectsService],
+	exports: [ProjectsService, CLOCK],
 })
 export class ProjectsModule {}

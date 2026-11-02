@@ -1,4 +1,15 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
+import {
+	Body,
+	Controller,
+	Delete,
+	Get,
+	HttpCode,
+	Param,
+	ParseUUIDPipe,
+	Patch,
+	Post,
+	Query,
+} from '@nestjs/common';
 import { Actor } from '../common/types';
 import { PageDto } from '../common/input.dto';
 import { CurrentUser } from '../auth/auth.decorators';
@@ -8,12 +19,13 @@ import {
 	CreateProjectDto,
 	UpdateMemberRoleDto,
 	ProjectMetricsDto,
+	ProjectMetricsQueryDto,
 	UpdateProjectDto,
 } from './project.dto';
 import { MetricsService } from './metrics.service';
 import { ProjectsService } from './projects.service';
 
-/** CRC ProjectsController; contracts 12–15, 38, 40, 50, 63. The services check project roles. */
+/** CRC ProjectsController; contracts 12–15, 38, 40, 50, 57, 63. The services check project roles. */
 @Controller('projects')
 export class ProjectsController {
 	constructor(
@@ -54,8 +66,9 @@ export class ProjectsController {
 	getProjectMetrics(
 		@Param('id', ParseUUIDPipe) id: string,
 		@CurrentUser() actor: Actor,
+		@Query() query: ProjectMetricsQueryDto,
 	): Promise<ProjectMetricsDto> {
-		return this.metrics.getProjectMetrics(id, actor);
+		return this.metrics.getProjectMetrics(id, actor, query.today);
 	}
 
 	@Get(':id/members')
@@ -74,6 +87,16 @@ export class ProjectsController {
 		@CurrentUser() actor: Actor,
 	): Promise<void> {
 		return this.projects.assignMember(id, dto, actor);
+	}
+
+	@Delete(':id/members/:userId')
+	@HttpCode(204)
+	removeMember(
+		@Param('id', ParseUUIDPipe) id: string,
+		@Param('userId', ParseUUIDPipe) userId: string,
+		@CurrentUser() actor: Actor,
+	): Promise<void> {
+		return this.projects.removeMember(id, userId, actor);
 	}
 
 	@Patch(':id/members/:userId')

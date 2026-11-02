@@ -209,6 +209,23 @@ describe('contract 50 project metrics', () => {
 		});
 	});
 
+	test('uses the date the browser sends, so a task due today is not yet overdue', async () => {
+		await api('patch', `/tasks/${memberTaskId}`, 'owner')
+			.send({ dueDate: '2026-11-02' })
+			.expect(200);
+		const onTheDay = await api('get', `/projects/${projectId}/metrics?today=2026-11-02`, 'member');
+		const dayAfter = await api('get', `/projects/${projectId}/metrics?today=2026-11-03`, 'member');
+		expect(onTheDay.body.health).toBe(100);
+		expect(dayAfter.body.health).toBe(90);
+	});
+
+	test.each(['nope', '2026-13-01', '2026-11-2', '2026-11-02T00:00:00Z'])(
+		'rejects today=%s',
+		async (today) => {
+			await api('get', `/projects/${projectId}/metrics?today=${today}`, 'owner').expect(400);
+		},
+	);
+
 	test('returns 404 for a missing project', async () => {
 		await api('get', `/projects/${MISSING_ID}/metrics`, 'admin').expect(404);
 	});
@@ -301,29 +318,9 @@ describe('contracts 15 and 19 add a member', () => {
 		expect(await roleOf(accounts.strangerTm.id)).toBe(ProjectRole.MEMBER);
 	});
 
-	test('adds by normalized email with a role', async () => {
-		await api('post', `/projects/${projectId}/members`, 'owner')
-			.send({ email: ' STRANGER-TM@example.com ', role: ProjectRole.MANAGER })
-			.expect(201);
-		expect(await roleOf(accounts.strangerTm.id)).toBe(ProjectRole.MANAGER);
-	});
-
-	test('reports an unknown email as 404', async () => {
-		await api('post', `/projects/${projectId}/members`, 'owner')
-			.send({ email: 'nobody@example.com' })
-			.expect(404);
-	});
-
-	test('does not reveal whether an email exists to a Member', async () => {
-		await api('post', `/projects/${projectId}/members`, 'member')
-			.send({ email: 'nobody@example.com' })
-			.expect(403);
-	});
-
-	test('rejects a user ID and email together', async () => {
-		await api('post', `/projects/${projectId}/members`, 'owner')
-			.send({ userId: accounts.strangerTm.id, email: accounts.strangerTm.email })
-			.expect(400);
+	test('no longer accepts an email, so it cannot reveal which ones are registered', async () => {
+		for (const email of [accounts.strangerTm.email, 'nobody@example.com'])
+			await api('post', `/projects/${projectId}/members`, 'owner').send({ email }).expect(400);
 	});
 
 	test('rejects a request with neither identifier', async () => {
