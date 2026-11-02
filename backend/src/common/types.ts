@@ -5,6 +5,18 @@ export enum Role {
 	TEAM_MEMBER = 'TEAM_MEMBER',
 }
 
+/** Permissions inside one project, read per request; see decision 13 in the contracts. */
+export enum ProjectRole {
+	OWNER = 'OWNER',
+	MANAGER = 'MANAGER',
+	MEMBER = 'MEMBER',
+}
+
+export enum ProjectStatus {
+	ACTIVE = 'ACTIVE',
+	COMPLETED = 'COMPLETED',
+}
+
 export enum TaskStatus {
 	TODO = 'TODO',
 	IN_PROGRESS = 'IN_PROGRESS',

@@ -53,6 +53,16 @@ Verification date: 2026-11-01, on Windows 11 with Node 26.12.1 and PostgreSQL 18
 | Fresh migration and seed   | Passed on a throwaway database; a repeated seed preserved one administrator                  |
 | Browser procedure (SYS06)  | 33 scripted checks passed in headless Edge at 1440px, 900px, and 390px, with a clean console |
 
+## UI redesign, Phase 2
+
+Verification date: 2026-11-01, on Windows 11 with Node 26.12.1 and PostgreSQL 18 in Docker Compose.
+
+| Check                      | Result                                                                                                                            |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run check`            | Passed: formatting, lint, both builds, 32 backend and 37 frontend unit tests                                                      |
+| `npm run test:integration` | Passed: 156 tests across 3 suites, including the permission matrix and role migration on old-format rows                          |
+| Browser procedure (SYS07)  | 23 scripted checks passed in headless Edge at 1440px with Owner, Member, promoted Manager, non-member, and administrator accounts |
+
 ## Regression history
 
 The initial integration run returned HTTP 500 for two project-list cases. The joined pagination query was corrected to order by the TypeORM entity property `project.createdAt`. The regression run passed, followed by the expanded 57-case HTTP/database suite.

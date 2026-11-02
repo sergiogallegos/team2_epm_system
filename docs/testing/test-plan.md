@@ -1133,18 +1133,25 @@ Completion classification: Pass
 
 These cases extend the register above as the UI redesign proceeds. Executed checks are recorded in [verification results](results.md). Appendix A remains the source from commit `bd13425`; current tests are in the repository.
 
-| ID    | Test                                                    | Source                                          | Status | Date       |
-| ----- | ------------------------------------------------------- | ----------------------------------------------- | ------ | ---------- |
-| TC27  | Full name required at registration, R1.1 / 1,4,7        | backend/test/system.e2e-spec.ts                 | Passed | 2026-11-01 |
-| TC28  | Current profile includes the full name, R1.1 / 6        | backend/test/system.e2e-spec.ts                 | Passed | 2026-11-01 |
-| TC29  | Project lists include member counts, R2.1 / 18          | backend/test/system.e2e-spec.ts                 | Passed | 2026-11-01 |
-| TC30  | Full-name migration backfills and constrains, R1.1      | backend/test/migrations.int-spec.ts             | Passed | 2026-11-01 |
-| FE01  | Display helpers                                         | frontend/src/types/display.test.ts              | Passed | 2026-11-01 |
-| FE02  | Sign-up validation, R1.1                                | frontend/src/hooks/useSignUpForm.test.ts        | Passed | 2026-11-01 |
-| FE03  | Safe return path after sign-in                          | frontend/src/hooks/useReturnPath.test.ts        | Passed | 2026-11-01 |
-| FE04  | Route guarding and return to the same URL, R1.1         | frontend/src/components/RequireSession.test.tsx | Passed | 2026-11-01 |
-| FE05  | Class name joining                                      | frontend/src/components/ui/cx.test.ts           | Passed | 2026-11-01 |
-| SYS06 | Shell, tabs, sign-in return, drawer, and phone fallback | Manual browser procedure                        | Passed | 2026-11-01 |
+| ID    | Test                                                             | Source                                           | Status | Date       |
+| ----- | ---------------------------------------------------------------- | ------------------------------------------------ | ------ | ---------- |
+| TC27  | Full name required at registration, R1.1 / 1,4,7                 | backend/test/system.e2e-spec.ts                  | Passed | 2026-11-01 |
+| TC28  | Current profile includes the full name, R1.1 / 6                 | backend/test/system.e2e-spec.ts                  | Passed | 2026-11-01 |
+| TC29  | Project lists include member counts, R2.1 / 18                   | backend/test/system.e2e-spec.ts                  | Passed | 2026-11-01 |
+| TC30  | Full-name migration backfills and constrains, R1.1               | backend/test/migrations.int-spec.ts              | Passed | 2026-11-01 |
+| FE01  | Display helpers                                                  | frontend/src/types/display.test.ts               | Passed | 2026-11-01 |
+| FE02  | Sign-up validation, R1.1                                         | frontend/src/hooks/useSignUpForm.test.ts         | Passed | 2026-11-01 |
+| FE03  | Safe return path after sign-in                                   | frontend/src/hooks/useReturnPath.test.ts         | Passed | 2026-11-01 |
+| FE04  | Route guarding and return to the same URL, R1.1                  | frontend/src/components/RequireSession.test.tsx  | Passed | 2026-11-01 |
+| FE05  | Class name joining                                               | frontend/src/components/ui/cx.test.ts            | Passed | 2026-11-01 |
+| TC31  | Project role permission matrix, R1.1 / R2.1 / R3.1 / 39          | backend/test/project-roles.e2e-spec.ts           | Passed | 2026-11-01 |
+| TC32  | List members, read project, and add by email, R2.1 / 15,19,38,63 | backend/test/project-roles.e2e-spec.ts           | Passed | 2026-11-01 |
+| TC33  | Change member role and one-Owner invariant, R2.1 / 40            | backend/test/project-roles.e2e-spec.ts           | Passed | 2026-11-01 |
+| TC34  | Project role migration maps and constrains, R2.1                 | backend/test/migrations.int-spec.ts              | Passed | 2026-11-01 |
+| FE06  | Project permissions for controls, R2.1                           | frontend/src/hooks/useProjectPermissions.test.ts | Passed | 2026-11-01 |
+| FE07  | Current project and administrator override                       | frontend/src/hooks/useCurrentProject.test.ts     | Passed | 2026-11-01 |
+| SYS07 | Owner, Member, and administrator browser workflow                | Manual browser procedure                         | Passed | 2026-11-01 |
+| SYS06 | Shell, tabs, sign-in return, drawer, and phone fallback          | Manual browser procedure                         | Passed | 2026-11-01 |
 
 ## Appendix A: Test source files
 

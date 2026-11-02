@@ -23,8 +23,17 @@ export interface Project {
 	status: string;
 }
 
+export type ProjectRole = 'OWNER' | 'MANAGER' | 'MEMBER';
+
+export const PROJECT_ROLE_LABELS: Record<ProjectRole, string> = {
+	OWNER: 'Owner',
+	MANAGER: 'Manager',
+	MEMBER: 'Member',
+};
+
 export interface ProjectSummary extends Project {
 	memberCount: number;
+	myRole: ProjectRole | null;
 }
 
 export interface Task {
@@ -54,4 +63,8 @@ export interface UserOption {
 	email: string;
 	fullName: string;
 	role: Role;
+}
+
+export interface ProjectMember extends UserOption {
+	projectRole: ProjectRole;
 }

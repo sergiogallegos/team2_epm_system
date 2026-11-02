@@ -19,10 +19,9 @@ export class TasksService {
 		private readonly policy: PolicyService,
 	) {}
 
-	/** Contract 25. Preconditions: management, existing project, eligible optional assignee. */
+	/** Contract 25. Preconditions: existing project, project management, eligible assignee. */
 	async create(projectId: string, dto: CreateTaskDto, actor: Actor): Promise<Task> {
-		this.policy.requireManager(actor);
-		await this.projects.findById(projectId);
+		await this.projects.requireManagement(projectId, actor);
 
 		if (dto.assigneeId) await this.requireAssignee(projectId, dto.assigneeId);
 
@@ -31,8 +30,8 @@ export class TasksService {
 
 	/** Contract 26. Failed membership checks leave the old assignee unchanged. */
 	async assign(taskId: string, userId: string, actor: Actor): Promise<Task> {
-		this.policy.requireManager(actor);
 		const task = await this.findById(taskId);
+		await this.projects.requireManagement(task.projectId, actor);
 		await this.requireAssignee(task.projectId, userId);
 		await this.tasks.update(taskId, { assigneeId: userId });
 
@@ -41,8 +40,8 @@ export class TasksService {
 
 	/** Contract 27. Only the due date changes; concurrent status edits are preserved. */
 	async setDueDate(taskId: string, dueDate: string, actor: Actor): Promise<Task> {
-		this.policy.requireManager(actor);
-		await this.findById(taskId);
+		const task = await this.findById(taskId);
+		await this.projects.requireManagement(task.projectId, actor);
 		await this.tasks.update(taskId, { dueDate });
 
 		return this.findById(taskId);
@@ -62,7 +61,8 @@ export class TasksService {
 
 			if (!task) throw new NotFoundException('Task not found.');
 
-			this.policy.requireTaskEditor(actor, task.assigneeId);
+			const projectRole = await this.projects.findRole(task.projectId, actor.userId);
+			this.policy.requireTaskEditor(actor, projectRole, task.assigneeId);
 			task.status = status;
 
 			return manager.save(task);
@@ -102,9 +102,9 @@ export class TasksService {
 		return result;
 	}
 
-	/** Supporting endpoint: members can read tasks inside their project. */
+	/** Supporting endpoint: members and administrators can read a project's tasks. */
 	async findForProject(projectId: string, actor: Actor, page: PageDto): Promise<Task[]> {
-		await this.projects.requireMember(projectId, actor.userId);
+		await this.projects.requireAccess(projectId, actor);
 
 		return this.tasks.find({
 			where: { projectId },

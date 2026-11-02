@@ -19,7 +19,7 @@ interface ProjectSidebarProps {
 	onNewProject: () => void;
 }
 
-/** Contract 12 still limits project creation to management roles until project roles land. */
+/** Any user can create a project and becomes its Owner. */
 export function ProjectSidebar(props: ProjectSidebarProps): ReactNode {
 	const { projectsState, currentProjectId, isCollapsed, isDrawerOpen } = props;
 	const { actor } = useSignedInSession();
@@ -50,9 +50,7 @@ export function ProjectSidebar(props: ProjectSidebarProps): ReactNode {
 							onOpen={props.onCloseDrawer}
 						/>
 					))}
-					{actor.role !== 'TEAM_MEMBER' && (
-						<NewProjectCard isCollapsed={isCollapsed} onNewProject={props.onNewProject} />
-					)}
+					<NewProjectCard isCollapsed={isCollapsed} onNewProject={props.onNewProject} />
 				</div>
 				<SidebarUser actor={actor} isCollapsed={isCollapsed} />
 			</aside>

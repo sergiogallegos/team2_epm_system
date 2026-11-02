@@ -1,18 +1,18 @@
 import { ReactNode } from 'react';
-import { Link, Outlet, useOutletContext, useParams } from 'react-router-dom';
+import { Link, Outlet } from 'react-router-dom';
 import { BottomBar } from '../components/layout/BottomBar';
 import { ErrorMessage } from '../components/ui/ErrorMessage';
 import { PageContent } from '../components/ui/PageContent';
 import { PageTitle } from '../components/ui/PageTitle';
 import { StatusMessage } from '../components/ui/StatusMessage';
 import { ProjectOutlet } from '../hooks/useProjectOutlet';
-import { ProjectsState } from '../hooks/useProjects';
+import { useShellOutlet } from '../hooks/useShellOutlet';
 
-/** Resolves the project in the URL. A project the user cannot see is treated as absent. */
+/** Shows the project in the URL. A project the user cannot see is treated as absent. */
 export function ProjectLayoutPage(): ReactNode {
-	const { projectId } = useParams();
-	const { projects, isLoading, error, onRefresh } = useOutletContext<ProjectsState>();
-	const project = projects.find((candidate) => candidate.id === projectId);
+	const { projectsState, currentProject } = useShellOutlet();
+	const { project, isLoading, onRefresh } = currentProject;
+	const error = projectsState.error || currentProject.error;
 
 	if (isLoading)
 		return (

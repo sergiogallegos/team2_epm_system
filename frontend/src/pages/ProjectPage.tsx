@@ -2,7 +2,7 @@ import { UserSelect } from '../components/UserSelect';
 import { useUsers } from '../hooks/useUsers';
 import { ReactNode, useCallback, useEffect, useState } from 'react';
 import { request } from '../api/client';
-import { Project, Task } from '../types/models';
+import { Project, ProjectMember, Task } from '../types/models';
 import { ActionForm } from '../components/ActionForm';
 import { TaskCard } from '../components/TaskCard';
 import { Pagination } from '../components/Pagination';
@@ -17,7 +17,10 @@ import { SelectInput } from '../components/ui/SelectInput';
 import { StatusMessage } from '../components/ui/StatusMessage';
 import { TextArea } from '../components/ui/TextArea';
 import { TextInput } from '../components/ui/TextInput';
+import { AddMemberForm } from '../components/members/AddMemberForm';
+import { MemberRow } from '../components/members/MemberRow';
 import { useProjectOutlet } from '../hooks/useProjectOutlet';
+import { useProjectPermissions } from '../hooks/useProjectPermissions';
 import { useSignedInSession } from '../hooks/useSession';
 
 /** Project workspace: members read tasks; managers create and maintain them. */
@@ -26,7 +29,7 @@ export function ProjectPage(): ReactNode {
 	const { actor, token } = useSignedInSession();
 	const [current, setCurrent] = useState<Project>(project);
 	const [memberRevision, setMemberRevision] = useState(0);
-	const members = useUsers(`/projects/${project.id}/members`, token, memberRevision);
+	const members = useUsers<ProjectMember>(`/projects/${project.id}/members`, token, memberRevision);
 	const [tasks, setTasks] = useState<Task[]>([]);
 	const [offset, setOffset] = useState(0);
 	const [loading, setLoading] = useState(true);
@@ -56,7 +59,11 @@ export function ProjectPage(): ReactNode {
 			active = false;
 		};
 	}, [project.id, token, offset]);
-	const canManage = actor.role !== 'TEAM_MEMBER';
+	const { canManage } = useProjectPermissions(project.myRole);
+	const onMembersChange = async (): Promise<void> => {
+		setMemberRevision((value) => value + 1);
+		await onProjectChange();
+	};
 
 	return (
 		<PageContent>
@@ -96,9 +103,6 @@ export function ProjectPage(): ReactNode {
 						</ActionForm>
 					</Disclosure>
 					<Disclosure summary="Add a member">
-						<p className="my-3">
-							Select someone who is not already a member. Users register only once.
-						</p>
 						{members.loading ? (
 							<StatusMessage>Loading current members…</StatusMessage>
 						) : members.error ? (
@@ -108,29 +112,25 @@ export function ProjectPage(): ReactNode {
 								<p className="my-3">
 									<strong className="font-bold">Current members</strong>
 								</p>
-								<ul className="list-disc pl-5">
+								<ul>
 									{members.users.map((user) => (
-										<li key={user.id}>{user.email}</li>
+										<MemberRow
+											key={user.id}
+											projectId={project.id}
+											member={user}
+											canManage={canManage}
+											onChange={onMembersChange}
+										/>
 									))}
 								</ul>
 							</>
 						)}
-						<ActionForm
-							label="Add member"
-							reset
-							onSave={async (values) => {
-								await request(`/projects/${project.id}/members`, token, 'POST', values);
-								setMemberRevision((value) => value + 1);
-								await onProjectChange();
-							}}
-						>
-							<UserSelect
-								token={token}
-								label="New member"
-								revision={memberRevision}
-								excludeIds={members.users.map((user) => user.id)}
-							/>
-						</ActionForm>
+						<AddMemberForm
+							projectId={project.id}
+							memberIds={members.users.map((user) => user.id)}
+							revision={memberRevision}
+							onAdded={onMembersChange}
+						/>
 					</Disclosure>
 					<Disclosure summary="Create a task">
 						<ActionForm
@@ -178,6 +178,7 @@ export function ProjectPage(): ReactNode {
 								actor={actor}
 								token={token}
 								refresh={refresh}
+								projectRole={project.myRole}
 								members={members.users}
 								memberRevision={memberRevision}
 							/>

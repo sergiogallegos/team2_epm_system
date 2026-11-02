@@ -1,18 +1,17 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
-import { Actor, Role } from '../common/types';
+import { Actor } from '../common/types';
 import { PageDto } from '../common/input.dto';
-import { CurrentUser, Roles } from '../auth/auth.decorators';
+import { CurrentUser } from '../auth/auth.decorators';
 import { Task } from './task.entity';
 import { AssignTaskDto, CreateTaskDto, SetDueDateDto, UpdateTaskStatusDto } from './task.dto';
 import { TasksService } from './tasks.service';
 
-/** CRC TasksController; contracts 21–24 plus the project's task list. */
+/** CRC TasksController; contracts 21–24 plus the project's task list. TasksService checks roles. */
 @Controller()
 export class TasksController {
 	constructor(private readonly tasks: TasksService) {}
 
 	@Post('projects/:projectId/tasks')
-	@Roles(Role.ADMIN, Role.PROJECT_MANAGER)
 	createTask(
 		@Param('projectId', ParseUUIDPipe) id: string,
 		@Body() dto: CreateTaskDto,
@@ -31,7 +30,6 @@ export class TasksController {
 	}
 
 	@Patch('tasks/:id/assignee')
-	@Roles(Role.ADMIN, Role.PROJECT_MANAGER)
 	assignTask(
 		@Param('id', ParseUUIDPipe) id: string,
 		@Body() dto: AssignTaskDto,
@@ -41,7 +39,6 @@ export class TasksController {
 	}
 
 	@Patch('tasks/:id/due-date')
-	@Roles(Role.ADMIN, Role.PROJECT_MANAGER)
 	setDueDate(
 		@Param('id', ParseUUIDPipe) id: string,
 		@Body() dto: SetDueDateDto,

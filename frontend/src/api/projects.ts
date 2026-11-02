@@ -1,4 +1,4 @@
-import { Project, ProjectSummary } from '../types/models';
+import { Project, ProjectRole, ProjectSummary } from '../types/models';
 import { request } from './client';
 
 const PAGE_SIZE = 100;
@@ -18,6 +18,27 @@ export async function listAllProjects(token: string): Promise<ProjectSummary[]> 
 	}
 }
 
+export function getProject(token: string, projectId: string): Promise<ProjectSummary> {
+	return request<ProjectSummary>(`/projects/${projectId}`, token);
+}
+
 export function createProject(token: string, values: Record<string, string>): Promise<Project> {
 	return request<Project>('/projects', token, 'POST', values);
+}
+
+export function addProjectMember(
+	token: string,
+	projectId: string,
+	values: Record<string, string>,
+): Promise<void> {
+	return request<void>(`/projects/${projectId}/members`, token, 'POST', values);
+}
+
+export function updateProjectMemberRole(
+	token: string,
+	projectId: string,
+	userId: string,
+	role: ProjectRole,
+): Promise<void> {
+	return request<void>(`/projects/${projectId}/members/${userId}`, token, 'PATCH', { role });
 }

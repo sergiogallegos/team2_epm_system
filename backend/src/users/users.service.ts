@@ -1,7 +1,7 @@
 import { PageDto } from '../common/input.dto';
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { Actor, Role } from '../common/types';
 import { PolicyService } from '../common/policy.service';
 import { SafeUser, User, safeUser } from './user.entity';
@@ -60,6 +60,13 @@ export class UsersService {
 		if (!user) throw new NotFoundException('User not found.');
 
 		return safeUser(user);
+	}
+
+	/** Safe profiles for a known set of users, in one query. */
+	async findManyById(ids: string[]): Promise<SafeUser[]> {
+		const users = await this.users.findBy({ id: In(ids) });
+
+		return users.map(safeUser);
 	}
 
 	/** Contract 20. Preconditions: admin actor and existing target. */

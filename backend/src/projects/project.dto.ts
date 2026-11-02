@@ -1,4 +1,7 @@
+import { Transform } from 'class-transformer';
 import {
+	IsEmail,
+	IsEnum,
 	IsIn,
 	IsISO8601,
 	IsString,
@@ -8,6 +11,10 @@ import {
 	ValidateIf,
 	Matches,
 } from 'class-validator';
+import { ProjectRole, ProjectStatus } from '../common/types';
+
+/** Ownership changes only through transfer, so these are the roles a request can assign. */
+const ASSIGNABLE_ROLES = [ProjectRole.MANAGER, ProjectRole.MEMBER];
 
 /** Dates are calendar dates. Optional fields may be absent, but not null. */
 export class CreateProjectDto {
@@ -43,10 +50,29 @@ export class UpdateProjectDto {
 	dueDate?: string;
 
 	@ValidateIf((_object, value: unknown) => value !== undefined)
-	@IsIn(['ACTIVE', 'COMPLETED'])
-	status?: string;
+	@IsEnum(ProjectStatus)
+	status?: ProjectStatus;
 }
 
+/** Identifies the new member by ID (directory picker) or email (decision 29), never both. */
 export class AssignMemberDto {
-	@IsUUID() userId!: string;
+	@ValidateIf((object: AssignMemberDto) => object.email === undefined)
+	@IsUUID()
+	userId?: string;
+
+	@ValidateIf((object: AssignMemberDto) => object.userId === undefined)
+	@Transform(({ value }: { value: unknown }) =>
+		typeof value === 'string' ? value.trim().toLowerCase() : value,
+	)
+	@IsEmail()
+	@MaxLength(254)
+	email?: string;
+
+	@ValidateIf((_object, value: unknown) => value !== undefined)
+	@IsIn(ASSIGNABLE_ROLES)
+	role?: ProjectRole;
+}
+
+export class UpdateMemberRoleDto {
+	@IsIn(ASSIGNABLE_ROLES) role!: ProjectRole;
 }

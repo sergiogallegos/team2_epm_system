@@ -40,6 +40,11 @@
 	--color-danger-border: #f6c9ce;
 	--color-overdue: #d92d3f;
 
+	--color-role-owner: #5b32a8;
+	--color-role-owner-bg: #f3eefc;
+	--color-role-owner-border: #d9cbf2;
+	--color-role-member-bg: #f5f5f5;
+
 	--color-avatar-bg: #e3ecf5;
 	--color-auth-card: #fcfcfd;
 	--color-auth-card-border: #dde1e6;

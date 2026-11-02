@@ -2,24 +2,28 @@ import { useEffect, useState } from 'react';
 import { request } from '../api/client';
 import { UserOption } from '../types/models';
 
-interface UsersState {
-	users: UserOption[];
+interface UsersState<T> {
+	users: T[];
 	loading: boolean;
 	error: string;
 }
 
 /** Read every bounded page so a picker never silently omits users after the first 100. */
-export function useUsers(path: string, token: string, revision = 0): UsersState {
-	const [state, setState] = useState<UsersState>({ users: [], loading: true, error: '' });
+export function useUsers<T extends UserOption = UserOption>(
+	path: string,
+	token: string,
+	revision = 0,
+): UsersState<T> {
+	const [state, setState] = useState<UsersState<T>>({ users: [], loading: true, error: '' });
 	useEffect(() => {
 		let active = true;
 		setState({ users: [], loading: true, error: '' });
 
 		async function load(): Promise<void> {
-			const users: UserOption[] = [];
+			const users: T[] = [];
 
 			for (let offset = 0; active; offset += 100) {
-				const page = await request<UserOption[]>(`${path}?offset=${offset}&limit=100`, token);
+				const page = await request<T[]>(`${path}?offset=${offset}&limit=100`, token);
 				users.push(...page);
 
 				if (page.length < 100) break;

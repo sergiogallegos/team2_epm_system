@@ -1,4 +1,4 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { TasksService } from './tasks.service';
 import { Task } from './task.entity';
@@ -17,7 +17,7 @@ describe('contract 26 task assignment', () => {
 		status: TaskStatus.TODO,
 	};
 	const repository = { findOneBy: jest.fn(), update: jest.fn() };
-	const projects = { isMember: jest.fn() };
+	const projects = { isMember: jest.fn(), requireManagement: jest.fn() };
 	const users = { findById: jest.fn() };
 	const service = new TasksService(
 		repository as unknown as Repository<Task>,
@@ -45,6 +45,12 @@ describe('contract 26 task assignment', () => {
 	test('does not write when the assignee is not a member', async () => {
 		projects.isMember.mockResolvedValue(false);
 		await service.assign('task', 'outsider', actor).catch(() => undefined);
+		expect(repository.update).not.toHaveBeenCalled();
+	});
+
+	test('does not write when the actor cannot manage the task project', async () => {
+		projects.requireManagement.mockRejectedValue(new ForbiddenException());
+		await expect(service.assign('task', 'new-member', actor)).rejects.toThrow(ForbiddenException);
 		expect(repository.update).not.toHaveBeenCalled();
 	});
 });

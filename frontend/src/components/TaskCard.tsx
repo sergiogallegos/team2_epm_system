@@ -1,7 +1,8 @@
 import { UserSelect } from './UserSelect';
 import { ReactNode, useState } from 'react';
 import { request } from '../api/client';
-import { Actor, STATUS_LABELS, Task, UserOption } from '../types/models';
+import { getProjectPermissions } from '../hooks/useProjectPermissions';
+import { Actor, ProjectRole, STATUS_LABELS, Task, UserOption } from '../types/models';
 import { ActionForm } from './ActionForm';
 import { Disclosure } from './ui/Disclosure';
 import { FormField } from './ui/FormField';
@@ -13,6 +14,7 @@ interface TaskCardProps {
 	actor: Actor;
 	token: string;
 	refresh: () => Promise<void>;
+	projectRole: ProjectRole | null;
 	members?: UserOption[];
 	memberRevision?: number;
 }
@@ -23,10 +25,11 @@ export function TaskCard({
 	actor,
 	token,
 	refresh,
+	projectRole,
 	members = [],
 	memberRevision = 0,
 }: TaskCardProps): ReactNode {
-	const canManage = actor.role !== 'TEAM_MEMBER';
+	const { canManage, canEditTaskStatus } = getProjectPermissions(actor, projectRole);
 	const [isManaging, setIsManaging] = useState(false);
 	const assignee =
 		task.assigneeId === actor.userId
@@ -51,7 +54,7 @@ export function TaskCard({
 			<small className="text-muted">
 				Assignee: {assignee ?? (task.assigneeId ? 'Project member' : 'Unassigned')}
 			</small>
-			{(canManage || task.assigneeId === actor.userId) && (
+			{canEditTaskStatus(task.assigneeId) && (
 				<ActionForm label="Update status" onSave={(values) => save('status', values)}>
 					<FormField label="Status">
 						<SelectInput name="status" defaultValue={task.status}>

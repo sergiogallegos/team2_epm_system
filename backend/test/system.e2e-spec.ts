@@ -9,7 +9,7 @@ import { configureApp } from '../src/configure-app';
 import { User } from '../src/users/user.entity';
 import { Project, ProjectMember } from '../src/projects/project.entity';
 import { Task } from '../src/tasks/task.entity';
-import { Role, TaskStatus } from '../src/common/types';
+import { ProjectRole, Role, TaskStatus } from '../src/common/types';
 import { ProjectsService } from '../src/projects/projects.service';
 import { databaseOptions } from '../db/database.config';
 
@@ -192,9 +192,11 @@ describe('authentication and roles (contracts 1–11, 20)', () => {
 			.post('/auth/login')
 			.send({ email: member.email, password })
 			.expect(200);
-		await api('post', '/projects', { ...member, token: login.body.accessToken as string })
-			.send({ name: 'New project' })
-			.expect(201);
+		const profile = await api('get', '/auth/me', {
+			...member,
+			token: login.body.accessToken as string,
+		}).expect(200);
+		expect(profile.body.role).toBe(Role.PROJECT_MANAGER);
 	});
 
 	test('manager cannot change roles', async () => {
@@ -228,8 +230,15 @@ describe('projects (contracts 12–19, 29)', () => {
 		expect(result.body.map((project: Project) => project.id)).toEqual([projectId]);
 	});
 
-	test('rejects member project creation', async () => {
-		await api('post', '/projects', member).send({ name: 'Forbidden' }).expect(403);
+	test('any user can create a project and becomes its Owner', async () => {
+		const result = await api('post', '/projects', outsider).send({ name: 'Mine' }).expect(201);
+		const owned = await api('get', `/projects/${result.body.id as string}`, outsider).expect(200);
+		expect(owned.body).toMatchObject({ myRole: ProjectRole.OWNER, memberCount: 1 });
+	});
+
+	test('lists include the role of the requesting user', async () => {
+		const result = await api('get', '/projects', member).expect(200);
+		expect(result.body[0].myRole).toBe(ProjectRole.MEMBER);
 	});
 
 	test('manager edits project fields', async () => {
@@ -476,7 +485,7 @@ describe('user selection lists', () => {
 		expect(
 			result.body.every(
 				(user: Record<string, unknown>) =>
-					Object.keys(user).sort().join(',') === 'email,fullName,id,role',
+					Object.keys(user).sort().join(',') === 'email,fullName,id,projectRole,role',
 			),
 		).toBe(true);
 	});
