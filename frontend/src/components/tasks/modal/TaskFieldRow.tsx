@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { ProjectMember, Task, TaskChanges } from '../../../types/models';
+import { ProjectMember, Task, TaskChanges, TaskStatusDefinition } from '../../../types/models';
 import { TaskStatusControl } from '../TaskStatusControl';
 import { AssigneeField } from './AssigneeField';
 import { PriorityField } from './PriorityField';
@@ -7,6 +7,7 @@ import { PriorityField } from './PriorityField';
 interface TaskFieldRowProps {
 	task: Task;
 	members: ProjectMember[];
+	statuses: TaskStatusDefinition[];
 	currentUserId: string;
 	canManage: boolean;
 	canEditStatus: boolean;
@@ -30,9 +31,11 @@ export function TaskFieldRow(props: TaskFieldRowProps): ReactNode {
 				<span className="text-caption text-ink-secondary">Status</span>
 				<TaskStatusControl
 					status={task.status}
+					statusId={task.statusId}
+					statuses={props.statuses}
 					canEdit={props.canEditStatus}
 					label="Status"
-					onChange={(status) => onSave({ status })}
+					onChange={(statusId) => onSave({ statusId })}
 				/>
 			</label>
 			<PriorityField

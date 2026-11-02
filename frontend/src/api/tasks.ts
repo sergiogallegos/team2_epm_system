@@ -31,6 +31,14 @@ export function updateTask(token: string, taskId: string, changes: TaskChanges):
 	return request<Task>(`/tasks/${taskId}`, token, 'PATCH', changes);
 }
 
+export function cancelTask(token: string, taskId: string): Promise<Task> {
+	return request<Task>(`/tasks/${taskId}/cancel`, token, 'POST');
+}
+
+export function restoreTask(token: string, taskId: string): Promise<Task> {
+	return request<Task>(`/tasks/${taskId}/restore`, token, 'POST');
+}
+
 export function deleteTask(token: string, taskId: string): Promise<void> {
 	return request<void>(`/tasks/${taskId}`, token, 'DELETE');
 }

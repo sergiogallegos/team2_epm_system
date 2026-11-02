@@ -6,8 +6,10 @@ import { Actor, ProjectRole, STATUS_LABELS, Task } from '../types/models';
 import { ActionForm } from './ActionForm';
 import { Disclosure } from './ui/Disclosure';
 import { FormField } from './ui/FormField';
-import { SelectInput } from './ui/SelectInput';
+import { Select } from './ui/Select';
 import { TextInput } from './ui/TextInput';
+
+const OPEN_STATUSES = Object.entries(STATUS_LABELS).filter(([value]) => value !== 'CANCELLED');
 
 interface TaskCardProps {
 	task: Task;
@@ -44,13 +46,13 @@ export function TaskCard({ task, actor, token, refresh, projectRole }: TaskCardP
 			{canEditTaskStatus(task.assigneeId) && (
 				<ActionForm label="Update status" onSave={(values) => save('status', values)}>
 					<FormField label="Status">
-						<SelectInput name="status" defaultValue={task.status}>
-							{Object.entries(STATUS_LABELS).map(([value, label]) => (
+						<Select name="status" defaultValue={task.status}>
+							{OPEN_STATUSES.map(([value, label]) => (
 								<option key={value} value={value}>
 									{label}
 								</option>
 							))}
-						</SelectInput>
+						</Select>
 					</FormField>
 				</ActionForm>
 			)}

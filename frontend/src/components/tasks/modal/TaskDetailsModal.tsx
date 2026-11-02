@@ -2,7 +2,7 @@ import { ReactNode } from 'react';
 import { getProjectPermissions } from '../../../hooks/useProjectPermissions';
 import { useSignedInSession } from '../../../hooks/useSession';
 import { useTaskAutosave } from '../../../hooks/useTaskAutosave';
-import { ProjectMember, ProjectSummary, Task } from '../../../types/models';
+import { ProjectMember, ProjectSummary, Task, TaskStatusDefinition } from '../../../types/models';
 import { ModalShell } from '../../ModalShell';
 import { TaskModalBody } from './TaskModalBody';
 import { TaskModalFooter } from './TaskModalFooter';
@@ -13,9 +13,11 @@ interface TaskDetailsModalProps {
 	task: Task;
 	project: ProjectSummary;
 	members: ProjectMember[];
+	statuses: TaskStatusDefinition[];
 	onPrevious: (() => void) | null;
 	onNext: (() => void) | null;
 	onTaskChange: (task: Task) => void;
+	onToggleCancel: () => Promise<void>;
 	onDelete: () => Promise<void>;
 	onClose: () => void;
 }
@@ -31,7 +33,8 @@ export function TaskDetailsModal(props: TaskDetailsModalProps): ReactNode {
 	const { task, onPrevious, onNext, onClose } = props;
 	const { actor, token } = useSignedInSession();
 	const { canManage, canEditTaskStatus } = getProjectPermissions(actor, props.project.myRole);
-	const canEditOwnWork = canEditTaskStatus(task.assigneeId);
+	const isCancelled = task.status === 'CANCELLED';
+	const canEditOwnWork = canManage || (canEditTaskStatus(task.assigneeId) && !isCancelled);
 	const autosave = useTaskAutosave(task, token, props.onTaskChange);
 
 	return (
@@ -49,21 +52,18 @@ export function TaskDetailsModal(props: TaskDetailsModalProps): ReactNode {
 					{...{ onPrevious, onNext, onClose }}
 				/>
 				<TaskModalTop
-					task={task}
+					{...{ task, canManage, canEditOwnWork, autosave }}
 					members={props.members}
+					statuses={props.statuses}
 					currentUserId={actor.userId}
-					canManage={canManage}
-					canEditOwnWork={canEditOwnWork}
-					autosave={autosave}
 				/>
 			</div>
-			<TaskModalBody
-				task={task}
-				canManage={canManage}
-				canEditProgress={canEditOwnWork}
-				autosave={autosave}
+			<TaskModalBody {...{ task, canManage, autosave }} canEditProgress={canEditOwnWork} />
+			<TaskModalFooter
+				{...{ canManage, isCancelled }}
+				onToggleCancel={props.onToggleCancel}
+				onDelete={props.onDelete}
 			/>
-			<TaskModalFooter canManage={canManage} onDelete={props.onDelete} />
 		</ModalShell>
 	);
 }

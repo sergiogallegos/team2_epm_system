@@ -1,19 +1,23 @@
 import { ReactNode } from 'react';
 import { cx } from '../ui/cx';
 
-interface ProgressBarProps {
-	progress: number;
+function getFillClass(progress: number, isCancelled: boolean): string {
+	if (isCancelled) return 'bg-status-todo';
+
+	return progress >= 100 ? 'bg-status-done' : 'bg-primary';
 }
 
-export function ProgressBar({ progress }: ProgressBarProps): ReactNode {
+interface ProgressBarProps {
+	progress: number;
+	isCancelled?: boolean;
+}
+
+export function ProgressBar({ progress, isCancelled = false }: ProgressBarProps): ReactNode {
 	return (
 		<span className="flex items-center gap-2.5 max-md:w-full">
 			<span className="h-1.5 flex-1 overflow-hidden rounded-full bg-progress-track">
 				<span
-					className={cx(
-						'block h-full rounded-full',
-						progress >= 100 ? 'bg-status-done' : 'bg-primary',
-					)}
+					className={cx('block h-full rounded-full', getFillClass(progress, isCancelled))}
 					style={{ width: `${progress}%` }}
 				/>
 			</span>

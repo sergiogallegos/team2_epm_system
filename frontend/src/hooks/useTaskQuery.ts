@@ -18,6 +18,8 @@ export interface TaskQuery {
 	assignees: string[];
 	queryString: string;
 	hasFilters: boolean;
+	isShowingCancelled: boolean;
+	onToggleCancelled: (isShowing: boolean) => void;
 	onSearch: (search: string) => void;
 	onSort: (field: TaskSortField) => void;
 	onToggleAssignee: (assignee: string) => void;
@@ -26,12 +28,19 @@ export interface TaskQuery {
 }
 
 /** The request for a search, sort, and assignee filter. */
-export function buildTaskQueryString(search: string, sort: TaskSort, assignees: string[]): string {
+export function buildTaskQueryString(
+	search: string,
+	sort: TaskSort,
+	assignees: string[],
+	isShowingCancelled = false,
+): string {
 	const params = new URLSearchParams({ sort: sort.field, direction: sort.direction });
 
 	if (search.trim()) params.set('search', search.trim());
 
 	if (assignees.length) params.set('assignees', assignees.join(','));
+
+	if (isShowingCancelled) params.set('includeCancelled', 'true');
 
 	return params.toString();
 }
@@ -48,6 +57,7 @@ export function useTaskQuery(): TaskQuery {
 	const [appliedSearch, setAppliedSearch] = useState('');
 	const [sort, setSort] = useState<TaskSort>({ field: 'number', direction: 'asc' });
 	const [assignees, setAssignees] = useState<string[]>([]);
+	const [isShowingCancelled, setIsShowingCancelled] = useState(false);
 
 	useEffect(() => {
 		const timer = setTimeout(() => setAppliedSearch(search), SEARCH_DELAY_MS);
@@ -59,8 +69,10 @@ export function useTaskQuery(): TaskQuery {
 		search,
 		sort,
 		assignees,
-		queryString: buildTaskQueryString(appliedSearch, sort, assignees),
+		queryString: buildTaskQueryString(appliedSearch, sort, assignees, isShowingCancelled),
 		hasFilters: search.trim() !== '' || assignees.length > 0,
+		isShowingCancelled,
+		onToggleCancelled: setIsShowingCancelled,
 		onSearch: setSearch,
 		onSort: (field) => setSort(getNextSort(sort, field)),
 		onToggleAssignee: (assignee) =>

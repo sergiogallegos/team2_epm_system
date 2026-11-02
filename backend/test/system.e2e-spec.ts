@@ -399,7 +399,7 @@ describe('tasks and dashboard (contracts 21–37)', () => {
 	});
 
 	test('rejects unknown statuses', async () => {
-		await api('patch', `/tasks/${taskId}/status`).send({ status: 'CANCELLED' }).expect(400);
+		await api('patch', `/tasks/${taskId}/status`).send({ status: 'BLOCKED' }).expect(400);
 	});
 
 	test('nonmembers cannot read project tasks', async () => {
@@ -437,8 +437,10 @@ describe('tasks and dashboard (contracts 21–37)', () => {
 	});
 
 	test('dashboard summary is not limited to a single page', async () => {
+		const { statusId } = await database.getRepository(Task).findOneByOrFail({ id: taskId });
 		await database.getRepository(Task).insert(
 			Array.from({ length: 51 }, (_, index) => ({
+				statusId,
 				projectId,
 				title: `Task ${index}`,
 				taskNumber: index + 2,

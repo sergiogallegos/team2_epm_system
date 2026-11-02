@@ -4,7 +4,7 @@ import { useSignedInSession } from '../../hooks/useSession';
 import { ActionForm } from '../ActionForm';
 import { UserSelect } from '../UserSelect';
 import { FormField } from '../ui/FormField';
-import { SelectInput } from '../ui/SelectInput';
+import { Select } from '../ui/Select';
 import { TextInput } from '../ui/TextInput';
 
 interface AddMemberFormProps {
@@ -40,10 +40,10 @@ export function AddMemberForm(props: AddMemberFormProps): ReactNode {
 				/>
 			)}
 			<FormField label="Project role">
-				<SelectInput name="role" defaultValue="MEMBER">
+				<Select name="role" defaultValue="MEMBER">
 					<option value="MEMBER">Member</option>
 					<option value="MANAGER">Manager</option>
-				</SelectInput>
+				</Select>
 			</FormField>
 		</ActionForm>
 	);

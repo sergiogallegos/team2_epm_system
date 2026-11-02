@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 import { ProjectTasks } from '../../hooks/useProjectTasks';
 import { TaskQuery } from '../../hooks/useTaskQuery';
-import { ProjectMember, ProjectSummary } from '../../types/models';
+import { ProjectMember, ProjectSummary, Task, TaskStatusDefinition } from '../../types/models';
 import { ErrorMessage } from '../ui/ErrorMessage';
 import { StatusMessage } from '../ui/StatusMessage';
 import { TaskListEmpty } from './TaskListEmpty';
@@ -13,6 +13,8 @@ interface TaskListContentProps {
 	query: TaskQuery;
 	data: ProjectTasks;
 	members: ProjectMember[];
+	statuses: TaskStatusDefinition[];
+	visibleTasks: Task[];
 	isCreating: boolean;
 	onToggleCreating: (isCreating: boolean) => void;
 	onOpenTask: (taskId: string) => void;
@@ -27,7 +29,7 @@ export function TaskListContent(props: TaskListContentProps): ReactNode {
 
 	if (data.error) return <ErrorMessage>{data.error}</ErrorMessage>;
 
-	if (data.tasks.length === 0 && !isCreating)
+	if (props.visibleTasks.length === 0 && !isCreating)
 		return (
 			<TaskListEmpty
 				projectName={project.name}
@@ -41,8 +43,9 @@ export function TaskListContent(props: TaskListContentProps): ReactNode {
 
 	return (
 		<TaskTable
-			tasks={data.tasks}
+			tasks={props.visibleTasks}
 			members={props.members}
+			statuses={props.statuses}
 			projectRole={project.myRole}
 			sort={query.sort}
 			isCreating={isCreating}

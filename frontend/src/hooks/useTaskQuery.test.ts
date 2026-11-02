@@ -23,6 +23,16 @@ describe('buildTaskQueryString', () => {
 	});
 });
 
+describe('buildTaskQueryString for cancelled tasks', () => {
+	test('leaves them out by default', () => {
+		expect(buildTaskQueryString('', BY_NUMBER, [])).not.toContain('includeCancelled');
+	});
+
+	test('asks for them when showing', () => {
+		expect(buildTaskQueryString('', BY_NUMBER, [], true)).toContain('includeCancelled=true');
+	});
+});
+
 describe('getNextSort', () => {
 	test('reverses the current column', () => {
 		expect(getNextSort(BY_NUMBER, 'number')).toEqual({ field: 'number', direction: 'desc' });

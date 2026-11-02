@@ -1,10 +1,11 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Brackets, Repository, SelectQueryBuilder } from 'typeorm';
+import { Brackets, EntityManager, Repository, SelectQueryBuilder } from 'typeorm';
 import { Actor, Summary, TaskStatus } from '../common/types';
 import { definedFields, PageDto } from '../common/input.dto';
 import { PolicyService } from '../common/policy.service';
 import { ProjectsService } from '../projects/projects.service';
+import { TaskStatusDefinition } from '../projects/task-status.entity';
 import { User } from '../users/user.entity';
 import { UsersService } from '../users/users.service';
 import { OpenTaskCount, Task } from './task.entity';
@@ -15,14 +16,21 @@ import {
 	UNASSIGNED_FILTER,
 	UpdateTaskDto,
 } from './task.dto';
-import { isDateOrderValid, nextProgress, requiresProjectManagement } from './task.rules';
+import { pickFirstInCategory } from './task-status.rules';
+import {
+	getStatusChanges,
+	isDateOrderValid,
+	nextProgress,
+	parseTaskNumberSearch,
+	requiresProjectManagement,
+} from './task.rules';
 
 /** Fixed expressions, so a request can only choose among them. */
 const SORT_EXPRESSIONS: Record<TaskSortField, string> = {
 	number: 'task.taskNumber',
 	title: 'LOWER(task.title)',
 	assignee: 'LOWER(assignee.fullName)',
-	status: `CASE task.status WHEN 'TODO' THEN 0 WHEN 'IN_PROGRESS' THEN 1 ELSE 2 END`,
+	status: `CASE task.status WHEN 'TODO' THEN 0 WHEN 'IN_PROGRESS' THEN 1 WHEN 'DONE' THEN 2 ELSE 3 END * 100000 + definition.position`,
 	startDate: 'task.startDate',
 	dueDate: 'task.dueDate',
 	duration: `CASE WHEN task.start_date IS NULL OR task.due_date IS NULL THEN NULL ELSE (
@@ -43,17 +51,28 @@ export class TasksService {
 		private readonly policy: PolicyService,
 	) {}
 
-	/** Contract 25. Number and task are written together, or neither is. */
+	/** Contract 25. New tasks use the default status; number and task save together or not at all. */
 	async create(projectId: string, dto: CreateTaskDto, actor: Actor): Promise<Task> {
 		await this.projects.requireManagement(projectId, actor);
 
 		if (dto.assigneeId) await this.requireAssignee(projectId, dto.assigneeId);
 
 		return this.tasks.manager.transaction(async (manager) => {
+			const initial = await manager.findOneByOrFail(TaskStatusDefinition, {
+				projectId,
+				isDefault: true,
+			});
 			const taskNumber = await this.projects.allocateTaskNumber(projectId, manager);
 
 			return manager.save(
-				manager.create(Task, { ...dto, projectId, taskNumber, status: TaskStatus.TODO }),
+				manager.create(Task, {
+					...dto,
+					projectId,
+					taskNumber,
+					status: initial.category,
+					statusId: initial.id,
+					progress: nextProgress(0, TaskStatus.TODO, initial.category),
+				}),
 			);
 		});
 	}
@@ -78,7 +97,7 @@ export class TasksService {
 		return this.findById(taskId);
 	}
 
-	/** Contract 28. Any status may follow any other; progress follows contract 49. */
+	/** Contract 28. A category picks its first active status; progress follows contract 49. */
 	async updateStatus(taskId: string, status: TaskStatus, actor: Actor): Promise<Task> {
 		if (!Object.values(TaskStatus).includes(status))
 			throw new BadRequestException('Invalid task status.');
@@ -89,16 +108,35 @@ export class TasksService {
 	/** Contract 41. The lock stops authorization racing with reassignment. */
 	update(taskId: string, dto: UpdateTaskDto, actor: Actor): Promise<Task> {
 		return this.tasks.manager.transaction(async (manager) => {
-			const task = await manager.findOne(Task, {
-				where: { id: taskId },
-				lock: { mode: 'pessimistic_write' },
-			});
+			const task = await this.lockTask(manager, taskId);
+			const target = await this.resolveStatusTarget(manager, task, dto);
+			await this.requireUpdate(task, dto, actor, target);
 
-			if (!task) throw new NotFoundException('Task not found.');
+			return manager.save(Object.assign(task, this.resolveChanges(task, dto, target)));
+		});
+	}
 
-			await this.requireUpdate(task, dto, actor);
+	/** Contract 48. Cancelling an already cancelled task changes nothing. */
+	cancel(taskId: string, actor: Actor): Promise<Task> {
+		return this.update(taskId, { status: TaskStatus.CANCELLED }, actor);
+	}
 
-			return manager.save(Object.assign(task, this.resolveChanges(task, dto)));
+	/** Contract 48. Returns to the previous status, or the first To Do status if it is gone. */
+	restore(taskId: string, actor: Actor): Promise<Task> {
+		return this.tasks.manager.transaction(async (manager) => {
+			const task = await this.lockTask(manager, taskId);
+			await this.projects.requireManagement(task.projectId, actor);
+
+			if (task.status !== TaskStatus.CANCELLED) return task;
+
+			const statuses = await manager.findBy(TaskStatusDefinition, { projectId: task.projectId });
+			const target =
+				statuses.find((status) => status.id === task.prevStatusId) ??
+				pickFirstInCategory(statuses, TaskStatus.TODO);
+
+			if (!target) throw new BadRequestException('No status is available to restore to.');
+
+			return manager.save(Object.assign(task, getStatusChanges(task, target)));
 		});
 	}
 
@@ -114,6 +152,7 @@ export class TasksService {
 		return this.tasks
 			.createQueryBuilder('task')
 			.where('task.assignee_id = :userId', { userId })
+			.andWhere('task.status <> :cancelled', { cancelled: TaskStatus.CANCELLED })
 			.orderBy('task.due_date', 'ASC', 'NULLS LAST')
 			.addOrderBy('task.id', 'ASC')
 			.skip(page.offset)
@@ -128,16 +167,21 @@ export class TasksService {
 			.select('task.status', 'status')
 			.addSelect('COUNT(*)', 'count')
 			.where('task.assignee_id = :userId', { userId })
+			.andWhere('task.status <> :cancelled', { cancelled: TaskStatus.CANCELLED })
 			.groupBy('task.status')
 			.getRawMany<{ status: TaskStatus; count: string }>();
 		const result: Summary = { todo: 0, inProgress: 0, done: 0 };
-		const keys = {
+		const keys: Partial<Record<TaskStatus, keyof Summary>> = {
 			[TaskStatus.TODO]: 'todo',
 			[TaskStatus.IN_PROGRESS]: 'inProgress',
 			[TaskStatus.DONE]: 'done',
-		} as const;
+		};
 
-		for (const row of counts) result[keys[row.status]] = Number(row.count);
+		for (const row of counts) {
+			const key = keys[row.status];
+
+			if (key) result[key] = Number(row.count);
+		}
 
 		return result;
 	}
@@ -148,6 +192,7 @@ export class TasksService {
 		const builder = this.tasks
 			.createQueryBuilder('task')
 			.leftJoin(User, 'assignee', 'assignee.id = task.assignee_id')
+			.leftJoin(TaskStatusDefinition, 'definition', 'definition.id = task.status_id')
 			.where('task.project_id = :projectId', { projectId });
 		this.applyFilters(builder, query);
 
@@ -172,7 +217,9 @@ export class TasksService {
 			.select('task.assignee_id', 'assigneeId')
 			.addSelect('COUNT(*)', 'count')
 			.where('task.project_id = :projectId', { projectId })
-			.andWhere('task.status <> :done', { done: TaskStatus.DONE })
+			.andWhere('task.status NOT IN (:...closed)', {
+				closed: [TaskStatus.DONE, TaskStatus.CANCELLED],
+			})
 			.groupBy('task.assignee_id')
 			.getRawMany<{ assigneeId: string | null; count: string }>();
 
@@ -180,10 +227,10 @@ export class TasksService {
 	}
 
 	private applyFilters(builder: SelectQueryBuilder<Task>, query: TaskListQueryDto): void {
-		if (query.search?.trim()) {
-			const search = `%${query.search.trim().replace(/[\\%_]/g, '\\$&')}%`;
-			builder.andWhere(`task.title ILIKE :search ESCAPE '\\'`, { search });
-		}
+		if (!query.includeCancelled)
+			builder.andWhere('task.status <> :cancelled', { cancelled: TaskStatus.CANCELLED });
+
+		if (query.search?.trim()) this.applySearch(builder, query.search.trim());
 
 		if (!query.assignees?.length) return;
 
@@ -200,10 +247,79 @@ export class TasksService {
 		);
 	}
 
-	private async requireUpdate(task: Task, dto: UpdateTaskDto, actor: Actor): Promise<void> {
-		const projectRole = await this.projects.findRole(task.projectId, actor.userId);
+	/** Matches the title, or the task number for a search such as 12 or #12. */
+	private applySearch(builder: SelectQueryBuilder<Task>, search: string): void {
+		const pattern = `%${search.replace(/[\\%_]/g, '\\$&')}%`;
+		const taskNumber = parseTaskNumberSearch(search);
+		builder.andWhere(
+			new Brackets((filter) => {
+				filter.where(`task.title ILIKE :pattern ESCAPE '\\'`, { pattern });
 
-		if (requiresProjectManagement(dto)) this.policy.requireProjectManagement(actor, projectRole);
+				if (taskNumber !== null) filter.orWhere('task.task_number = :taskNumber', { taskNumber });
+			}),
+		);
+	}
+
+	private async lockTask(manager: EntityManager, taskId: string): Promise<Task> {
+		const task = await manager.findOne(Task, {
+			where: { id: taskId },
+			lock: { mode: 'pessimistic_write' },
+		});
+
+		if (!task) throw new NotFoundException('Task not found.');
+
+		return task;
+	}
+
+	/** The status an update moves to, or null when it does not change status. */
+	private async resolveStatusTarget(
+		manager: EntityManager,
+		task: Task,
+		dto: UpdateTaskDto,
+	): Promise<TaskStatusDefinition | null> {
+		if (dto.status && dto.statusId)
+			throw new BadRequestException('Provide either a status or a status ID, not both.');
+
+		if (dto.statusId) return this.requireSelectableStatus(manager, task, dto.statusId);
+
+		if (!dto.status || dto.status === task.status) return null;
+
+		const statuses = await manager.findBy(TaskStatusDefinition, { projectId: task.projectId });
+
+		return pickFirstInCategory(statuses, dto.status) ?? null;
+	}
+
+	/** A turned-off status stays on tasks already using it, but cannot be newly chosen. */
+	private async requireSelectableStatus(
+		manager: EntityManager,
+		task: Task,
+		statusId: string,
+	): Promise<TaskStatusDefinition> {
+		const status = await manager.findOneBy(TaskStatusDefinition, {
+			id: statusId,
+			projectId: task.projectId,
+		});
+
+		if (!status) throw new BadRequestException('That status does not belong to this project.');
+
+		if (!status.isActive && status.id !== task.statusId)
+			throw new BadRequestException('That status is turned off.');
+
+		return status;
+	}
+
+	private async requireUpdate(
+		task: Task,
+		dto: UpdateTaskDto,
+		actor: Actor,
+		target: TaskStatusDefinition | null,
+	): Promise<void> {
+		const projectRole = await this.projects.findRole(task.projectId, actor.userId);
+		const touchesCancelled =
+			task.status === TaskStatus.CANCELLED || target?.category === TaskStatus.CANCELLED;
+
+		if (touchesCancelled || requiresProjectManagement(dto))
+			this.policy.requireProjectManagement(actor, projectRole);
 		else this.policy.requireTaskEditor(actor, projectRole, task.assigneeId);
 
 		if (dto.assigneeId) await this.requireAssignee(task.projectId, dto.assigneeId);
@@ -215,16 +331,16 @@ export class TasksService {
 	}
 
 	/** An explicit progress wins, so undo can restore the previous value exactly. */
-	private resolveChanges(task: Task, dto: UpdateTaskDto): UpdateTaskDto {
-		const changes = definedFields(dto);
-		const isStatusChange = dto.status !== undefined && dto.status !== task.status;
+	private resolveChanges(
+		task: Task,
+		dto: UpdateTaskDto,
+		target: TaskStatusDefinition | null,
+	): Partial<Task> {
+		const changes: Partial<Task> = definedFields(dto) as Partial<Task>;
+		delete changes.status;
+		delete changes.statusId;
 
-		if (!isStatusChange || dto.progress !== undefined) return changes;
-
-		return {
-			...changes,
-			progress: nextProgress(task.progress, task.status, dto.status as TaskStatus),
-		};
+		return target ? { ...getStatusChanges(task, target), ...changes } : changes;
 	}
 
 	private requireDateOrder(startDate: string | null, dueDate: string | null): void {

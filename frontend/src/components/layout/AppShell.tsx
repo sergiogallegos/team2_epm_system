@@ -1,14 +1,12 @@
 import { ReactNode } from 'react';
-import { Outlet, useMatch } from 'react-router-dom';
-import { useCurrentProject } from '../../hooks/useCurrentProject';
-import { useProjects } from '../../hooks/useProjects';
-import { useSignedInSession } from '../../hooks/useSession';
+import { Outlet } from 'react-router-dom';
+import { useShellData } from '../../hooks/useShellData';
 import { ShellOutlet } from '../../hooks/useShellOutlet';
 import { useShellPanels } from '../../hooks/useShellPanels';
+import { SettingsModal } from '../settings/SettingsModal';
 import { cx } from '../ui/cx';
 import { NewProjectModal } from './NewProjectModal';
 import { ProjectSidebar } from './ProjectSidebar';
-import { SettingsModal } from './SettingsModal';
 import { TopBar } from './TopBar';
 
 function getBodyClass(isCollapsed: boolean): string {
@@ -20,12 +18,10 @@ function getBodyClass(isCollapsed: boolean): string {
 
 /** Layout for every signed-in page. Settings is state here, so it never has a URL. */
 export function AppShell(): ReactNode {
-	const { token } = useSignedInSession();
-	const projectsState = useProjects(token);
+	const data = useShellData();
+	const { projectsState, currentProject, taskStatuses } = data;
 	const panels = useShellPanels();
-	const projectId = useMatch('/projects/:projectId/*')?.params.projectId;
-	const currentProject = useCurrentProject(projectId, projectsState, token);
-	const outlet: ShellOutlet = { projectsState, currentProject, onNewProject: panels.onNewProject };
+	const outlet: ShellOutlet = { ...data, onNewProject: panels.onNewProject };
 
 	return (
 		<div className="grid h-screen grid-rows-shell">
@@ -50,7 +46,7 @@ export function AppShell(): ReactNode {
 				</div>
 			</div>
 			{panels.isSettingsOpen && (
-				<SettingsModal currentProject={currentProject} onClose={panels.onCloseSettings} />
+				<SettingsModal {...{ currentProject, taskStatuses }} onClose={panels.onCloseSettings} />
 			)}
 			{panels.isCreatingProject && (
 				<NewProjectModal onClose={panels.onCloseNewProject} onCreated={projectsState.onRefresh} />

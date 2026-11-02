@@ -1,6 +1,6 @@
 export type Role = 'ADMIN' | 'PROJECT_MANAGER' | 'TEAM_MEMBER';
 
-export type TaskStatus = 'TODO' | 'IN_PROGRESS' | 'DONE';
+export type TaskStatus = 'TODO' | 'IN_PROGRESS' | 'DONE' | 'CANCELLED';
 
 export interface Actor {
 	userId: string;
@@ -51,9 +51,22 @@ export interface Task {
 	progress: number;
 	estimatedHours: number | null;
 	status: TaskStatus;
+	statusId: string;
+	prevStatusId: string | null;
 }
 
-export type TaskChanges = Partial<Omit<Task, 'id' | 'projectId' | 'taskNumber'>>;
+export interface TaskStatusDefinition {
+	id: string;
+	projectId: string;
+	name: string;
+	category: TaskStatus;
+	color: string;
+	isActive: boolean;
+	isDefault: boolean;
+	position: number;
+}
+
+export type TaskChanges = Partial<Omit<Task, 'id' | 'projectId' | 'taskNumber' | 'prevStatusId'>>;
 
 export interface OpenTaskCount {
 	assigneeId: string | null;
@@ -70,6 +83,7 @@ export const STATUS_LABELS: Record<TaskStatus, string> = {
 	TODO: 'To Do',
 	IN_PROGRESS: 'In Progress',
 	DONE: 'Done',
+	CANCELLED: 'Cancelled',
 };
 
 export interface UserOption {

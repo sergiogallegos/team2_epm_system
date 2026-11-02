@@ -2,16 +2,18 @@ import { ReactNode } from 'react';
 import { useSignedInSession } from '../../hooks/useSession';
 import { useTaskAutosave } from '../../hooks/useTaskAutosave';
 import { formatShortDate } from '../../types/display';
-import { ProjectMember, Task } from '../../types/models';
+import { ProjectMember, Task, TaskStatusDefinition } from '../../types/models';
 import { countWorkingDays } from '../../types/workingDays';
-import { AssigneeAvatar } from './AssigneeAvatar';
+import { cx } from '../ui/cx';
 import { ProgressBar } from './ProgressBar';
+import { TaskAssigneeCell } from './TaskAssigneeCell';
 import { TaskDueDate } from './TaskDueDate';
 import { TaskStatusControl } from './TaskStatusControl';
 
 interface TaskRowProps {
 	task: Task;
 	assignee: ProjectMember | undefined;
+	statuses: TaskStatusDefinition[];
 	canEditStatus: boolean;
 	isOverdue: boolean;
 	onOpen: () => void;
@@ -24,7 +26,8 @@ export function TaskRow(props: TaskRowProps): ReactNode {
 	const { token } = useSignedInSession();
 	const { onSave } = useTaskAutosave(task, token, onTaskChange);
 	const duration = countWorkingDays(task.startDate, task.dueDate);
-	const assigneeName = props.assignee?.fullName ?? null;
+	const isCancelled = task.status === 'CANCELLED';
+	const titleLook = isCancelled ? 'text-subtle line-through' : '';
 
 	return (
 		<div
@@ -32,25 +35,23 @@ export function TaskRow(props: TaskRowProps): ReactNode {
 			onClick={props.onOpen}
 		>
 			<span className="text-center text-caption text-faint">{task.taskNumber}</span>
-			<button className="truncate pr-4 text-left font-medium max-md:w-full">{task.title}</button>
-			<span className="flex min-w-0 items-center gap-2">
-				<AssigneeAvatar fullName={assigneeName} />
-				<span className={assigneeName ? 'truncate' : 'truncate text-muted'}>
-					{assigneeName ?? 'Unassigned'}
-				</span>
-			</span>
+			<button className={cx('truncate pr-4 text-left font-medium max-md:w-full', titleLook)}>
+				{task.title}
+			</button>
+			<TaskAssigneeCell fullName={props.assignee?.fullName ?? null} />
 			<TaskStatusControl
-				status={task.status}
-				canEdit={props.canEditStatus}
+				{...task}
+				statuses={props.statuses}
+				canEdit={props.canEditStatus && !isCancelled}
 				label={`Status of task ${task.taskNumber}`}
-				onChange={(status) => onSave({ status })}
+				onChange={(statusId) => onSave({ statusId })}
 			/>
 			<span className="text-ink-secondary">{formatShortDate(task.startDate)}</span>
 			<TaskDueDate dueDate={task.dueDate} isOverdue={props.isOverdue} />
 			<span className="text-ink-secondary tabular-nums">
 				{duration === null ? '—' : `${duration}d`}
 			</span>
-			<ProgressBar progress={task.progress} />
+			<ProgressBar progress={task.progress} isCancelled={isCancelled} />
 		</div>
 	);
 }

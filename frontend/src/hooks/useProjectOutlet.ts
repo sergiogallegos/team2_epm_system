@@ -1,8 +1,10 @@
 import { useOutletContext } from 'react-router-dom';
 import { ProjectSummary } from '../types/models';
+import { TaskStatuses } from './useTaskStatuses';
 
 export interface ProjectOutlet {
 	project: ProjectSummary;
+	taskStatuses: TaskStatuses;
 	onProjectChange: () => Promise<void>;
 }
 

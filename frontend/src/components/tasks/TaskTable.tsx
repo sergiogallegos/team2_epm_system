@@ -2,7 +2,7 @@ import { ReactNode } from 'react';
 import { getProjectPermissions } from '../../hooks/useProjectPermissions';
 import { useSignedInSession } from '../../hooks/useSession';
 import { TaskSort, TaskSortField } from '../../hooks/useTaskQuery';
-import { ProjectMember, ProjectRole, Task } from '../../types/models';
+import { ProjectMember, ProjectRole, Task, TaskStatusDefinition } from '../../types/models';
 import { getLocalToday } from '../../types/workingDays';
 import { CreateTaskButton } from './CreateTaskButton';
 import { InlineCreateTask } from './InlineCreateTask';
@@ -12,6 +12,7 @@ import { TaskTableHeader } from './TaskTableHeader';
 interface TaskTableProps {
 	tasks: Task[];
 	members: ProjectMember[];
+	statuses: TaskStatusDefinition[];
 	projectRole: ProjectRole | null;
 	sort: TaskSort;
 	isCreating: boolean;
@@ -37,8 +38,11 @@ export function TaskTable(props: TaskTableProps): ReactNode {
 						key={task.id}
 						task={task}
 						assignee={members.find((member) => member.id === task.assigneeId)}
+						statuses={props.statuses}
 						canEditStatus={canEditTaskStatus(task.assigneeId)}
-						isOverdue={Boolean(task.dueDate && task.dueDate < today && task.status !== 'DONE')}
+						isOverdue={Boolean(
+							task.dueDate && task.dueDate < today && !['DONE', 'CANCELLED'].includes(task.status),
+						)}
 						onOpen={() => props.onOpenTask(task.id)}
 						onTaskChange={props.onTaskChange}
 					/>

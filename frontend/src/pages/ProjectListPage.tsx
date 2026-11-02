@@ -1,5 +1,5 @@
 import { ReactNode, useState } from 'react';
-import { TaskDetailsModal } from '../components/tasks/modal/TaskDetailsModal';
+import { OpenTaskModal } from '../components/tasks/OpenTaskModal';
 import { TaskListContent } from '../components/tasks/TaskListContent';
 import { TaskToolbar } from '../components/tasks/TaskToolbar';
 import { useOpenTask } from '../hooks/useOpenTask';
@@ -14,43 +14,39 @@ import { ProjectMember } from '../types/models';
 
 /** The List tab: searchable, sortable tasks that open in the Task modal. */
 export function ProjectListPage(): ReactNode {
-	const { project } = useProjectOutlet();
+	const { project, taskStatuses } = useProjectOutlet();
+	const { statuses, revision } = taskStatuses;
 	const { token } = useSignedInSession();
 	const { canManage } = useProjectPermissions(project.myRole);
 	const query = useTaskQuery();
-	const data = useProjectTasks(project.id, token, query.queryString);
+	const data = useProjectTasks(project.id, token, { query: query.queryString, revision });
 	const { users: members } = useUsers<ProjectMember>(`/projects/${project.id}/members`, token);
 	const openTask = useOpenTask(data.tasks);
 	const [isCreating, setIsCreating] = useState(false);
-	const { task } = openTask;
-
-	const { onCreate, onDelete } = useTaskListActions(project.id, token, data, openTask);
+	const actions = useTaskListActions(project.id, token, data, openTask);
+	// A task cancelled just now stays loaded so its open modal can restore it.
+	const visibleTasks = query.isShowingCancelled
+		? data.tasks
+		: data.tasks.filter((task) => task.status !== 'CANCELLED');
 
 	return (
 		<div className="flex flex-col gap-4 px-8 py-6 max-md:px-4">
 			<TaskToolbar
 				{...{ canManage, query, members }}
 				openCounts={data.openCounts}
-				taskCount={data.tasks.length}
+				taskCount={visibleTasks.length}
 				onNewTask={() => setIsCreating(true)}
 			/>
 			<TaskListContent
-				{...{ project, canManage, query, data, members, isCreating }}
+				{...{ project, canManage, query, data, members, statuses, visibleTasks, isCreating }}
 				onToggleCreating={setIsCreating}
 				onOpenTask={openTask.onOpen}
-				onCreate={onCreate}
+				onCreate={actions.onCreate}
 			/>
-			{task && (
-				<TaskDetailsModal
-					key={task.id}
-					{...{ task, project, members }}
-					onPrevious={openTask.onPrevious}
-					onNext={openTask.onNext}
-					onTaskChange={data.onTaskChange}
-					onDelete={() => onDelete(task.id)}
-					onClose={openTask.onClose}
-				/>
-			)}
+			<OpenTaskModal
+				{...{ openTask, actions, project, members, statuses }}
+				onTaskChange={data.onTaskChange}
+			/>
 		</div>
 	);
 }

@@ -13,7 +13,7 @@ import { FormField } from '../components/ui/FormField';
 import { PageContent } from '../components/ui/PageContent';
 import { PageTitle } from '../components/ui/PageTitle';
 import { SectionTitle } from '../components/ui/SectionTitle';
-import { SelectInput } from '../components/ui/SelectInput';
+import { Select } from '../components/ui/Select';
 import { StatusMessage } from '../components/ui/StatusMessage';
 import { WelcomePanel } from '../components/WelcomePanel';
 import { useSignedInSession } from '../hooks/useSession';
@@ -144,11 +144,11 @@ export function MyWorkPage(): ReactNode {
 					>
 						<UserSelect token={token} />
 						<FormField label="Role">
-							<SelectInput name="role">
+							<Select name="role">
 								<option value="TEAM_MEMBER">Team Member</option>
 								<option value="PROJECT_MANAGER">Project Manager</option>
 								<option value="ADMIN">Admin</option>
-							</SelectInput>
+							</Select>
 						</FormField>
 					</ActionForm>
 				</Card>

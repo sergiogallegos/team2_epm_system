@@ -42,7 +42,13 @@ export class Task {
 	})
 	estimatedHours!: number | null;
 
+	/** The category, kept matching statusId by a composite foreign key. */
 	@Column({ type: 'varchar' }) status!: TaskStatus;
+
+	@Column({ name: 'status_id', type: 'uuid' }) statusId!: string;
+
+	/** Where Restore returns a cancelled task. */
+	@Column({ name: 'prev_status_id', type: 'uuid', nullable: true }) prevStatusId!: string | null;
 
 	@CreateDateColumn({ name: 'created_at' }) createdAt!: Date;
 

@@ -10,7 +10,7 @@ import { useShellOutlet } from '../hooks/useShellOutlet';
 
 /** Shows the project in the URL. A project the user cannot see is treated as absent. */
 export function ProjectLayoutPage(): ReactNode {
-	const { projectsState, currentProject } = useShellOutlet();
+	const { projectsState, currentProject, taskStatuses } = useShellOutlet();
 	const { project, isLoading, onRefresh } = currentProject;
 	const error = projectsState.error || currentProject.error;
 
@@ -39,7 +39,7 @@ export function ProjectLayoutPage(): ReactNode {
 			</PageContent>
 		);
 
-	const outlet: ProjectOutlet = { project, onProjectChange: onRefresh };
+	const outlet: ProjectOutlet = { project, taskStatuses, onProjectChange: onRefresh };
 
 	return (
 		<div className="grid h-full grid-rows-project">

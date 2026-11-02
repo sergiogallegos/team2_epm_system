@@ -1,7 +1,13 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { Session, SessionContext } from '../../../hooks/useSession';
-import { ProjectMember, ProjectRole, ProjectSummary, Task } from '../../../types/models';
+import {
+	ProjectMember,
+	ProjectRole,
+	ProjectSummary,
+	Task,
+	TaskStatusDefinition,
+} from '../../../types/models';
 import { TaskDetailsModal } from './TaskDetailsModal';
 
 vi.mock('../../../api/tasks', () => ({ updateTask: vi.fn() }));
@@ -20,7 +26,23 @@ const TASK: Task = {
 	progress: 60,
 	estimatedHours: 16,
 	status: 'IN_PROGRESS',
+	statusId: 'doing',
+	prevStatusId: null,
 };
+const statusOf = (id: string, name: string, category: Task['status']): TaskStatusDefinition => ({
+	id,
+	projectId: 'p1',
+	name,
+	category,
+	color: '#0070C9',
+	isActive: true,
+	isDefault: false,
+	position: 0,
+});
+const STATUSES = [
+	statusOf('doing', 'In Review', 'IN_PROGRESS'),
+	statusOf('void', 'Dropped', 'CANCELLED'),
+];
 const MEMBERS: ProjectMember[] = [
 	{
 		id: ME,
@@ -62,6 +84,8 @@ function renderModal(myRole: ProjectRole, task = TASK): void {
 				task={task}
 				project={project}
 				members={MEMBERS}
+				statuses={STATUSES}
+				onToggleCancel={vi.fn()}
 				onPrevious={null}
 				onNext={null}
 				onTaskChange={vi.fn()}
@@ -131,5 +155,36 @@ describe('TaskDetailsModal for a Manager', () => {
 	test('shows the duration in working days', () => {
 		renderModal('MANAGER');
 		expect((screen.getByLabelText('Duration') as HTMLInputElement).value).toBe('15');
+	});
+});
+
+describe('TaskDetailsModal for a cancelled task', () => {
+	const CANCELLED: Task = { ...TASK, status: 'CANCELLED', statusId: 'void', prevStatusId: 'doing' };
+
+	test('a Manager can restore it and cannot use the status picker', () => {
+		renderModal('MANAGER', CANCELLED);
+		expect(screen.getByRole('button', { name: 'Restore task' })).toBeTruthy();
+		expect(screen.queryByRole('combobox', { name: 'Status' })).toBeNull();
+		expect(screen.getByText('Dropped')).toBeTruthy();
+	});
+
+	test('a Member assigned to it can no longer change anything', () => {
+		renderModal('MEMBER', CANCELLED);
+		expect(screen.getByText('Member · view only')).toBeTruthy();
+		expect((screen.getByLabelText('Progress') as HTMLInputElement).disabled).toBe(true);
+		expect(screen.queryByRole('button', { name: 'Restore task' })).toBeNull();
+	});
+});
+
+describe('TaskDetailsModal status names', () => {
+	test('shows the project status name', () => {
+		renderModal('MANAGER');
+		expect(screen.getByRole('option', { name: 'In Review' })).toBeTruthy();
+	});
+
+	test('offers Cancel task to a Manager, not cancelled statuses in the picker', () => {
+		renderModal('MANAGER');
+		expect(screen.getByRole('button', { name: 'Cancel task' })).toBeTruthy();
+		expect(screen.queryByRole('option', { name: 'Dropped' })).toBeNull();
 	});
 });

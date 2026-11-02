@@ -23,7 +23,7 @@ import {
 } from './task.dto';
 import { TasksService } from './tasks.service';
 
-/** CRC TasksController; contracts 21–24, 41–43, and 64. TasksService checks project roles. */
+/** CRC TasksController; contracts 21–24, 41–43, 48, and 64. TasksService checks project roles. */
 @Controller()
 export class TasksController {
 	constructor(private readonly tasks: TasksService) {}
@@ -67,6 +67,18 @@ export class TasksController {
 	@HttpCode(204)
 	deleteTask(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() actor: Actor): Promise<void> {
 		return this.tasks.remove(id, actor);
+	}
+
+	@Post('tasks/:id/cancel')
+	@HttpCode(200)
+	cancelTask(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() actor: Actor): Promise<Task> {
+		return this.tasks.cancel(id, actor);
+	}
+
+	@Post('tasks/:id/restore')
+	@HttpCode(200)
+	restoreTask(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() actor: Actor): Promise<Task> {
+		return this.tasks.restore(id, actor);
 	}
 
 	@Patch('tasks/:id/assignee')

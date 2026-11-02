@@ -20,6 +20,8 @@ const TASK: Task = {
 	progress: 0,
 	estimatedHours: null,
 	status: 'TODO',
+	statusId: 'todo',
+	prevStatusId: null,
 };
 
 function setup(): { current: ReturnType<typeof useTaskAutosave> & { task: Task } } {

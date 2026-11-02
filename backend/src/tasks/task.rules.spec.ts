@@ -1,8 +1,14 @@
 import { TaskStatus } from '../common/types';
 import { UpdateTaskDto } from './task.dto';
-import { isDateOrderValid, nextProgress, requiresProjectManagement } from './task.rules';
+import {
+	getStatusChanges,
+	isDateOrderValid,
+	nextProgress,
+	parseTaskNumberSearch,
+	requiresProjectManagement,
+} from './task.rules';
 
-const { TODO, IN_PROGRESS, DONE } = TaskStatus;
+const { TODO, IN_PROGRESS, DONE, CANCELLED } = TaskStatus;
 
 describe('contract 49 automatic progress', () => {
 	test.each([
@@ -45,14 +51,87 @@ describe('contract 49 automatic progress', () => {
 			to: IN_PROGRESS,
 			expected: 75,
 		},
+		{
+			name: 'Cancelling keeps progress',
+			progress: 60,
+			from: IN_PROGRESS,
+			to: CANCELLED,
+			expected: 60,
+		},
+		{
+			name: 'Restoring to In Progress keeps a higher value',
+			progress: 60,
+			from: CANCELLED,
+			to: IN_PROGRESS,
+			expected: 60,
+		},
+		{
+			name: 'Restoring to Done completes',
+			progress: 100,
+			from: CANCELLED,
+			to: DONE,
+			expected: 100,
+		},
 	])('$name', ({ progress, from, to, expected }) => {
 		expect(nextProgress(progress, from, to)).toBe(expected);
+	});
+});
+
+describe('getStatusChanges', () => {
+	const task = { status: IN_PROGRESS, statusId: 'doing', progress: 60, prevStatusId: null };
+
+	test('moving within a category keeps progress', () => {
+		expect(getStatusChanges(task, { id: 'review', category: IN_PROGRESS })).toEqual({
+			status: IN_PROGRESS,
+			statusId: 'review',
+			prevStatusId: null,
+		});
+	});
+
+	test('changing category updates progress', () => {
+		expect(getStatusChanges(task, { id: 'done', category: DONE }).progress).toBe(100);
+	});
+
+	test('cancelling remembers the status to restore', () => {
+		expect(getStatusChanges(task, { id: 'cancelled', category: CANCELLED })).toMatchObject({
+			prevStatusId: 'doing',
+			progress: 60,
+		});
+	});
+
+	test('moving between cancelled statuses keeps the remembered status', () => {
+		const cancelled = { status: CANCELLED, statusId: 'void', progress: 60, prevStatusId: 'doing' };
+		expect(
+			getStatusChanges(cancelled, { id: 'dropped', category: CANCELLED }).prevStatusId,
+		).toBeUndefined();
+	});
+
+	test('leaving Cancelled clears the remembered status', () => {
+		const cancelled = { status: CANCELLED, statusId: 'void', progress: 60, prevStatusId: 'doing' };
+		expect(
+			getStatusChanges(cancelled, { id: 'doing', category: IN_PROGRESS }).prevStatusId,
+		).toBeNull();
+	});
+});
+
+describe('parseTaskNumberSearch', () => {
+	test.each([
+		['12', 12],
+		['#12', 12],
+		[' #7 ', 7],
+	])('reads %s as a number', (search, expected) => {
+		expect(parseTaskNumberSearch(search)).toBe(expected);
+	});
+
+	test.each(['pier 12', '12a', '#', '', '#-1', '1234567890'])('ignores %s', (search) => {
+		expect(parseTaskNumberSearch(search)).toBeNull();
 	});
 });
 
 describe('decision 22 fields a Member may edit', () => {
 	test.each<[string, UpdateTaskDto]>([
 		['status', { status: DONE }],
+		['status ID', { statusId: 'review' }],
 		['progress', { progress: 50 }],
 		['status and progress', { status: DONE, progress: 100 }],
 	])('%s does not need management', (_case, dto) => {

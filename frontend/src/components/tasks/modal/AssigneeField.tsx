@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import { ProjectMember } from '../../../types/models';
 import { Icon } from '../../layout/Icon';
+import { Select } from '../../ui/Select';
 import { AssigneeAvatar } from '../AssigneeAvatar';
 
 interface AssigneeFieldProps {
@@ -19,8 +20,9 @@ export function AssigneeField(props: AssigneeFieldProps): ReactNode {
 		<label className="flex items-center gap-2">
 			<span className="text-caption text-ink-secondary">Assigned to</span>
 			{props.canEdit ? (
-				<select
-					className="rounded-input border border-line-strong bg-white px-3 py-1.75 font-medium"
+				<Select
+					variant="inline"
+					className="rounded-input border border-line-strong bg-white py-1.75 pl-3 font-medium"
 					value={assigneeId ?? ''}
 					onChange={(event) => props.onChange(event.target.value || null)}
 				>
@@ -30,7 +32,7 @@ export function AssigneeField(props: AssigneeFieldProps): ReactNode {
 							{member.fullName}
 						</option>
 					))}
-				</select>
+				</Select>
 			) : (
 				<span className="flex items-center gap-2 font-medium">
 					<Icon name="lock" size={13} />

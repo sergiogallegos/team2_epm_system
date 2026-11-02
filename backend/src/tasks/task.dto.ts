@@ -1,6 +1,7 @@
 import { Transform } from 'class-transformer';
 import {
 	IsArray,
+	IsBoolean,
 	IsEnum,
 	IsIn,
 	IsInt,
@@ -80,6 +81,8 @@ export class UpdateTaskDto {
 	estimatedHours?: number | null;
 
 	@ValidateIf(isPresent) @IsEnum(TaskStatus) status?: TaskStatus;
+
+	@ValidateIf(isPresent) @IsUUID() statusId?: string;
 }
 
 /** Contract 43. Sort fields come from a fixed list, never directly from the request. */
@@ -97,6 +100,14 @@ export class TaskListQueryDto extends PageDto {
 	@IsArray()
 	@Matches(new RegExp(`^(${UNASSIGNED_FILTER}|[0-9a-f-]{36})$`, 'i'), { each: true })
 	assignees?: string[];
+
+	/** Cancelled tasks are hidden unless a request asks for them. */
+	@IsOptional()
+	@Transform(({ value }: { value: unknown }) =>
+		value === 'true' ? true : value === 'false' ? false : value,
+	)
+	@IsBoolean()
+	includeCancelled?: boolean;
 }
 
 export class AssignTaskDto {

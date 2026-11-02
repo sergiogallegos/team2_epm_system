@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import { PRIORITY_LABELS, TaskPriority } from '../../../types/models';
 import { Icon } from '../../layout/Icon';
+import { Select } from '../../ui/Select';
 import { cx } from '../../ui/cx';
 
 const PRIORITY_COLORS: Record<TaskPriority, string> = {
@@ -20,9 +21,10 @@ export function PriorityField({ priority, canEdit, onChange }: PriorityFieldProp
 		<label className="flex items-center gap-2">
 			<span className="text-caption text-ink-secondary">Priority</span>
 			{canEdit ? (
-				<select
+				<Select
+					variant="inline"
 					className={cx(
-						'rounded-input border border-line-strong bg-white px-3 py-1.75 font-medium',
+						'rounded-input border border-line-strong bg-white py-1.75 pl-3 font-medium',
 						PRIORITY_COLORS[priority],
 					)}
 					value={priority}
@@ -31,7 +33,7 @@ export function PriorityField({ priority, canEdit, onChange }: PriorityFieldProp
 					<option value="HIGH">High</option>
 					<option value="MEDIUM">Medium (normal)</option>
 					<option value="LOW">Low</option>
-				</select>
+				</Select>
 			) : (
 				<span className={cx('flex items-center gap-2 font-semibold', PRIORITY_COLORS[priority])}>
 					<Icon name="lock" size={13} />

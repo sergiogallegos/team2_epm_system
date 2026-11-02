@@ -1,43 +1,47 @@
 import { ReactNode } from 'react';
-import { STATUS_LABELS, TaskStatus } from '../../types/models';
+import { STATUS_LABELS, TaskStatus, TaskStatusDefinition } from '../../types/models';
+import { getStatusOptions, getStatusTint } from '../../types/taskStatuses';
 import { cx } from '../ui/cx';
-
-const STATUS_TINTS: Record<TaskStatus, string> = {
-	TODO: cx('border-status-todo/50 bg-status-todo/12'),
-	IN_PROGRESS: cx('border-status-in-progress/50 bg-status-in-progress/12'),
-	DONE: cx('border-status-done/50 bg-status-done/12'),
-};
+import { Select } from '../ui/Select';
 
 interface TaskStatusControlProps {
 	status: TaskStatus;
+	statusId: string;
+	statuses: TaskStatusDefinition[];
 	canEdit: boolean;
 	label: string;
-	onChange: (status: TaskStatus) => void;
+	onChange: (statusId: string) => void;
 }
 
 /** A tinted picker for those who may change it, and a matching badge for everyone else. */
 export function TaskStatusControl(props: TaskStatusControlProps): ReactNode {
-	const { status } = props;
-	const tint = cx(
-		'w-fit justify-self-start rounded-badge border px-2.5 py-1 text-xs font-medium',
-		STATUS_TINTS[status],
-	);
+	const { statusId, statuses } = props;
+	const current = statuses.find((status) => status.id === statusId);
+	const tint = current ? getStatusTint(current.color) : undefined;
+	const look = 'rounded-badge border border-line text-xs font-medium';
 
-	if (!props.canEdit) return <span className={tint}>{STATUS_LABELS[status]}</span>;
+	if (!props.canEdit || !current)
+		return (
+			<span className={cx('w-fit justify-self-start px-2.5 py-1', look)} style={tint}>
+				{current?.name ?? STATUS_LABELS[props.status]}
+			</span>
+		);
 
 	return (
-		<select
+		<Select
+			variant="inline"
 			aria-label={props.label}
-			className={tint}
-			value={status}
+			className={cx('py-1 pl-2.5', look)}
+			style={tint}
+			value={statusId}
 			onClick={(event) => event.stopPropagation()}
-			onChange={(event) => props.onChange(event.target.value as TaskStatus)}
+			onChange={(event) => props.onChange(event.target.value)}
 		>
-			{Object.entries(STATUS_LABELS).map(([value, label]) => (
-				<option key={value} value={value}>
-					{label}
+			{getStatusOptions(statuses, statusId).map((status) => (
+				<option key={status.id} value={status.id}>
+					{status.name}
 				</option>
 			))}
-		</select>
+		</Select>
 	);
 }

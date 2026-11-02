@@ -6,6 +6,7 @@ import { definedFields, PageDto } from '../common/input.dto';
 import { PolicyService } from '../common/policy.service';
 import { UsersService } from '../users/users.service';
 import { MemberProfile, Project, ProjectMember, ProjectSummary } from './project.entity';
+import { getDefaultStatuses, TaskStatusDefinition } from './task-status.entity';
 import { AssignMemberDto, CreateProjectDto, UpdateProjectDto } from './project.dto';
 
 /** CRC ProjectsService: owns membership; other features ask this service about it. */
@@ -37,7 +38,7 @@ export class ProjectsService {
 		});
 	}
 
-	/** Contracts 12 and 16. Postcondition: project AND Owner membership exist, or neither does. */
+	/** Contracts 12 and 16. Project, Owner membership, and default statuses exist, or none do. */
 	async create(dto: CreateProjectDto, actor: Actor): Promise<Project> {
 		await this.users.findById(actor.userId);
 
@@ -51,6 +52,7 @@ export class ProjectsService {
 				userId: actor.userId,
 				role: ProjectRole.OWNER,
 			});
+			await manager.insert(TaskStatusDefinition, getDefaultStatuses(project.id));
 
 			return project;
 		});

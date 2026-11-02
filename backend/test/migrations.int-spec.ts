@@ -5,6 +5,7 @@ import { InitialSchema1793059200000 } from '../db/1793059200000-initial-schema';
 import { AddUserFullName1793404800000 } from '../db/1793404800000-add-user-full-name';
 import { AddProjectMemberRole1793491200000 } from '../db/1793491200000-add-project-member-role';
 import { AddTaskFields1793577600000 } from '../db/1793577600000-add-task-fields';
+import { AddTaskStatuses1793664000000 } from '../db/1793664000000-add-task-statuses';
 
 const SCHEMA = 'migration_test';
 
@@ -238,5 +239,106 @@ describe('add task fields', () => {
 			'SELECT start_date FROM tasks',
 		);
 		expect(rows[0].start_date).toBeNull();
+	});
+});
+
+describe('add task statuses', () => {
+	async function prepare(): Promise<string> {
+		const owner = await insertOldUser('owner@example.com', 'PROJECT_MANAGER');
+		const rows: { id: string }[] = await runner.query(
+			"INSERT INTO projects (name, manager_id) VALUES ('Old', $1) RETURNING id",
+			[owner],
+		);
+
+		return rows[0].id;
+	}
+
+	const addOldTask = (projectId: string, title: string, status: string): Promise<unknown> =>
+		runner.query('INSERT INTO tasks (project_id, title, status) VALUES ($1, $2, $3)', [
+			projectId,
+			title,
+			status,
+		]);
+
+	const migrate = async (): Promise<void> => {
+		await new AddUserFullName1793404800000().up(runner);
+		await new AddProjectMemberRole1793491200000().up(runner);
+		await new AddTaskFields1793577600000().up(runner);
+		await new AddTaskStatuses1793664000000().up(runner);
+	};
+
+	test('gives each project the four default statuses', async () => {
+		await prepare();
+		await migrate();
+		const rows: unknown[] = await runner.query(
+			'SELECT name, category, is_default FROM task_statuses ORDER BY position',
+		);
+		expect(rows).toEqual([
+			{ name: 'To Do', category: 'TODO', is_default: true },
+			{ name: 'In Progress', category: 'IN_PROGRESS', is_default: false },
+			{ name: 'Done', category: 'DONE', is_default: false },
+			{ name: 'Cancelled', category: 'CANCELLED', is_default: false },
+		]);
+	});
+
+	test.each(['TODO', 'IN_PROGRESS', 'DONE'])('links a %s task by category', async (status) => {
+		await addOldTask(await prepare(), 'Task', status);
+		await migrate();
+		const rows: unknown[] = await runner.query(
+			`SELECT definition.category FROM tasks
+			 JOIN task_statuses AS definition ON definition.id = tasks.status_id`,
+		);
+		expect(rows).toEqual([{ category: status }]);
+	});
+
+	test('rejects a status from another project', async () => {
+		const first = await prepare();
+		await addOldTask(first, 'Task', 'TODO');
+		const owner = await insertOldUser('other@example.com', 'PROJECT_MANAGER');
+		await runner.query("INSERT INTO projects (name, manager_id) VALUES ('Other', $1)", [owner]);
+		await migrate();
+		await expect(
+			runner.query(
+				`UPDATE tasks SET status_id = (
+				   SELECT id FROM task_statuses WHERE project_id <> $1 AND category = 'TODO'
+				 )`,
+				[first],
+			),
+		).rejects.toThrow('fk_tasks_status');
+	});
+
+	test('rejects a category that does not match the status', async () => {
+		await addOldTask(await prepare(), 'Task', 'TODO');
+		await migrate();
+		await expect(runner.query("UPDATE tasks SET status = 'DONE'")).rejects.toThrow(
+			'fk_tasks_status',
+		);
+	});
+
+	test('a category change cascades to tasks', async () => {
+		await addOldTask(await prepare(), 'Task', 'TODO');
+		await migrate();
+		await runner.query(
+			"UPDATE task_statuses SET category = 'DONE', is_default = FALSE WHERE name = 'To Do'",
+		);
+		const rows: unknown[] = await runner.query('SELECT status FROM tasks');
+		expect(rows).toEqual([{ status: 'DONE' }]);
+	});
+
+	test('rejects a second default status', async () => {
+		await prepare();
+		await migrate();
+		await expect(
+			runner.query("UPDATE task_statuses SET is_default = TRUE WHERE name = 'Done'"),
+		).rejects.toThrow('uq_task_statuses_default');
+	});
+
+	test('rejects a cancelled default status', async () => {
+		await prepare();
+		await migrate();
+		await runner.query('UPDATE task_statuses SET is_default = FALSE');
+		await expect(
+			runner.query("UPDATE task_statuses SET is_default = TRUE WHERE category = 'CANCELLED'"),
+		).rejects.toThrow('ck_task_statuses_default');
 	});
 });

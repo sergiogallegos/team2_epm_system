@@ -4,6 +4,7 @@ import { OpenTaskCount, ProjectMember } from '../../types/models';
 import { Icon } from '../layout/Icon';
 import { Button } from '../ui/Button';
 import { MemberFilter } from './MemberFilter';
+import { TaskListSummary } from './TaskListSummary';
 
 interface TaskToolbarProps {
 	canManage: boolean;
@@ -44,9 +45,11 @@ export function TaskToolbar(props: TaskToolbarProps): ReactNode {
 					onClear={query.onClearAssignees}
 				/>
 			</div>
-			<span className="text-caption text-muted">
-				{props.taskCount} {props.taskCount === 1 ? 'task' : 'tasks'}
-			</span>
+			<TaskListSummary
+				isShowingCancelled={query.isShowingCancelled}
+				taskCount={props.taskCount}
+				onToggleCancelled={query.onToggleCancelled}
+			/>
 		</div>
 	);
 }

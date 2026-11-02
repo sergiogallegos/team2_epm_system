@@ -133,10 +133,13 @@ Phases 1–6 are must-have. Phases 7–9 are stretch and can be cut independentl
 29. **Adding members before invitations:** `POST /projects/:id/members` accepts a user ID or a registered email, plus an optional Manager or Member role. The user directory stays limited to global Admin and Project Manager roles, because any user can now create a project and opening it would expose every email. Owners without a directory role add members by email. **Known limitation, accepted for v1:** anyone can create a project and then use this form to test whether an email is registered, because an unknown email returns a distinct error. Invitations (Phase 7, stretch) would replace this form; if Phase 7 is cut, the limitation stays.
 
 30. **Sidebar role:** the sidebar footer shows the user's role in the open project (Owner, Manager, or Member). It is hidden with no project open, and shows Admin for an administrator viewing a project without membership.
-31. **List queries:** List and Board load every bounded page of a project's tasks. Search matches titles only. Sorting and filtering run on the server, so the task count reflects the current filter. Contract 49 applies from Phase 3, because the Task modal changes status.
+31. **List queries:** List and Board load every bounded page of a project's tasks. Search matches titles and task numbers, so 12 and #12 both find task 12. Sorting and filtering run on the server, so the task count reflects the current filter. Contract 49 applies from Phase 3, because the Task modal changes status.
 32. **Interim screens:** until their phases arrive, the Team tab holds the member tools and the Settings modal holds the project details form. Show cancelled and Cancel task arrive in Phase 4.
 
-Decisions 13, 15, 16, 17, 21, 22, 24, 29, 30, 31, and 32 are implemented as of Phase 3. The server-side read-only rule for Completed projects in decision 14 arrives with Phase 8.
+33. **Choosing statuses:** pickers offer active, non-cancelled statuses, plus the task's current one. Cancel task and Restore task are the only way into and out of Cancelled from task screens, and only Owners, Managers, and administrators can use them. A Member cannot edit a cancelled task. Cancelled tasks are left out of My work, its counts, and open-task counts.
+34. **Status details:** names are limited to 40 characters and need not be unique. A status cannot be turned off or deleted while it is the default, and a category must keep at least one status, so it may hold only turned-off statuses. A category request (contract 24) uses that category's first active status, or its first status if none is active. Members can open Settings but its controls are locked. Settings lists only sections that exist. Project details keep their Save button until the remaining Settings arrive.
+
+Decisions 13, 15–18, 21, 22, 24, 29–34 are implemented as of Phase 4. The server-side read-only rule for Completed projects in decision 14 arrives with Phase 8.
 
 ### Project permissions
 
@@ -162,14 +165,14 @@ Decisions 13, 15, 16, 17, 21, 22, 24, 29, 30, 31, and 32 are implemented as of P
 
 ### Amended contracts
 
-| ID                                                | Amendment                                                                                                                             | Phase |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| 1, 4, 6, 7 (implemented)                          | Registration requires a full name; safe profiles and the current profile include it                                                   | 1     |
-| 18, 35 (implemented)                              | Project lists include each project's member count                                                                                     | 1     |
-| 12, 16                                            | Any user can create a project; the creator becomes Owner; default statuses are created atomically                                     | 2, 4  |
-| 15, 17, 19                                        | Authorized by project role; membership accepts a project role                                                                         | 2     |
-| 21–23, 25–27 (implemented except default status)  | Authorized by project role; due date must be on or after start date; numbering applies at creation; default status follows in Phase 4 | 2–4   |
-| 24, 28 (project role and contract 49 implemented) | Authorized by project role; accepts `statusId` or a category; applies contract 49; assigning CANCELLED requires Owner or Manager      | 2–4   |
+| ID                         | Amendment                                                                                                                        | Phase |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| 1, 4, 6, 7 (implemented)   | Registration requires a full name; safe profiles and the current profile include it                                              | 1     |
+| 18, 35 (implemented)       | Project lists include each project's member count                                                                                | 1     |
+| 12, 16 (implemented)       | Any user can create a project; the creator becomes Owner; default statuses are created atomically                                | 2, 4  |
+| 15, 17, 19                 | Authorized by project role; membership accepts a project role                                                                    | 2     |
+| 21–23, 25–27 (implemented) | Authorized by project role; due date must be on or after start date; numbering and default status apply at creation              | 2–4   |
+| 24, 28 (implemented)       | Authorized by project role; accepts `statusId` or a category; applies contract 49; assigning CANCELLED requires Owner or Manager | 2–4   |
 
 ### New contracts
 
@@ -181,11 +184,11 @@ Decisions 13, 15, 16, 17, 21, 22, 24, 29, 30, 31, and 32 are implemented as of P
 | 41 (implemented) | Update task                   | tasks/tasks.service.ts `update`                       | row lock; Members limited by decision 22; atomic status and progress; due date on or after start date | 3     |
 | 42 (implemented) | Delete task                   | tasks/tasks.service.ts `remove`                       | Owner, Manager, or admin; number is not reused                                                        | 3     |
 | 43 (implemented) | Search project tasks          | tasks/tasks.service.ts `findForProject`               | member or admin; bounded page; allowed sort fields only; literal title search                         | 3     |
-| 44               | List task statuses            | tasks/task-statuses.service.ts `findForProject`       | member only; ordered by category, then position                                                       | 4     |
-| 45               | Create task status            | tasks/task-statuses.service.ts `create`               | Owner or Manager; valid category and color                                                            | 4     |
-| 46               | Update task status            | tasks/task-statuses.service.ts `update`               | default stays on; category change updates tasks atomically                                            | 4     |
-| 47               | Delete task status            | tasks/task-statuses.service.ts `remove`               | not default or last in category; tasks move atomically                                                | 4     |
-| 48               | Cancel or restore task        | tasks/tasks.service.ts `cancel`, `restore`            | Owner or Manager; restore returns to the previous status                                              | 4     |
+| 44 (implemented) | List task statuses            | tasks/task-statuses.service.ts `findForProject`       | member or admin; ordered by category, then position                                                   | 4     |
+| 45 (implemented) | Create task status            | tasks/task-statuses.service.ts `create`               | Owner, Manager, or admin; valid category and color                                                    | 4     |
+| 46 (implemented) | Update task status            | tasks/task-statuses.service.ts `update`, `move`       | default stays on; category change updates tasks atomically; a category keeps one status               | 4     |
+| 47 (implemented) | Delete task status            | tasks/task-statuses.service.ts `remove`               | not default or last in category; tasks and restore targets move atomically                            | 4     |
+| 48 (implemented) | Cancel or restore task        | tasks/tasks.service.ts `cancel`, `restore`            | Owner, Manager, or admin; restore returns to the previous status                                      | 4     |
 | 49 (implemented) | Calculate automatic progress  | tasks/task.rules.ts `nextProgress`                    | pure function; rules below                                                                            | 3     |
 | 50               | Project metrics endpoint      | dashboard/dashboard.controller.ts `getProjectMetrics` | member or admin; read-only                                                                            | 6     |
 | 51               | Calculate project metrics     | dashboard/metrics.ts                                  | pure functions; formulas under Metrics; decision 25                                                   | 6     |

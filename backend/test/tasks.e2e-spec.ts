@@ -168,8 +168,9 @@ describe('contract 25 task defaults and numbers', () => {
 	test('the database rejects a duplicate number', async () => {
 		await expect(
 			database.query(
-				`INSERT INTO tasks (project_id, task_number, title, status) VALUES ($1, 1, 'Dup', 'TODO')`,
-				[projectId],
+				`INSERT INTO tasks (project_id, task_number, title, status, status_id)
+				 SELECT project_id, 1, 'Dup', status, status_id FROM tasks WHERE id = $1`,
+				[taskId],
 			),
 		).rejects.toMatchObject({ code: '23505' });
 	});
@@ -405,6 +406,23 @@ describe('contract 43 search, filter, and sort', () => {
 		['nomatch', []],
 	])('treats search %s literally', async (search, expected) => {
 		expect(await listNumbers(`search=${search}`)).toEqual(expected);
+	});
+
+	test('finds a task by number with #', async () => {
+		expect(await listNumbers('search=%231')).toEqual([1]);
+	});
+
+	test('a bare number matches the task number and titles containing it', async () => {
+		expect(await listNumbers('search=1')).toEqual([1, 3]);
+	});
+
+	test('a number too long to be stored is only a title search', async () => {
+		expect(await listNumbers('search=1234567890')).toEqual([]);
+	});
+
+	test('a number also matches titles containing it', async () => {
+		expect(await listNumbers('search=100')).toEqual([3]);
+		expect(await listNumbers('search=3')).toEqual([3]);
 	});
 
 	test('filters by one assignee', async () => {

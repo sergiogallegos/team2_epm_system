@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { PROJECT_ROLE_LABELS, ProjectRole } from '../../types/models';
-import { SelectInput } from '../ui/SelectInput';
+import { Select } from '../ui/Select';
 
 const ASSIGNABLE_ROLES: ProjectRole[] = ['MANAGER', 'MEMBER'];
 
@@ -14,7 +14,7 @@ interface MemberRoleSelectProps {
 export function MemberRoleSelect(props: MemberRoleSelectProps): ReactNode {
 	return (
 		<span className="w-36">
-			<SelectInput
+			<Select
 				aria-label={`Project role for ${props.memberName}`}
 				disabled={props.isDisabled}
 				value={props.role}
@@ -25,7 +25,7 @@ export function MemberRoleSelect(props: MemberRoleSelectProps): ReactNode {
 						{PROJECT_ROLE_LABELS[role]}
 					</option>
 				))}
-			</SelectInput>
+			</Select>
 		</span>
 	);
 }
