@@ -1,6 +1,6 @@
 # EPMS redesign
 
-NestJS, TypeORM, and PostgreSQL backend with a React and Vite frontend. The UI is being redesigned. [docs/design/contracts.md](docs/design/contracts.md) is the authority: decisions 13–37, contracts 38–64, and the UI and behavior specification (tokens, layout, rules, metric formulas, copy).
+NestJS, TypeORM, and PostgreSQL backend with a React and Vite frontend. The UI is being redesigned. [docs/design/contracts.md](docs/design/contracts.md) is the authority: decisions 13–41, contracts 38–64, and the UI and behavior specification (tokens, layout, rules, metric formulas, copy).
 
 ## Process
 
@@ -27,14 +27,16 @@ Stretch:
 8. Remaining Settings, transfer ownership, delete project
 9. Dashboard (5d)
 
-Phases 0 through 7 are complete. Update this line as phases finish.
+Phases 0 through 8 are complete. Update this line as phases finish.
 
 ## Key decisions
 
 - **Roles:** global roles stay on `users` and in the JWT. Project roles (OWNER, MANAGER, MEMBER) live on `project_members`, are read per request, and are enforced by the policy service, not `@Roles`. One Owner per project. ADMIN can override through direct URLs; personal lists stay membership-filtered.
 - **Project creation:** any user can create a project and becomes its Owner.
 - **Adding members:** through invitations. `POST /projects/:id/members` remains for contract 19 as an API-only route for global admins; Owners and Managers get 403. It takes a user ID only; no screen calls it, and none should.
-- **Project status:** ACTIVE and COMPLETED only. Completed is read-only on the server.
+- **Project status:** ACTIVE and COMPLETED only. Completed is read-only on the server: every project write returns 409 (decision 14), checked with `ProjectsService.requireWritable`, which any new write must call. Reopening with only `{ status: ACTIVE }` is the one write allowed.
+- **Leaving:** Leave project is the only way to remove yourself; the Owner must transfer first.
+- **Registering a taken email:** returning 409 is an accepted risk until email delivery exists (decision 38).
 - **Custom statuses:** `tasks.status` is the category and `tasks.status_id` is the status. A composite foreign key on `(project_id, status_id, status)` with `ON UPDATE CASCADE` keeps them consistent.
 - **Status rules:** To Do, In Progress, and Done each keep an active status. Deleting a status with tasks asks first.
 - **Cancelling:** only through Cancel task and Restore task (Owner, Manager, admin). Pickers leave out cancelled statuses, and cancelled tasks stay out of personal lists and counts.

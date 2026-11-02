@@ -21,6 +21,7 @@ const SIGNED_OUT: Session = {
 	hasSignedOut: false,
 	onSignIn: vi.fn(),
 	onSignOut: vi.fn(),
+	onProfileChange: vi.fn(),
 };
 
 function CurrentState(): ReactNode {

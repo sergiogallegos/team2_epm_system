@@ -47,7 +47,7 @@ export function UserSelect({
 					</option>
 					{users.map((user) => (
 						<option key={user.id} value={user.id}>
-							{user.email}
+							{user.email ?? user.fullName}
 						</option>
 					))}
 				</Select>

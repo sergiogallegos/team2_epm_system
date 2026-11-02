@@ -30,6 +30,7 @@ function renderRow(projectRole: ProjectRole, id = 'u2', canManage = true): void 
 				hasSignedOut: false,
 				onSignIn: vi.fn(),
 				onSignOut: vi.fn(),
+				onProfileChange: vi.fn(),
 			}}
 		>
 			<MemberRow

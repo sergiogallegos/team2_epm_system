@@ -1,3 +1,4 @@
+import { useProjectOutlet } from '../../hooks/useProjectOutlet';
 import { ReactNode } from 'react';
 import { getProjectPermissions } from '../../hooks/useProjectPermissions';
 import { useSignedInSession } from '../../hooks/useSession';
@@ -26,7 +27,12 @@ interface TaskTableProps {
 export function TaskTable(props: TaskTableProps): ReactNode {
 	const { tasks, members, isCreating, onToggleCreating } = props;
 	const { actor } = useSignedInSession();
-	const { canManage, canEditTaskStatus } = getProjectPermissions(actor, props.projectRole);
+	const { project } = useProjectOutlet();
+	const { canManage, canEditTaskStatus } = getProjectPermissions(
+		actor,
+		project.myRole,
+		project.status,
+	);
 	const today = getLocalToday();
 
 	return (
@@ -40,6 +46,7 @@ export function TaskTable(props: TaskTableProps): ReactNode {
 						assignee={members.find((member) => member.id === task.assigneeId)}
 						statuses={props.statuses}
 						canEditStatus={canEditTaskStatus(task.assigneeId)}
+						barColor={project.progressColor ?? null}
 						isOverdue={Boolean(
 							task.dueDate && task.dueDate < today && !['DONE', 'CANCELLED'].includes(task.status),
 						)}

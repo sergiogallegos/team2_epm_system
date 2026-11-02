@@ -114,7 +114,7 @@ Phases 1–6 are must-have. Phases 7–9 are stretch and can be cut independentl
 ### Decisions
 
 13. **Two role layers:** global roles (ADMIN, PROJECT_MANAGER, TEAM_MEMBER) stay on `users` and in the JWT. A project role (OWNER, MANAGER, MEMBER) is added to `project_members` and read on each request, so changes apply immediately. This amends SDD assumption 1.6 and supersedes decision 7 for project permissions. Project routes no longer use `@Roles`; the policy service denies by default.
-14. **Project permissions:** see the matrix below. Each project has exactly one Owner. Managers can change settings. A Completed project is read-only on the server until it is set back to Active. This supersedes decision 6.
+14. **Project permissions:** see the matrix below. Each project has exactly one Owner. Managers can change settings. A Completed project is read-only on the server until it is set back to Active: every write to the project or its contents returns 409 after the usual 404 and 403 answers, for everyone including administrators. That covers details, preferences, tasks, statuses, invitations (creating, regenerating, cancelling, and accepting), members (adding, changing, removing, leaving), transfer, and delete. `PATCH /projects/:id` with only `{ "status": "ACTIVE" }` is the one write allowed, for Owners, Managers, and administrators. Reads and a user's own account changes are unaffected. A pending invitation link stays valid and works again after reopening. This supersedes decision 6.
 15. **Project creation:** any user can create a project and becomes its Owner. As a result, PROJECT_MANAGER and TEAM_MEMBER have identical rights. Both remain to preserve the SDD's three-role model and contracts 3, 11, and 20.
 16. **Administrator override:** ADMIN passes project role checks when using a project URL directly. Personal lists stay membership-filtered (contract 18).
 17. **Project status:** ACTIVE and COMPLETED only, as in decision 5. A `ProjectStatus` enum replaces the plain string. No data migration is needed.
@@ -144,7 +144,12 @@ Phases 1–6 are must-have. Phases 7–9 are stretch and can be cut independentl
 
 37. **Invitation details:** a token is shown only when a link is created, and only its SHA-256 hash is stored, so a lost link is regenerated rather than shown again. Regenerating renews the 7 days. An accepted invitation leaves the table; an expired one stays Pending with a "Link expired" note until it is regenerated; inviting a cancelled email again replaces the cancelled row. The public read never says whether the email has an account, because anyone who creates an invitation could then test any email, so the page offers both sign-up and sign-in. Someone already in the project keeps their role when accepting.
 
-Decisions 13, 15–18, 21–25, 29–37 are implemented as of Phase 7. The server-side read-only rule for Completed projects in decision 14 arrives with Phase 8.
+38. **Registering a taken email, accepted risk:** `POST /auth/register` returns 409 for a registered email, so anyone can test whether an email has an account. This is accepted for v1. A generic response only works if the real owner is told by email, and email delivery and verification are deferred (decision 26); without them, someone with a typo or an existing account would get no way forward, and invitation sign-up relies on this answer. Login already answers with the same message, though it responds faster when no account exists, and no other public route reveals an account. **Fix when email delivery ships:** always answer "check your inbox", and email the owner of a taken address. Rate limiting would also slow bulk testing and is not in place.
+39. **Leaving and self-removal:** Leave project (contract 62) is the only way to remove yourself. `DELETE /projects/:id/members/:userId` on your own ID returns 400 for everyone. A project has exactly one Owner, so "the last Owner" and "the Owner" are the same person: they must transfer ownership before leaving.
+40. **Account details:** email stays read-only because it is unverified and invitations are matched against it. Changing a password does not end existing sessions, because tokens are stateless; they expire within an hour. Settings also opens from the user menu, so account sections and Users & roles work without an open project.
+41. **Email privacy:** with `show_email` off, `GET /projects/:id/members` returns a null email to other Members; Owners, Managers, and administrators still see it, and everyone sees their own. `GET /users` (decision 8) is not filtered, so global Admins and Project Managers can still list every email.
+
+Decisions 13–18, 21–25, 29–41 are implemented as of Phase 8.
 
 ### Project permissions
 
@@ -203,12 +208,12 @@ Decisions 13, 15–18, 21–25, 29–37 are implemented as of Phase 7. The serve
 | 54 (implemented) | Cancel invitation             | invitations/invitations.service.ts `cancel`         | Owner or Manager; link stops working                                                                                                  | 7     |
 | 55 (implemented) | Read invitation by token      | invitations/invitations.service.ts `findByToken`    | public; generic failure for invalid links                                                                                             | 7     |
 | 56 (implemented) | Accept invitation             | invitations/invitations.service.ts `accept`         | valid token and matching email; atomic join                                                                                           | 7     |
-| 57 (implemented) | Remove project member         | projects/projects.service.ts `removeMember`         | their tasks are unassigned atomically; Owner cannot be removed                                                                        | 7     |
-| 58               | Transfer ownership            | projects/projects.service.ts `transferOwnership`    | Owner or admin; existing member; atomic swap                                                                                          | 8     |
-| 59               | Delete project                | projects/projects.service.ts `remove`               | Owner or admin; all project data removed atomically                                                                                   | 8     |
-| 60               | Change password               | auth/auth.service.ts `changePassword`               | current password required; hash never returned                                                                                        | 8     |
-| 61               | Update profile                | users/users.service.ts `updateProfile`              | own profile only; safe response                                                                                                       | 8     |
-| 62               | Leave project                 | projects/projects.service.ts `leave`                | Owner cannot leave; own tasks are unassigned atomically                                                                               | 8     |
+| 57 (implemented) | Remove project member         | projects/projects.service.ts `removeMember`         | their tasks are unassigned atomically; Owner cannot be removed; not yourself (decision 39)                                            | 7     |
+| 58 (implemented) | Transfer ownership            | projects/projects.service.ts `transferOwnership`    | Owner or admin; existing member; atomic swap                                                                                          | 8     |
+| 59 (implemented) | Delete project                | projects/projects.service.ts `remove`               | Owner or admin; all project data removed atomically                                                                                   | 8     |
+| 60 (implemented) | Change password               | auth/auth.service.ts `changePassword`               | current password required; hash never returned                                                                                        | 8     |
+| 61 (implemented) | Update profile                | users/users.service.ts `updateProfile`              | own profile only; safe response                                                                                                       | 8     |
+| 62 (implemented) | Leave project                 | projects/projects.service.ts `leave`                | Owner cannot leave; the only way to remove yourself; own tasks are unassigned atomically                                              | 8     |
 | 63 (implemented) | Read a project                | projects/projects.service.ts `findOne`              | member or admin; includes member count and the requesting role                                                                        | 2     |
 | 64 (implemented) | Count open tasks per assignee | tasks/tasks.service.ts `countOpenByAssignee`        | member or admin; excludes Done; null counts unassigned                                                                                | 3     |
 
@@ -298,14 +303,14 @@ Dragging starts after 5px. The card stays fully opaque while following the curso
 
 Settings opens only as a modal from the Settings tab, with no route, and autosaves with no Save button ("Changes save automatically"). Locked actions are visibly disabled.
 
-- **Project details:** name (required, 120 limit with counter, "A project needs a name."), description (2,000 limit with counter), Active or Completed, optional due date with Clear. Completed hint: "Completed projects are read-only until set back to Active."
-- **Delete project:** Owner only. Warns that all tasks and history are permanently deleted. The user must type the exact project name; the action is irreversible and lands on the project list.
-- **Preferences:** task progress bar color, either status colors or one project color (`#0070C9`, `#00733A`, `#6941C6`, `#C4320A`, `#333333`); applies to everyone on the project. Transfer ownership to a current member with confirmation; the old Owner becomes a Manager, and only the new Owner can transfer it back.
+- **Project details:** name (required, 120 limit with counter, "A project needs a name."), description (2,000 limit with counter), Active or Completed, optional due date with Clear. Completed hint: "Completed projects are read-only until set back to Active." A Completed project shows a read-only banner on every tab, with Set back to Active for Owners, Managers, and administrators.
+- **Delete project:** Owner or administrator (contract 59). Warns that all tasks and history are permanently deleted. The user must type the exact project name; the action is irreversible and lands on the project list.
+- **Preferences:** task progress bar color, either status colors or one project color (`#0070C9`, `#00733A`, `#6941C6`, `#C4320A`, `#333333`); applies to everyone on the project. Transfer ownership to a current member with confirmation; the old Owner becomes a Manager, and only the new Owner or an administrator can transfer it back.
 - **Task statuses:** as above.
-- **Account:** full name, email, member since, change password (current, new, confirm; at least 8 characters; "Passwords don't match."), sign out.
-- **Projects & members:** project count, open tasks assigned to you, and each project with role and Leave. "Owners can't leave." A Manage members link opens Team for Owners and Managers.
+- **Account:** full name, email (read-only, decision 40), member since, change password (current, new, confirm; at least 8 characters; "Passwords don't match."), sign out.
+- **Projects & members:** project count, open tasks assigned to you, and each project with role and Leave. "Owners can't leave." Nobody can leave a Completed project until it is reopened. A Manage members link opens Team for Owners and Managers.
 - **Privacy:** "Show my email to project members." When off, teammates see only the name; Owners and Managers can still see it.
-- **Users & roles:** administrator only; assigns global roles.
+- **Users & roles:** administrator only; assigns global roles. It replaces the role form on My work.
 
 #### Team and invitations
 

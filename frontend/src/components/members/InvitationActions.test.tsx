@@ -39,6 +39,7 @@ function renderActions(invitation: Invitation): void {
 				hasSignedOut: false,
 				onSignIn: vi.fn(),
 				onSignOut: vi.fn(),
+				onProfileChange: vi.fn(),
 			}}
 		>
 			<InvitationActions

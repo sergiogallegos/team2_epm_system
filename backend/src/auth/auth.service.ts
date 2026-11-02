@@ -5,7 +5,7 @@ import * as bcrypt from 'bcrypt';
 import { Actor, Profile, Role } from '../common/types';
 import { UsersService } from '../users/users.service';
 import { SafeUser } from '../users/user.entity';
-import { LoginDto, RegisterDto } from './auth.dto';
+import { ChangePasswordDto, LoginDto, RegisterDto } from './auth.dto';
 
 /** CRC AuthService: bcrypt hashing and expiring JWTs stay in this class. */
 @Injectable()
@@ -36,9 +36,26 @@ export class AuthService {
 
 	/** Contract 6: the name is stored, while identity and role stay those of the verified token. */
 	async getProfile(actor: Actor): Promise<Profile> {
-		const { fullName } = await this.users.findById(actor.userId);
+		const { fullName, showEmail, createdAt } = await this.users.findAccount(actor.userId);
 
-		return { ...actor, fullName };
+		return { ...actor, fullName, showEmail, createdAt };
+	}
+
+	/**
+	 * Contract 60. Tokens are stateless, so one already issued stays valid until it expires, at most
+	 * an hour later.
+	 */
+	async changePassword(actor: Actor, dto: ChangePasswordDto): Promise<void> {
+		const user = await this.users.findByEmail(actor.email);
+
+		if (!user || !(await bcrypt.compare(dto.currentPassword, user.passwordHash)))
+			throw new BadRequestException('Your current password is incorrect.');
+
+		if (Buffer.byteLength(dto.newPassword, 'utf8') > 72)
+			throw new BadRequestException('Password must be at most 72 UTF-8 bytes.');
+
+		await this.users.updatePasswordHash(user.id, await bcrypt.hash(dto.newPassword, 12));
+		this.logger.log(`Password changed userId=${user.id}`);
 	}
 
 	/** Contract 2: only a matching password receives a signed, one-hour access token. */

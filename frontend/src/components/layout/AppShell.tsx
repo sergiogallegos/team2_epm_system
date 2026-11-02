@@ -46,7 +46,10 @@ export function AppShell(): ReactNode {
 				</div>
 			</div>
 			{panels.isSettingsOpen && (
-				<SettingsModal {...{ currentProject, taskStatuses }} onClose={panels.onCloseSettings} />
+				<SettingsModal
+					{...{ projectsState, currentProject, taskStatuses }}
+					onClose={panels.onCloseSettings}
+				/>
 			)}
 			{panels.isCreatingProject && (
 				<NewProjectModal onClose={panels.onCloseNewProject} onCreated={projectsState.onRefresh} />

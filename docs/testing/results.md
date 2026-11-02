@@ -113,6 +113,16 @@ Verification date: 2026-11-02, on Windows 11 with Node 26.12.1 and PostgreSQL 18
 | `npm run test:integration` | Passed: 392 tests across 6 suites, including invitations, member removal, and the metrics date                            |
 | Browser procedure (SYS12)  | 45 scripted checks passed in headless Edge at 1440px and 390px with Owner, Manager, and Member accounts and a new sign-up |
 
+## UI redesign, Phase 8
+
+Verification date: 2026-11-02, on Windows 11 with Node 26.12.1 and PostgreSQL 18 in Docker Compose.
+
+| Check                      | Result                                                                                                                                                                                                                         |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm run check`            | Passed: formatting, lint, both builds, 122 backend and 204 frontend unit tests                                                                                                                                                 |
+| `npm run test:integration` | Passed: 466 tests across 7 suites, including a read-only test for every project write                                                                                                                                          |
+| Browser procedure (SYS13)  | 108 scripted checks passed in headless Edge at 1440px and 390px with Owner, Manager, Member, and Admin accounts. The UserSelect hint was checked with a stubbed empty member list, because a real project always has its Owner |
+
 ## Regression history
 
 The initial integration run returned HTTP 500 for two project-list cases. The joined pagination query was corrected to order by the TypeORM entity property `project.createdAt`. The regression run passed, followed by the expanded 57-case HTTP/database suite.

@@ -10,6 +10,7 @@ import { AddTaskFields1793577600000 } from './1793577600000-add-task-fields';
 import { AddTaskStatuses1793664000000 } from './1793664000000-add-task-statuses';
 import { ActivateOpenStatuses1793750400000 } from './1793750400000-activate-open-statuses';
 import { AddProjectInvitations1793836800000 } from './1793836800000-add-project-invitations';
+import { AddSettings1793923200000 } from './1793923200000-add-settings';
 import { ProjectInvitation } from '../src/invitations/invitation.entity';
 import { TaskStatusDefinition } from '../src/projects/task-status.entity';
 
@@ -27,6 +28,7 @@ export function databaseOptions(config: ConfigService): DataSourceOptions {
 			AddTaskStatuses1793664000000,
 			ActivateOpenStatuses1793750400000,
 			AddProjectInvitations1793836800000,
+			AddSettings1793923200000,
 		],
 		synchronize: false,
 	};

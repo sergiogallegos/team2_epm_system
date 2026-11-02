@@ -22,6 +22,10 @@ export class Project {
 
 	@Column({ type: 'varchar', default: ProjectStatus.ACTIVE }) status!: ProjectStatus;
 
+	/** One color for every progress bar; null means status colors. */
+	@Column({ name: 'progress_color', type: 'varchar', nullable: true }) progressColor!:
+		string | null;
+
 	/** Internal counter for task numbers, excluded from ordinary reads. */
 	@Column({ name: 'next_task_number', select: false, default: 1 }) nextTaskNumber!: number;
 
@@ -46,6 +50,8 @@ export class ProjectMember {
 	@Column({ type: 'varchar' }) role!: ProjectRole;
 }
 
-export interface MemberProfile extends SafeUser {
+/** The email is null when its owner hid it and the viewer may not see it anyway. */
+export interface MemberProfile extends Omit<SafeUser, 'email'> {
+	email: string | null;
 	projectRole: ProjectRole;
 }

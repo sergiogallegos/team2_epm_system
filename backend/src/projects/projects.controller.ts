@@ -20,12 +20,13 @@ import {
 	UpdateMemberRoleDto,
 	ProjectMetricsDto,
 	ProjectMetricsQueryDto,
+	TransferOwnershipDto,
 	UpdateProjectDto,
 } from './project.dto';
 import { MetricsService } from './metrics.service';
 import { ProjectsService } from './projects.service';
 
-/** CRC ProjectsController; contracts 12–15, 38, 40, 50, 57, 63. The services check project roles. */
+/** CRC ProjectsController; contracts 12–15, 38, 40, 50, 57–59, 62, 63. The services check project roles. */
 @Controller('projects')
 export class ProjectsController {
 	constructor(
@@ -91,6 +92,31 @@ export class ProjectsController {
 		@CurrentUser() actor: Actor,
 	): Promise<void> {
 		return this.projects.assignMember(id, dto, actor);
+	}
+
+	@Delete(':id')
+	@HttpCode(204)
+	removeProject(
+		@Param('id', ParseUUIDPipe) id: string,
+		@CurrentUser() actor: Actor,
+	): Promise<void> {
+		return this.projects.remove(id, actor);
+	}
+
+	@Post(':id/leave')
+	@HttpCode(204)
+	leaveProject(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() actor: Actor): Promise<void> {
+		return this.projects.leave(id, actor);
+	}
+
+	@Post(':id/transfer')
+	@HttpCode(204)
+	transferOwnership(
+		@Param('id', ParseUUIDPipe) id: string,
+		@Body() dto: TransferOwnershipDto,
+		@CurrentUser() actor: Actor,
+	): Promise<void> {
+		return this.projects.transferOwnership(id, dto.userId, actor);
 	}
 
 	@Delete(':id/members/:userId')

@@ -42,3 +42,31 @@ export function updateProjectMemberRole(
 ): Promise<void> {
 	return request<void>(`/projects/${projectId}/members/${userId}`, token, 'PATCH', { role });
 }
+
+export interface ProjectChanges {
+	name?: string;
+	description?: string;
+	dueDate?: string | null;
+	status?: string;
+	progressColor?: string | null;
+}
+
+export function updateProject(
+	token: string,
+	projectId: string,
+	changes: ProjectChanges,
+): Promise<Project> {
+	return request<Project>(`/projects/${projectId}`, token, 'PATCH', changes);
+}
+
+export function deleteProject(token: string, projectId: string): Promise<void> {
+	return request<void>(`/projects/${projectId}`, token, 'DELETE');
+}
+
+export function leaveProject(token: string, projectId: string): Promise<void> {
+	return request<void>(`/projects/${projectId}/leave`, token, 'POST');
+}
+
+export function transferOwnership(token: string, projectId: string, userId: string): Promise<void> {
+	return request<void>(`/projects/${projectId}/transfer`, token, 'POST', { userId });
+}

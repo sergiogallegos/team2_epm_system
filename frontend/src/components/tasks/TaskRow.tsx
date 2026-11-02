@@ -15,6 +15,7 @@ interface TaskRowProps {
 	assignee: ProjectMember | undefined;
 	statuses: TaskStatusDefinition[];
 	canEditStatus: boolean;
+	barColor: string | null;
 	isOverdue: boolean;
 	onOpen: () => void;
 	onTaskChange: (task: Task) => void;
@@ -51,7 +52,7 @@ export function TaskRow(props: TaskRowProps): ReactNode {
 			<span className="text-ink-secondary tabular-nums">
 				{duration === null ? '—' : `${duration}d`}
 			</span>
-			<ProgressBar progress={task.progress} isCancelled={isCancelled} />
+			<ProgressBar progress={task.progress} isCancelled={isCancelled} color={props.barColor} />
 		</div>
 	);
 }

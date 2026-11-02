@@ -17,7 +17,11 @@ describe('contract 26 task assignment', () => {
 		status: TaskStatus.TODO,
 	};
 	const repository = { findOneBy: jest.fn(), update: jest.fn() };
-	const projects = { isMember: jest.fn(), requireManagement: jest.fn() };
+	const projects = {
+		isMember: jest.fn(),
+		requireManagement: jest.fn(),
+		requireWritable: jest.fn(),
+	};
 	const users = { findById: jest.fn() };
 	const service = new TasksService(
 		repository as unknown as Repository<Task>,

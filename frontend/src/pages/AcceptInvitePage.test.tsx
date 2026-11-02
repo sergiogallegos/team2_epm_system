@@ -26,6 +26,7 @@ const SIGNED_OUT: Session = {
 	hasSignedOut: false,
 	onSignIn: vi.fn(),
 	onSignOut: vi.fn(),
+	onProfileChange: vi.fn(),
 };
 const actor = (email: string): Actor => ({
 	userId: 'u1',

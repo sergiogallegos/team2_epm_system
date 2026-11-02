@@ -59,7 +59,9 @@ export class TasksService {
 
 		return this.tasks.manager.transaction(async (manager) => {
 			const initial = await this.resolveInitialStatus(manager, projectId, dto.statusId);
+			// After the counter's row lock: taking a shared lock first could deadlock two creators.
 			const taskNumber = await this.projects.allocateTaskNumber(projectId, manager);
+			await this.projects.requireWritable(projectId, manager);
 
 			return manager.save(
 				manager.create(Task, {
@@ -78,6 +80,7 @@ export class TasksService {
 	async assign(taskId: string, userId: string, actor: Actor): Promise<Task> {
 		const task = await this.findById(taskId);
 		await this.projects.requireManagement(task.projectId, actor);
+		await this.projects.requireWritable(task.projectId);
 		await this.requireAssignee(task.projectId, userId);
 		await this.tasks.update(taskId, { assigneeId: userId });
 
@@ -88,6 +91,7 @@ export class TasksService {
 	async setDueDate(taskId: string, dueDate: string, actor: Actor): Promise<Task> {
 		const task = await this.findById(taskId);
 		await this.projects.requireManagement(task.projectId, actor);
+		await this.projects.requireWritable(task.projectId);
 		this.requireDateOrder(task.startDate, dueDate);
 		await this.tasks.update(taskId, { dueDate });
 
@@ -108,6 +112,7 @@ export class TasksService {
 			const task = await this.lockTask(manager, taskId);
 			const target = await this.resolveStatusTarget(manager, task, dto);
 			await this.requireUpdate(task, dto, actor, target);
+			await this.projects.requireWritable(task.projectId, manager);
 
 			return manager.save(Object.assign(task, this.resolveChanges(task, dto, target)));
 		});
@@ -123,6 +128,7 @@ export class TasksService {
 		return this.tasks.manager.transaction(async (manager) => {
 			const task = await this.lockTask(manager, taskId);
 			await this.projects.requireManagement(task.projectId, actor);
+			await this.projects.requireWritable(task.projectId, manager);
 
 			if (task.status !== TaskStatus.CANCELLED) return task;
 
@@ -141,7 +147,10 @@ export class TasksService {
 	async remove(taskId: string, actor: Actor): Promise<void> {
 		const task = await this.findById(taskId);
 		await this.projects.requireManagement(task.projectId, actor);
-		await this.tasks.delete(taskId);
+		await this.tasks.manager.transaction(async (manager) => {
+			await this.projects.requireWritable(task.projectId, manager);
+			await manager.delete(Task, { id: taskId });
+		});
 	}
 
 	/** Contract 30. Only the requested user's assigned tasks are returned, due dates first. */

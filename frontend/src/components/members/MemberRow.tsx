@@ -22,7 +22,9 @@ function MemberIdentity({ member, isYou }: { member: ProjectMember; isYou: boole
 						</span>
 					)}
 				</span>
-				<span className="block truncate text-caption text-muted">{member.email}</span>
+				{member.email && (
+					<span className="block truncate text-caption text-muted">{member.email}</span>
+				)}
 			</span>
 		</span>
 	);

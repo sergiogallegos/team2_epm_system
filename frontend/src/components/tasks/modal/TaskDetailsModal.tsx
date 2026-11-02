@@ -23,7 +23,13 @@ interface TaskDetailsModalProps {
 	onClose: () => void;
 }
 
-function getRoleChip(canManage: boolean, canEditOwnWork: boolean): string | null {
+function getRoleChip(
+	canManage: boolean,
+	canEditOwnWork: boolean,
+	isReadOnly: boolean,
+): string | null {
+	if (isReadOnly) return 'Read-only';
+
 	if (canManage) return null;
 
 	return canEditOwnWork ? 'Member · can update' : 'Member · view only';
@@ -33,7 +39,8 @@ function getRoleChip(canManage: boolean, canEditOwnWork: boolean): string | null
 export function TaskDetailsModal(props: TaskDetailsModalProps): ReactNode {
 	const { task, onPrevious, onNext, onClose } = props;
 	const { actor, token } = useSignedInSession();
-	const { canManage, canEditTaskStatus } = getProjectPermissions(actor, props.project.myRole);
+	const { myRole, status } = props.project;
+	const { canManage, canEditTaskStatus, isReadOnly } = getProjectPermissions(actor, myRole, status);
 	const isCancelled = task.status === 'CANCELLED';
 	const canEditOwnWork = canManage || (canEditTaskStatus(task.assigneeId) && !isCancelled);
 	const autosave = useTaskAutosave(task, token, props.onTaskChange);
@@ -49,11 +56,11 @@ export function TaskDetailsModal(props: TaskDetailsModalProps): ReactNode {
 					projectName={props.project.name}
 					taskNumber={task.taskNumber}
 					saveState={autosave.saveState}
-					roleChip={getRoleChip(canManage, canEditOwnWork)}
+					roleChip={getRoleChip(canManage, canEditOwnWork, isReadOnly)}
 					{...{ onPrevious, onNext, onClose }}
 				/>
 				<TaskModalTop
-					{...{ task, canManage, canEditOwnWork, autosave }}
+					{...{ task, canManage, canEditOwnWork, isReadOnly, autosave }}
 					members={props.members}
 					statuses={props.statuses}
 					currentUserId={actor.userId}
@@ -62,7 +69,7 @@ export function TaskDetailsModal(props: TaskDetailsModalProps): ReactNode {
 			<TaskModalBody {...{ task, canManage, autosave }} canEditProgress={canEditOwnWork} />
 			<TaskModalFooter
 				{...props}
-				{...{ canManage, isCancelled }}
+				{...{ canManage, isCancelled, isReadOnly }}
 				statusId={task.statusId}
 				canMove={canEditOwnWork && !isCancelled}
 			/>

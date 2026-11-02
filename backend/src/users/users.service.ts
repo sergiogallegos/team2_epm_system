@@ -1,9 +1,10 @@
-import { PageDto } from '../common/input.dto';
+import { definedFields, PageDto } from '../common/input.dto';
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { Actor, Role } from '../common/types';
 import { PolicyService } from '../common/policy.service';
+import { UpdateProfileDto } from './user.dto';
 import { SafeUser, User, safeUser } from './user.entity';
 
 /** CRC UsersService: owns user persistence and safe user projections. */
@@ -67,6 +68,34 @@ export class UsersService {
 		const users = await this.users.findBy({ id: In(ids) });
 
 		return users.map(safeUser);
+	}
+
+	/** Includes the privacy choice, which ProjectsService applies and never passes on. */
+	async findManyForMembers(ids: string[]): Promise<(SafeUser & { showEmail: boolean })[]> {
+		const users = await this.users.findBy({ id: In(ids) });
+
+		return users.map((user) => ({ ...safeUser(user), showEmail: user.showEmail }));
+	}
+
+	/** Only for the signed-in user's own account screens. */
+	async findAccount(id: string): Promise<User> {
+		const user = await this.users.findOneBy({ id });
+
+		if (!user) throw new NotFoundException('User not found.');
+
+		return user;
+	}
+
+	/** Contract 61. The actor's own ID is the only target, so no one can edit another profile. */
+	async updateProfile(actor: Actor, dto: UpdateProfileDto): Promise<SafeUser> {
+		await this.users.update(actor.userId, definedFields(dto));
+
+		return this.findById(actor.userId);
+	}
+
+	/** Contract 60. AuthService verifies the current password and hashes the new one. */
+	async updatePasswordHash(id: string, passwordHash: string): Promise<void> {
+		await this.users.update(id, { passwordHash });
 	}
 
 	/** Contract 20. Preconditions: admin actor and existing target. */

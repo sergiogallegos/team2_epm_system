@@ -24,7 +24,7 @@ function InviteButton({ onClick }: { onClick: () => void }): ReactNode {
 export function ProjectTeamPage(): ReactNode {
 	const { project, onProjectChange } = useProjectOutlet();
 	const { token } = useSignedInSession();
-	const { canManage } = useProjectPermissions(project.myRole);
+	const { canManage } = useProjectPermissions(project.myRole, project.status);
 	const [search, setSearch] = useState('');
 	const team = useTeam({ projectId: project.id, token, canManage, onProjectChange });
 	const { members, invitations } = team;

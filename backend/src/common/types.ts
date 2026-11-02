@@ -17,6 +17,9 @@ export enum ProjectStatus {
 	COMPLETED = 'COMPLETED',
 }
 
+/** The Preferences choices for one project-wide progress bar color; null keeps status colors. */
+export const PROGRESS_COLORS = ['#0070C9', '#00733A', '#6941C6', '#C4320A', '#333333'];
+
 export enum TaskStatus {
 	TODO = 'TODO',
 	IN_PROGRESS = 'IN_PROGRESS',
@@ -38,6 +41,8 @@ export interface Actor {
 
 export interface Profile extends Actor {
 	fullName: string;
+	showEmail: boolean;
+	createdAt: Date;
 }
 
 export interface Summary {

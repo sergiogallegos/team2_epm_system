@@ -18,6 +18,12 @@ export class PolicyService {
 			throw new ForbiddenException('An Owner or Manager role in this project is required.');
 	}
 
+	/** Contracts 58 and 59: only the Owner or an administrator. */
+	requireProjectOwner(actor: Actor, projectRole: ProjectRole | null): void {
+		if (actor.role !== Role.ADMIN && projectRole !== ProjectRole.OWNER)
+			throw new ForbiddenException('The project Owner is required.');
+	}
+
 	/** Contract 39: reading a project needs any membership, or the administrator override. */
 	requireProjectAccess(actor: Actor, projectRole: ProjectRole | null): void {
 		if (actor.role !== Role.ADMIN && projectRole === null)

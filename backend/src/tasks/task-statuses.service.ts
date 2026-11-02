@@ -58,6 +58,7 @@ export class TaskStatusesService {
 		await this.projects.requireManagement(projectId, actor);
 
 		return this.statuses.manager.transaction(async (manager) => {
+			await this.projects.requireWritable(projectId, manager);
 			const existing = await this.lockProjectStatuses(manager, projectId);
 			const position = Math.max(-1, ...existing.map((status) => status.position)) + 1;
 
@@ -74,6 +75,7 @@ export class TaskStatusesService {
 		const { projectId } = await this.requireManagedStatus(id, actor);
 
 		return this.statuses.manager.transaction(async (manager) => {
+			await this.projects.requireWritable(projectId, manager);
 			const all = await this.lockProjectStatuses(manager, projectId);
 			const status = this.requireLocked(all, id);
 			const category = dto.category ?? status.category;
@@ -104,6 +106,7 @@ export class TaskStatusesService {
 		const { projectId } = await this.requireManagedStatus(id, actor);
 
 		return this.statuses.manager.transaction(async (manager) => {
+			await this.projects.requireWritable(projectId, manager);
 			const all = await this.lockProjectStatuses(manager, projectId);
 			const status = this.requireLocked(all, id);
 			const neighbor = pickNeighbor(all, status, dto.direction);
@@ -126,6 +129,7 @@ export class TaskStatusesService {
 		const { projectId } = await this.requireManagedStatus(id, actor);
 
 		await this.statuses.manager.transaction(async (manager) => {
+			await this.projects.requireWritable(projectId, manager);
 			const all = await this.lockProjectStatuses(manager, projectId);
 			const status = this.requireLocked(all, id);
 			const error = getDeleteError(status, all);

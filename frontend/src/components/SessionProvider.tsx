@@ -7,13 +7,12 @@ interface SessionProviderProps {
 	children: ReactNode;
 }
 
-/** The token stays in React memory, so refreshing the page signs the user out. */
-export function SessionProvider({ children }: SessionProviderProps): ReactNode {
-	const [token, setToken] = useState('');
-	const [actor, setActor] = useState<Actor | null>(null);
-	const [profileError, setProfileError] = useState('');
-	const [hasSignedOut, setHasSignedOut] = useState(false);
-
+/** Loads the signed-in user's profile whenever the token changes. */
+function useProfileLoader(
+	token: string,
+	setActor: (actor: Actor) => void,
+	setProfileError: (error: string) => void,
+): void {
 	useEffect(() => {
 		if (!token) return;
 
@@ -29,7 +28,17 @@ export function SessionProvider({ children }: SessionProviderProps): ReactNode {
 		return () => {
 			isActive = false;
 		};
-	}, [token]);
+	}, [token, setActor, setProfileError]);
+}
+
+/** The token stays in React memory, so refreshing the page signs the user out. */
+export function SessionProvider({ children }: SessionProviderProps): ReactNode {
+	const [token, setToken] = useState('');
+	const [actor, setActor] = useState<Actor | null>(null);
+	const [profileError, setProfileError] = useState('');
+	const [hasSignedOut, setHasSignedOut] = useState(false);
+
+	useProfileLoader(token, setActor, setProfileError);
 
 	const session = useMemo<Session>(
 		() => ({
@@ -47,6 +56,7 @@ export function SessionProvider({ children }: SessionProviderProps): ReactNode {
 				setActor(null);
 				setProfileError('');
 			},
+			onProfileChange: async () => setActor(await getProfile(token)),
 		}),
 		[token, actor, profileError, hasSignedOut],
 	);

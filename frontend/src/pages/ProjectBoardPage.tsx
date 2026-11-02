@@ -21,7 +21,7 @@ export function ProjectBoardPage(): ReactNode {
 	const { project, taskStatuses } = useProjectOutlet();
 	const { statuses, revision } = taskStatuses;
 	const { token } = useSignedInSession();
-	const { canManage, canEditTaskStatus } = useProjectPermissions(project.myRole);
+	const { canManage, canEditTaskStatus } = useProjectPermissions(project.myRole, project.status);
 	const query = useTaskQuery();
 	const data = useProjectTasks(project.id, token, { query: query.queryString, revision });
 	const { users: members } = useUsers<ProjectMember>(`/projects/${project.id}/members`, token);

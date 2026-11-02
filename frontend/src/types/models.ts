@@ -15,6 +15,7 @@ export interface Project {
 	description: string;
 	dueDate: string | null;
 	status: string;
+	progressColor?: string | null;
 }
 
 export type ProjectRole = 'OWNER' | 'MANAGER' | 'MEMBER';
@@ -58,6 +59,17 @@ export interface AcceptedInvitation {
 	projectId: string;
 	projectName: string;
 	role: ProjectRole;
+}
+
+export const PROGRESS_COLORS = ['#0070C9', '#00733A', '#6941C6', '#C4320A', '#333333'];
+
+export interface Account {
+	userId: string;
+	email: string;
+	fullName: string;
+	role: Role;
+	showEmail: boolean;
+	createdAt: string;
 }
 
 export interface ProjectMetrics {
@@ -130,7 +142,8 @@ export const STATUS_LABELS: Record<TaskStatus, string> = {
 
 export interface UserOption {
 	id: string;
-	email: string;
+	/** Null when a teammate hid it and the viewer may not see it anyway. */
+	email: string | null;
 	fullName: string;
 	role: Role;
 }

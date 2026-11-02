@@ -1,19 +1,15 @@
-import { UserSelect } from '../components/UserSelect';
 import { ReactNode, useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { request } from '../api/client';
 import { Project, ProjectRole, Summary, Task } from '../types/models';
-import { ActionForm } from '../components/ActionForm';
 import { StatCard } from '../components/StatCard';
 import { TaskCard } from '../components/TaskCard';
 import { Pagination } from '../components/Pagination';
 import { Card } from '../components/ui/Card';
 import { ErrorMessage } from '../components/ui/ErrorMessage';
-import { FormField } from '../components/ui/FormField';
 import { PageContent } from '../components/ui/PageContent';
 import { PageTitle } from '../components/ui/PageTitle';
 import { SectionTitle } from '../components/ui/SectionTitle';
-import { Select } from '../components/ui/Select';
 import { StatusMessage } from '../components/ui/StatusMessage';
 import { WelcomePanel } from '../components/WelcomePanel';
 import { useSignedInSession } from '../hooks/useSession';
@@ -26,6 +22,8 @@ export function MyWorkPage(): ReactNode {
 	const { projectsState, onNewProject } = useShellOutlet();
 	const getProjectRole = (task: Task): ProjectRole | null =>
 		projectsState.projects.find((item) => item.id === task.projectId)?.myRole ?? null;
+	const getProjectStatus = (task: Task): string | undefined =>
+		projectsState.projects.find((item) => item.id === task.projectId)?.status;
 	const hasNoProjects = !projectsState.isLoading && projectsState.projects.length === 0;
 	const [projects, setProjects] = useState<Project[]>([]);
 	const [tasks, setTasks] = useState<Task[]>([]);
@@ -122,36 +120,13 @@ export function MyWorkPage(): ReactNode {
 									token={token}
 									refresh={refresh}
 									projectRole={getProjectRole(task)}
+									projectStatus={getProjectStatus(task)}
 								/>
 							))}
 							<Pagination offset={taskOffset} count={tasks.length} onChange={setTaskOffset} />
 						</Card>
 					</div>
 				</>
-			)}
-			{actor.role === 'ADMIN' && (
-				<Card>
-					<SectionTitle>Assign a user role</SectionTitle>
-					<p className="my-3">
-						Select a registered user. The new role takes effect when they sign in again. Existing
-						tokens expire after one hour.
-					</p>
-					<ActionForm
-						label="Update role"
-						onSave={async (values) => {
-							await request(`/users/${values.userId}/role`, token, 'PATCH', { role: values.role });
-						}}
-					>
-						<UserSelect token={token} />
-						<FormField label="Role">
-							<Select name="role">
-								<option value="TEAM_MEMBER">Team Member</option>
-								<option value="PROJECT_MANAGER">Project Manager</option>
-								<option value="ADMIN">Admin</option>
-							</Select>
-						</FormField>
-					</ActionForm>
-				</Card>
 			)}
 		</PageContent>
 	);

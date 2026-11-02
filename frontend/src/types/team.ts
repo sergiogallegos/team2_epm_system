@@ -13,7 +13,7 @@ export function filterMembers(members: ProjectMember[], query: string): ProjectM
 
 	return members.filter(
 		({ fullName, email }) =>
-			fullName.toLowerCase().includes(needle) || email.toLowerCase().includes(needle),
+			fullName.toLowerCase().includes(needle) || email?.toLowerCase().includes(needle),
 	);
 }
 

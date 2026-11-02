@@ -1,3 +1,4 @@
+import { useProjectOutlet } from '../../hooks/useProjectOutlet';
 import { ReactNode } from 'react';
 import { BoardDrag } from '../../hooks/useBoardDrag';
 import { ProjectMember, Task } from '../../types/models';
@@ -31,13 +32,14 @@ function BoardColumnEmpty(): ReactNode {
 
 function BoardColumnCards(props: BoardColumnViewProps): ReactNode {
 	const { column, drag, members } = props;
+	const { project } = useProjectOutlet();
 
 	return column.tasks.map((task) => (
 		<BoardCard
 			key={task.id}
 			task={task}
 			assigneeName={members.find((member) => member.id === task.assigneeId)?.fullName ?? null}
-			color={column.status.color}
+			color={project.progressColor ?? column.status.color}
 			canMove={props.canMove(task)}
 			isDragging={drag.draggingTaskId === task.id}
 			onPointerDown={(event) => drag.onPointerDown(event, task.id)}

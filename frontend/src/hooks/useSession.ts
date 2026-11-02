@@ -8,12 +8,14 @@ export interface Session {
 	hasSignedOut: boolean;
 	onSignIn: (token: string) => void;
 	onSignOut: () => void;
+	onProfileChange: () => Promise<void>;
 }
 
 export interface SignedInSession {
 	token: string;
 	actor: Actor;
 	onSignOut: () => void;
+	onProfileChange: () => Promise<void>;
 }
 
 export const SessionContext = createContext<Session | null>(null);
@@ -28,9 +30,9 @@ export function useSession(): Session {
 
 /** For screens behind RequireSession, which guarantees a token and a loaded profile. */
 export function useSignedInSession(): SignedInSession {
-	const { token, actor, onSignOut } = useSession();
+	const { token, actor, onSignOut, onProfileChange } = useSession();
 
 	if (!actor) throw new Error('useSignedInSession must be used behind RequireSession.');
 
-	return { token, actor, onSignOut };
+	return { token, actor, onSignOut, onProfileChange };
 }

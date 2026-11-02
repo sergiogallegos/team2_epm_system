@@ -2,21 +2,33 @@ import { Actor, PROJECT_ROLE_LABELS, ProjectRole, ProjectSummary } from '../type
 import { useSignedInSession } from './useSession';
 
 export interface ProjectPermissions {
+	/** False on a Completed project, for everyone. */
 	canManage: boolean;
 	canEditTaskStatus: (assigneeId: string | null) => boolean;
+	isReadOnly: boolean;
+	/** Reopening is the one change a Completed project allows. */
+	canReopen: boolean;
+	canOwn: boolean;
 }
 
 /** Only decides which controls to show. The server enforces the same rules on every request. */
 export function getProjectPermissions(
 	actor: Actor,
 	projectRole: ProjectRole | null,
+	projectStatus = 'ACTIVE',
 ): ProjectPermissions {
-	const canManage = actor.role === 'ADMIN' || projectRole === 'OWNER' || projectRole === 'MANAGER';
+	const isAdmin = actor.role === 'ADMIN';
+	const hasManagerRole = isAdmin || projectRole === 'OWNER' || projectRole === 'MANAGER';
+	const isReadOnly = projectStatus === 'COMPLETED';
+	const canManage = hasManagerRole && !isReadOnly;
 
 	return {
 		canManage,
 		canEditTaskStatus: (assigneeId) =>
-			canManage || (projectRole === 'MEMBER' && assigneeId === actor.userId),
+			canManage || (!isReadOnly && projectRole === 'MEMBER' && assigneeId === actor.userId),
+		isReadOnly,
+		canReopen: hasManagerRole,
+		canOwn: isAdmin || projectRole === 'OWNER',
 	};
 }
 
@@ -32,6 +44,9 @@ export function getProjectRoleLabel(
 	return actor.role === 'ADMIN' ? 'Admin' : null;
 }
 
-export function useProjectPermissions(projectRole: ProjectRole | null): ProjectPermissions {
-	return getProjectPermissions(useSignedInSession().actor, projectRole);
+export function useProjectPermissions(
+	projectRole: ProjectRole | null,
+	projectStatus?: string,
+): ProjectPermissions {
+	return getProjectPermissions(useSignedInSession().actor, projectRole, projectStatus);
 }

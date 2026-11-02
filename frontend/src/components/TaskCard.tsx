@@ -17,11 +17,13 @@ interface TaskCardProps {
 	token: string;
 	refresh: () => Promise<void>;
 	projectRole: ProjectRole | null;
+	projectStatus?: string;
 }
 
 /** Server authorization remains authoritative even when controls are hidden. */
-export function TaskCard({ task, actor, token, refresh, projectRole }: TaskCardProps): ReactNode {
-	const { canManage, canEditTaskStatus } = getProjectPermissions(actor, projectRole);
+export function TaskCard(props: TaskCardProps): ReactNode {
+	const { task, actor, token, refresh, projectRole, projectStatus } = props;
+	const { canManage, canEditTaskStatus } = getProjectPermissions(actor, projectRole, projectStatus);
 	const [isManaging, setIsManaging] = useState(false);
 	const assignee = task.assigneeId === actor.userId ? actor.email : undefined;
 

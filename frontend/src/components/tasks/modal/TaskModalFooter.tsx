@@ -8,6 +8,7 @@ interface TaskModalFooterProps {
 	canManage: boolean;
 	canMove: boolean;
 	isCancelled: boolean;
+	isReadOnly: boolean;
 	statusId: string;
 	statuses: TaskStatusDefinition[];
 	onMove: (statusId: string) => void;
@@ -40,7 +41,9 @@ export function TaskModalFooter(props: TaskModalFooterProps): ReactNode {
 					</>
 				) : (
 					<span className="text-caption text-muted">
-						Cancel and delete are available to Owners and Managers only
+						{props.isReadOnly
+							? 'This project is completed and read-only'
+							: 'Cancel and delete are available to Owners and Managers only'}
 					</span>
 				)}
 			</span>

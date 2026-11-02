@@ -69,3 +69,29 @@ describe('project permissions', () => {
 		expect(canEditTaskStatus(null)).toBe(true);
 	});
 });
+
+describe('a Completed project', () => {
+	test.each(['OWNER', 'MANAGER'] as const)('%s can only reopen it', (role) => {
+		const permissions = getProjectPermissions(actor('TEAM_MEMBER'), role, 'COMPLETED');
+		expect(permissions).toMatchObject({ canManage: false, isReadOnly: true, canReopen: true });
+		expect(permissions.canEditTaskStatus('me')).toBe(false);
+	});
+
+	test('a Member cannot edit their own task or reopen it', () => {
+		const permissions = getProjectPermissions(actor('TEAM_MEMBER'), 'MEMBER', 'COMPLETED');
+		expect(permissions.canReopen).toBe(false);
+		expect(permissions.canEditTaskStatus('me')).toBe(false);
+	});
+
+	test('an administrator is held to the same rule', () => {
+		const permissions = getProjectPermissions(actor('ADMIN'), null, 'COMPLETED');
+		expect(permissions).toMatchObject({ canManage: false, canReopen: true, canOwn: true });
+	});
+
+	test('an Active project is unchanged', () => {
+		const permissions = getProjectPermissions(actor('TEAM_MEMBER'), 'MEMBER');
+		expect(permissions.isReadOnly).toBe(false);
+		expect(permissions.canEditTaskStatus('me')).toBe(true);
+		expect(permissions.canOwn).toBe(false);
+	});
+});

@@ -1,7 +1,12 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+	BadRequestException,
+	ConflictException,
+	Injectable,
+	NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, In, Repository } from 'typeorm';
-import { Actor, ProjectRole, ProjectStatus } from '../common/types';
+import { Actor, ProjectRole, ProjectStatus, Role } from '../common/types';
 import { definedFields, PageDto } from '../common/input.dto';
 import { PolicyService } from '../common/policy.service';
 import { Task } from '../tasks/task.entity';
@@ -9,6 +14,16 @@ import { UsersService } from '../users/users.service';
 import { MemberProfile, Project, ProjectMember, ProjectSummary } from './project.entity';
 import { getDefaultStatuses, TaskStatusDefinition } from './task-status.entity';
 import { AssignMemberDto, CreateProjectDto, UpdateProjectDto } from './project.dto';
+
+const READ_ONLY_MESSAGE =
+	'This project is completed and read-only. Set it back to Active to make changes.';
+
+/** Reopening must be the whole request, so it cannot carry other edits past the read-only rule. */
+function isOnlyReopening(dto: UpdateProjectDto): boolean {
+	const fields = Object.entries(definedFields(dto));
+
+	return fields.length === 1 && dto.status === ProjectStatus.ACTIVE;
+}
 
 /** CRC ProjectsService: owns membership; other features ask this service about it. */
 @Injectable()
@@ -29,13 +44,19 @@ export class ProjectsService {
 			skip: page.offset,
 			take: page.limit,
 		});
-		const users = await this.users.findManyById(members.map((member) => member.userId));
+		const users = await this.users.findManyForMembers(members.map((member) => member.userId));
 		const roles = new Map(members.map((member) => [member.userId, member.role]));
+		const viewerRole = roles.get(actor.userId);
+		const seesAllEmails =
+			actor.role === Role.ADMIN ||
+			viewerRole === ProjectRole.OWNER ||
+			viewerRole === ProjectRole.MANAGER;
 
-		return users.flatMap((user) => {
+		return users.flatMap(({ showEmail, ...user }) => {
 			const projectRole = roles.get(user.id);
+			const isVisible = showEmail || seesAllEmails || user.id === actor.userId;
 
-			return projectRole ? [{ ...user, projectRole }] : [];
+			return projectRole ? [{ ...user, email: isVisible ? user.email : null, projectRole }] : [];
 		});
 	}
 
@@ -69,9 +90,19 @@ export class ProjectsService {
 
 	/** Contract 17. Owners, Managers, and administrators can edit an existing project. */
 	async update(id: string, dto: UpdateProjectDto, actor: Actor): Promise<Project> {
-		const project = await this.requireManagement(id, actor);
+		await this.requireManagement(id, actor);
 
-		return this.projects.save(Object.assign(project, definedFields(dto)));
+		return this.projects.manager.transaction(async (manager) => {
+			const project = await manager.findOneOrFail(Project, {
+				where: { id },
+				lock: { mode: 'pessimistic_write' },
+			});
+
+			if (project.status === ProjectStatus.COMPLETED && !isOnlyReopening(dto))
+				throw new ConflictException(READ_ONLY_MESSAGE);
+
+			return manager.save(Object.assign(project, definedFields(dto)));
+		});
 	}
 
 	/** Contract 18. Even administrators see only their memberships in personal lists. */
@@ -97,12 +128,16 @@ export class ProjectsService {
 		await this.findById(projectId);
 		this.policy.requireAdmin(actor);
 		const { id: userId } = await this.users.findById(dto.userId);
-		await this.members
-			.createQueryBuilder()
-			.insert()
-			.values({ projectId, userId, role: dto.role ?? ProjectRole.MEMBER })
-			.orIgnore()
-			.execute();
+		await this.members.manager.transaction(async (manager) => {
+			await this.requireWritable(projectId, manager);
+			await manager
+				.createQueryBuilder()
+				.insert()
+				.into(ProjectMember)
+				.values({ projectId, userId, role: dto.role ?? ProjectRole.MEMBER })
+				.orIgnore()
+				.execute();
+		});
 	}
 
 	/** Contract 40. The Owner changes only through transfer, so one Owner always remains. */
@@ -120,7 +155,10 @@ export class ProjectsService {
 		if (member.role === ProjectRole.OWNER)
 			throw new BadRequestException('Transfer ownership to change the Owner.');
 
-		await this.members.update({ projectId, userId }, { role });
+		await this.members.manager.transaction(async (manager) => {
+			await this.requireWritable(projectId, manager);
+			await manager.update(ProjectMember, { projectId, userId }, { role });
+		});
 
 		return { ...(await this.users.findById(userId)), projectRole: role };
 	}
@@ -135,10 +173,80 @@ export class ProjectsService {
 		if (member.role === ProjectRole.OWNER)
 			throw new BadRequestException('Transfer ownership before removing the Owner.');
 
+		if (userId === actor.userId)
+			throw new BadRequestException('Use Leave project to remove yourself.');
+
+		await this.deleteMembership(projectId, userId);
+	}
+
+	/** Contract 62. The Owner must transfer first, so a project always keeps its one Owner. */
+	async leave(projectId: string, actor: Actor): Promise<void> {
+		await this.findById(projectId);
+		const role = await this.findRole(projectId, actor.userId);
+
+		if (!role) throw new NotFoundException('You are not a member of this project.');
+
+		if (role === ProjectRole.OWNER)
+			throw new BadRequestException("Owners can't leave. Transfer ownership first.");
+
+		await this.deleteMembership(projectId, actor.userId);
+	}
+
+	/** Contract 58. The old Owner becomes a Manager; demoting first keeps one Owner at all times. */
+	async transferOwnership(projectId: string, userId: string, actor: Actor): Promise<void> {
+		await this.findById(projectId);
+		this.policy.requireProjectOwner(actor, await this.findRole(projectId, actor.userId));
+
 		await this.members.manager.transaction(async (manager) => {
-			await manager.update(Task, { projectId, assigneeId: userId }, { assigneeId: null });
-			await manager.delete(ProjectMember, { projectId, userId });
+			await this.requireWritable(projectId, manager);
+			const target = await manager.findOne(ProjectMember, {
+				where: { projectId, userId },
+				lock: { mode: 'pessimistic_write' },
+			});
+
+			if (!target) throw new NotFoundException('Project member not found.');
+
+			if (target.role === ProjectRole.OWNER)
+				throw new BadRequestException('This person is already the Owner.');
+
+			await manager.update(
+				ProjectMember,
+				{ projectId, role: ProjectRole.OWNER },
+				{ role: ProjectRole.MANAGER },
+			);
+			await manager.update(ProjectMember, { projectId, userId }, { role: ProjectRole.OWNER });
 		});
+	}
+
+	/** Contract 59. Invitations go with the project through their cascading foreign key. */
+	async remove(projectId: string, actor: Actor): Promise<void> {
+		await this.findById(projectId);
+		this.policy.requireProjectOwner(actor, await this.findRole(projectId, actor.userId));
+
+		await this.projects.manager.transaction(async (manager) => {
+			await this.requireWritable(projectId, manager);
+			await manager.delete(Task, { projectId });
+			await manager.delete(TaskStatusDefinition, { projectId });
+			await manager.delete(ProjectMember, { projectId });
+			await manager.delete(Project, { id: projectId });
+		});
+	}
+
+	/**
+	 * Decision 14: every write to a project's contents calls this after its permission check. With a
+	 * manager it holds a shared lock until commit, so completing the project waits for the write.
+	 */
+	async requireWritable(projectId: string, manager?: EntityManager): Promise<void> {
+		const project = manager
+			? await manager.findOne(Project, {
+					where: { id: projectId },
+					lock: { mode: 'pessimistic_read' },
+				})
+			: await this.projects.findOneBy({ id: projectId });
+
+		if (!project) throw new NotFoundException('Project not found.');
+
+		if (project.status === ProjectStatus.COMPLETED) throw new ConflictException(READ_ONLY_MESSAGE);
 	}
 
 	/** Contract 29. Missing project is 404; absent membership is false. */
@@ -207,6 +315,14 @@ export class ProjectsService {
 			memberCount: counts.get(project.id) ?? 0,
 			myRole: roles.get(project.id) ?? null,
 		}));
+	}
+
+	private async deleteMembership(projectId: string, userId: string): Promise<void> {
+		await this.members.manager.transaction(async (manager) => {
+			await this.requireWritable(projectId, manager);
+			await manager.update(Task, { projectId, assigneeId: userId }, { assigneeId: null });
+			await manager.delete(ProjectMember, { projectId, userId });
+		});
 	}
 
 	private async countMembers(projectIds: string[]): Promise<Map<string, number>> {

@@ -13,6 +13,7 @@ interface TaskModalTopProps {
 	currentUserId: string;
 	canManage: boolean;
 	canEditOwnWork: boolean;
+	isReadOnly: boolean;
 	autosave: TaskAutosave;
 }
 
@@ -42,7 +43,13 @@ export function TaskModalTop(props: TaskModalTopProps): ReactNode {
 				canEditStatus={canEditOwnWork && !isCancelled}
 				onSave={autosave.onSave}
 			/>
-			{!canManage && <MemberNotice canEdit={canEditOwnWork} assigneeName={assignee?.fullName} />}
+			{!canManage && (
+				<MemberNotice
+					canEdit={canEditOwnWork}
+					isReadOnly={props.isReadOnly}
+					assigneeName={assignee?.fullName}
+				/>
+			)}
 			{autosave.error && <ErrorMessage>{autosave.error}</ErrorMessage>}
 		</>
 	);

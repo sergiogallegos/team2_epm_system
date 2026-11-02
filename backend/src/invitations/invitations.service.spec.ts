@@ -36,7 +36,10 @@ function buildService(invitation: ProjectInvitation | null): InvitationsService 
 
 	return new InvitationsService(
 		repository,
-		{ requireManagement: jest.fn().mockResolvedValue({}) } as unknown as ProjectsService,
+		{
+			requireManagement: jest.fn().mockResolvedValue({}),
+			requireWritable: jest.fn().mockResolvedValue(undefined),
+		} as unknown as ProjectsService,
 		{} as UsersService,
 		() => new Date(NOW),
 	);

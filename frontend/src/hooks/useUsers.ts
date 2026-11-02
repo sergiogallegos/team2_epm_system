@@ -31,7 +31,7 @@ export function useUsers<T extends UserOption = UserOption>(
 
 			if (active)
 				setState({
-					users: users.sort((a, b) => a.email.localeCompare(b.email)),
+					users: users.sort((a, b) => (a.email ?? a.fullName).localeCompare(b.email ?? b.fullName)),
 					loading: false,
 					error: '',
 				});

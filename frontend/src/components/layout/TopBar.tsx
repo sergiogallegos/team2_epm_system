@@ -46,7 +46,7 @@ export function TopBar(props: TopBarProps): ReactNode {
 				)}
 			</div>
 			<div className="flex items-center justify-end gap-4">
-				<UserMenu />
+				<UserMenu onOpenSettings={props.onOpenSettings} />
 			</div>
 		</header>
 	);

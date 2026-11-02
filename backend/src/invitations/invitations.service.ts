@@ -76,6 +76,7 @@ export class InvitationsService {
 
 		try {
 			const invitation = await this.invitations.manager.transaction(async (manager) => {
+				await this.projects.requireWritable(projectId, manager);
 				await manager.delete(ProjectInvitation, {
 					projectId,
 					email: dto.email,
@@ -124,6 +125,7 @@ export class InvitationsService {
 		await this.projects.requireManagement(projectId, actor);
 
 		return this.invitations.manager.transaction(async (manager) => {
+			await this.projects.requireWritable(projectId, manager);
 			const invitation = await this.lockPending(manager, projectId, id);
 
 			if (this.clock().getTime() - invitation.lastLinkAt.getTime() < REGENERATE_COOLDOWN_MS)
@@ -144,6 +146,7 @@ export class InvitationsService {
 		await this.projects.requireManagement(projectId, actor);
 
 		return this.invitations.manager.transaction(async (manager) => {
+			await this.projects.requireWritable(projectId, manager);
 			const invitation = await this.lockPending(manager, projectId, id);
 			invitation.status = InvitationStatus.CANCELLED;
 
@@ -187,6 +190,8 @@ export class InvitationsService {
 				throw new ForbiddenException('This invitation is for a different email.');
 
 			const { projectId } = invitation;
+			// The link stays valid, so it works again if the project is reopened.
+			await this.projects.requireWritable(projectId, manager);
 			await manager
 				.createQueryBuilder()
 				.insert()

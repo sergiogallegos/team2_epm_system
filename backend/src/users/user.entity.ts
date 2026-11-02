@@ -20,6 +20,8 @@ export class User {
 
 	@Column({ type: 'varchar' }) role!: Role;
 
+	@Column({ name: 'show_email', default: true }) showEmail!: boolean;
+
 	@CreateDateColumn({ name: 'created_at' }) createdAt!: Date;
 
 	@UpdateDateColumn({ name: 'updated_at' }) updatedAt!: Date;

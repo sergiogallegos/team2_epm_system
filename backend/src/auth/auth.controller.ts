@@ -2,10 +2,10 @@ import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
 import { Actor, Profile } from '../common/types';
 import { SafeUser } from '../users/user.entity';
 import { AuthService } from './auth.service';
-import { LoginDto, RegisterDto } from './auth.dto';
+import { ChangePasswordDto, LoginDto, RegisterDto } from './auth.dto';
 import { CurrentUser, Public } from './auth.decorators';
 
-/** CRC AuthController; contracts 4–6. HTTP handling only. */
+/** CRC AuthController; contracts 4–6 and 60. HTTP handling only. */
 @Controller('auth')
 export class AuthController {
 	constructor(private readonly auth: AuthService) {}
@@ -18,6 +18,13 @@ export class AuthController {
 		@Body() dto: LoginDto,
 	): Promise<{ accessToken: string }> {
 		return this.auth.login(dto);
+	}
+
+	@Post('change-password') @HttpCode(204) changePassword(
+		@CurrentUser() actor: Actor,
+		@Body() dto: ChangePasswordDto,
+	): Promise<void> {
+		return this.auth.changePassword(actor, dto);
 	}
 
 	@Get('me') getProfile(@CurrentUser() actor: Actor): Promise<Profile> {

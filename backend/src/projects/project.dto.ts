@@ -9,7 +9,7 @@ import {
 	ValidateIf,
 	Matches,
 } from 'class-validator';
-import { ProjectRole, ProjectStatus } from '../common/types';
+import { PROGRESS_COLORS, ProjectRole, ProjectStatus } from '../common/types';
 
 /** Ownership changes only through transfer, so these are the roles a request can assign. */
 const ASSIGNABLE_ROLES = [ProjectRole.MANAGER, ProjectRole.MEMBER];
@@ -42,10 +42,16 @@ export class UpdateProjectDto {
 	@MaxLength(2000)
 	description?: string;
 
-	@ValidateIf((_object, value: unknown) => value !== undefined)
+	/** Null clears the date. */
+	@ValidateIf((_object, value: unknown) => value !== undefined && value !== null)
 	@IsISO8601({ strict: true })
 	@Matches(/^\d{4}-\d{2}-\d{2}$/)
-	dueDate?: string;
+	dueDate?: string | null;
+
+	/** Null returns to status colors. */
+	@ValidateIf((_object, value: unknown) => value !== undefined && value !== null)
+	@IsIn(PROGRESS_COLORS)
+	progressColor?: string | null;
 
 	@ValidateIf((_object, value: unknown) => value !== undefined)
 	@IsEnum(ProjectStatus)
@@ -59,6 +65,10 @@ export class AssignMemberDto {
 	@ValidateIf((_object, value: unknown) => value !== undefined)
 	@IsIn(ASSIGNABLE_ROLES)
 	role?: ProjectRole;
+}
+
+export class TransferOwnershipDto {
+	@IsUUID() userId!: string;
 }
 
 export class UpdateMemberRoleDto {

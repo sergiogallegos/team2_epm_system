@@ -68,6 +68,7 @@ const SESSION: Session = {
 	hasSignedOut: false,
 	onSignIn: vi.fn(),
 	onSignOut: vi.fn(),
+	onProfileChange: vi.fn(),
 };
 
 const onMove = vi.fn();

@@ -1,0 +1,118 @@
+import { ReactNode, useState } from 'react';
+import { transferOwnership } from '../../api/projects';
+import { useAction } from '../../hooks/useAction';
+import { useProjectPermissions } from '../../hooks/useProjectPermissions';
+import { useSignedInSession } from '../../hooks/useSession';
+import { useUsers } from '../../hooks/useUsers';
+import { ProjectMember, ProjectSummary } from '../../types/models';
+import { Button } from '../ui/Button';
+import { ErrorMessage } from '../ui/ErrorMessage';
+import { FormField } from '../ui/FormField';
+import { Select } from '../ui/Select';
+
+interface TransferControlsProps {
+	targetName: string | undefined;
+	isLocked: boolean;
+	isBusy: boolean;
+	onConfirm: () => Promise<void>;
+}
+
+function TransferControls(props: TransferControlsProps): ReactNode {
+	const { targetName, isLocked, isBusy, onConfirm } = props;
+	const [isConfirming, setIsConfirming] = useState(false);
+
+	if (!isConfirming || !targetName)
+		return (
+			<Button
+				variant="secondary"
+				disabled={isLocked || !targetName}
+				onClick={() => setIsConfirming(true)}
+			>
+				Transfer…
+			</Button>
+		);
+
+	return (
+		<span className="flex flex-wrap items-center gap-2.5">
+			<span className="text-caption">Make {targetName} the Owner?</span>
+			<Button variant="secondary" onClick={() => setIsConfirming(false)}>
+				Keep ownership
+			</Button>
+			<Button disabled={isBusy} onClick={() => void onConfirm().then(() => setIsConfirming(false))}>
+				Transfer ownership
+			</Button>
+		</span>
+	);
+}
+
+interface NewOwnerSelectProps {
+	candidates: ProjectMember[];
+	userId: string;
+	isLocked: boolean;
+	onChange: (userId: string) => void;
+}
+
+function NewOwnerSelect({
+	candidates,
+	userId,
+	isLocked,
+	onChange,
+}: NewOwnerSelectProps): ReactNode {
+	return (
+		<FormField label="New Owner">
+			<Select disabled={isLocked} value={userId} onChange={(event) => onChange(event.target.value)}>
+				<option value="">Select a member</option>
+				{candidates.map((member) => (
+					<option key={member.id} value={member.id}>
+						{member.fullName}
+					</option>
+				))}
+			</Select>
+		</FormField>
+	);
+}
+
+interface TransferOwnershipCardProps {
+	project: ProjectSummary;
+	onSaved: () => Promise<void>;
+}
+
+/** Asks first, because only the new Owner can transfer it back. */
+export function TransferOwnershipCard({ project, onSaved }: TransferOwnershipCardProps): ReactNode {
+	const { token } = useSignedInSession();
+	const { canOwn, isReadOnly } = useProjectPermissions(project.myRole, project.status);
+	const { users } = useUsers<ProjectMember>(`/projects/${project.id}/members`, token);
+	const action = useAction();
+	const [userId, setUserId] = useState('');
+	const candidates = users.filter((member) => member.projectRole !== 'OWNER');
+	const isLocked = !canOwn || isReadOnly;
+	const confirm = (): Promise<void> =>
+		action.run(async () => {
+			await transferOwnership(token, project.id, userId);
+			await onSaved();
+			setUserId('');
+		});
+
+	return (
+		<section className="rounded-card border border-line bg-white px-6 py-4">
+			<h3 className="font-bold">Transfer ownership</h3>
+			<p className="my-1.5 text-caption text-ink-secondary">
+				You&apos;ll become a Manager. Only the new Owner can transfer it back.
+			</p>
+			{!canOwn && <p className="text-caption text-muted">Only the Owner can do this.</p>}
+			<NewOwnerSelect
+				candidates={candidates}
+				userId={userId}
+				isLocked={isLocked}
+				onChange={setUserId}
+			/>
+			{action.error && <ErrorMessage>{action.error}</ErrorMessage>}
+			<TransferControls
+				targetName={candidates.find((member) => member.id === userId)?.fullName}
+				isLocked={isLocked}
+				isBusy={action.busy}
+				onConfirm={confirm}
+			/>
+		</section>
+	);
+}

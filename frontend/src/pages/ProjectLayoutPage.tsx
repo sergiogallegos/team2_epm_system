@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import { Link, Outlet } from 'react-router-dom';
 import { BottomBar } from '../components/layout/BottomBar';
+import { ReadOnlyBanner } from '../components/layout/ReadOnlyBanner';
 import { ErrorMessage } from '../components/ui/ErrorMessage';
 import { PageContent } from '../components/ui/PageContent';
 import { PageTitle } from '../components/ui/PageTitle';
@@ -60,6 +61,7 @@ export function ProjectLayoutPage(): ReactNode {
 	return (
 		<div className="grid h-full grid-rows-project">
 			<div className="min-h-0 overflow-auto">
+				<ReadOnlyBanner project={project} onReopened={onRefresh} />
 				<Outlet key={project.id} context={outlet} />
 			</div>
 			<ProjectBottomBar project={project} statusRevision={taskStatuses.revision} />
