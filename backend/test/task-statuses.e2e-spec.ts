@@ -108,10 +108,10 @@ beforeEach(async () => {
 	await database.getRepository(User).insert(fixtureUsers);
 	const project = await api('post', '/projects').send({ name: 'Bridge' }).expect(201);
 	projectId = project.body.id as string;
-	await api('post', `/projects/${projectId}/members`)
+	await api('post', `/projects/${projectId}/members`, 'admin')
 		.send({ userId: accounts.manager.id, role: ProjectRole.MANAGER })
 		.expect(201);
-	await api('post', `/projects/${projectId}/members`)
+	await api('post', `/projects/${projectId}/members`, 'admin')
 		.send({ userId: accounts.member.id })
 		.expect(201);
 	const task = await api('post', `/projects/${projectId}/tasks`)

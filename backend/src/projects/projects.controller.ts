@@ -80,6 +80,10 @@ export class ProjectsController {
 		return this.projects.listMembers(id, actor, page);
 	}
 
+	/**
+	 * Contract 19, API only and global administrators only: no screen calls this. It adds a user by
+	 * ID without their consent, so it must not gain a UI or accept an email (decision 29).
+	 */
 	@Post(':id/members')
 	addMember(
 		@Param('id', ParseUUIDPipe) id: string,

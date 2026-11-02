@@ -89,9 +89,13 @@ export class ProjectsService {
 		return this.summarize(projects, userId);
 	}
 
-	/** Contract 19. Repeating an assignment leaves one membership and keeps its role. */
+	/**
+	 * Contract 19, global administrators only: this adds someone without their consent, so everyone
+	 * else goes through invitations. Repeating an assignment leaves one membership and keeps its role.
+	 */
 	async assignMember(projectId: string, dto: AssignMemberDto, actor: Actor): Promise<void> {
-		await this.requireManagement(projectId, actor);
+		await this.findById(projectId);
+		this.policy.requireAdmin(actor);
 		const { id: userId } = await this.users.findById(dto.userId);
 		await this.members
 			.createQueryBuilder()

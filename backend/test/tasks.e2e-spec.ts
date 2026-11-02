@@ -113,7 +113,7 @@ beforeEach(async () => {
 	projectId = project.body.id as string;
 
 	for (const name of ['member', 'other'] as const)
-		await api('post', `/projects/${projectId}/members`)
+		await api('post', `/projects/${projectId}/members`, 'admin')
 			.send({ userId: accounts[name].id })
 			.expect(201);
 

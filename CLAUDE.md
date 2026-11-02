@@ -33,7 +33,7 @@ Phases 0 through 7 are complete. Update this line as phases finish.
 
 - **Roles:** global roles stay on `users` and in the JWT. Project roles (OWNER, MANAGER, MEMBER) live on `project_members`, are read per request, and are enforced by the policy service, not `@Roles`. One Owner per project. ADMIN can override through direct URLs; personal lists stay membership-filtered.
 - **Project creation:** any user can create a project and becomes its Owner.
-- **Adding members:** through invitations. `POST /projects/:id/members` remains for contract 19 and takes a user ID only.
+- **Adding members:** through invitations. `POST /projects/:id/members` remains for contract 19 as an API-only route for global admins; Owners and Managers get 403. It takes a user ID only; no screen calls it, and none should.
 - **Project status:** ACTIVE and COMPLETED only. Completed is read-only on the server.
 - **Custom statuses:** `tasks.status` is the category and `tasks.status_id` is the status. A composite foreign key on `(project_id, status_id, status)` with `ON UPDATE CASCADE` keeps them consistent.
 - **Status rules:** To Do, In Progress, and Done each keep an active status. Deleting a status with tasks asks first.

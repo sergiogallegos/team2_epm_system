@@ -98,7 +98,9 @@ beforeEach(async () => {
 	await database.getRepository(User).insert(fixtureUsers);
 	const project = await api('post', '/projects').send({ name: 'Bridge inspection' }).expect(201);
 	projectId = project.body.id as string;
-	await api('post', `/projects/${projectId}/members`).send({ userId: member.id }).expect(201);
+	await api('post', `/projects/${projectId}/members`, admin)
+		.send({ userId: member.id })
+		.expect(201);
 	const task = await api('post', `/projects/${projectId}/tasks`)
 		.send({ title: 'Inspect supports', assigneeId: member.id, dueDate: '2026-11-20' })
 		.expect(201);
@@ -275,7 +277,9 @@ describe('projects (contracts 12–19, 29)', () => {
 	});
 
 	test('duplicate member assignment is idempotent', async () => {
-		await api('post', `/projects/${projectId}/members`).send({ userId: member.id }).expect(201);
+		await api('post', `/projects/${projectId}/members`, admin)
+			.send({ userId: member.id })
+			.expect(201);
 		expect(
 			await database.getRepository(ProjectMember).countBy({ projectId, userId: member.id }),
 		).toBe(1);
@@ -341,7 +345,9 @@ describe('tasks and dashboard (contracts 21–37)', () => {
 	});
 
 	test('assignment succeeds after adding project membership', async () => {
-		await api('post', `/projects/${projectId}/members`).send({ userId: outsider.id }).expect(201);
+		await api('post', `/projects/${projectId}/members`, admin)
+			.send({ userId: outsider.id })
+			.expect(201);
 		const result = await api('patch', `/tasks/${taskId}/assignee`)
 			.send({ userId: outsider.id })
 			.expect(200);
@@ -510,7 +516,9 @@ describe('user selection lists', () => {
 	});
 
 	test('adding a user makes them eligible for the task picker', async () => {
-		await api('post', `/projects/${projectId}/members`).send({ userId: outsider.id }).expect(201);
+		await api('post', `/projects/${projectId}/members`, admin)
+			.send({ userId: outsider.id })
+			.expect(201);
 		const result = await api('get', `/projects/${projectId}/members`).expect(200);
 		expect(result.body.map((user: User) => user.id)).toContain(outsider.id);
 	});

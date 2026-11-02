@@ -113,10 +113,10 @@ beforeEach(async () => {
 	await database.getRepository(User).insert(fixtureUsers);
 	const project = await api('post', '/projects', 'owner').send({ name: 'Bridge' }).expect(201);
 	projectId = project.body.id as string;
-	await api('post', `/projects/${projectId}/members`, 'owner')
+	await api('post', `/projects/${projectId}/members`, 'admin')
 		.send({ userId: accounts.manager.id, role: ProjectRole.MANAGER })
 		.expect(201);
-	await api('post', `/projects/${projectId}/members`, 'owner')
+	await api('post', `/projects/${projectId}/members`, 'admin')
 		.send({ userId: accounts.member.id })
 		.expect(201);
 });
@@ -368,7 +368,7 @@ describe('contract 56 accept', () => {
 
 	test('someone who joined another way keeps their role', async () => {
 		const { body } = await invite(INVITEE, ProjectRole.MANAGER);
-		await api('post', `/projects/${projectId}/members`, 'owner')
+		await api('post', `/projects/${projectId}/members`, 'admin')
 			.send({ userId: accounts.invitee.id, role: ProjectRole.MEMBER })
 			.expect(201);
 		const result = await api('post', `/invitations/${body.token}/accept`, 'invitee').expect(200);
@@ -406,7 +406,7 @@ describe('contract 57 remove a member', () => {
 		['member', 403],
 		['stranger', 403],
 	])('%s removing a member gets %i', async (actor, status) => {
-		const target = await api('post', `/projects/${projectId}/members`, 'owner')
+		const target = await api('post', `/projects/${projectId}/members`, 'admin')
 			.send({ userId: accounts.invitee.id })
 			.expect(201);
 		expect(target.status).toBe(201);

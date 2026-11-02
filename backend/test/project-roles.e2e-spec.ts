@@ -98,10 +98,10 @@ beforeEach(async () => {
 	await database.getRepository(User).insert(fixtureUsers);
 	const project = await api('post', '/projects', 'owner').send({ name: 'Bridge' }).expect(201);
 	projectId = project.body.id as string;
-	await api('post', `/projects/${projectId}/members`, 'owner')
+	await api('post', `/projects/${projectId}/members`, 'admin')
 		.send({ userId: accounts.manager.id, role: ProjectRole.MANAGER })
 		.expect(201);
-	await api('post', `/projects/${projectId}/members`, 'owner')
+	await api('post', `/projects/${projectId}/members`, 'admin')
 		.send({ userId: accounts.member.id })
 		.expect(201);
 	const memberTask = await api('post', `/projects/${projectId}/tasks`, 'owner')
@@ -139,12 +139,6 @@ const expectCreated = (status: number): number => (status === 200 ? 201 : status
 describe('contract 39 permission matrix: management', () => {
 	test.each(MANAGING)('%s editing a project returns %i', async (actor, status) => {
 		await api('patch', `/projects/${projectId}`, actor).send({ name: 'Renamed' }).expect(status);
-	});
-
-	test.each(MANAGING)('%s adding a member gets %i, or 201 when allowed', async (actor, status) => {
-		await api('post', `/projects/${projectId}/members`, actor)
-			.send({ userId: accounts.strangerTm.id })
-			.expect(expectCreated(status));
 	});
 
 	test.each(MANAGING)('%s changing a member role returns %i', async (actor, status) => {
@@ -311,8 +305,31 @@ describe('contracts 15 and 19 add a member', () => {
 	const roleOf = async (userId: string): Promise<ProjectRole | undefined> =>
 		(await database.getRepository(ProjectMember).findOneBy({ projectId, userId }))?.role;
 
+	test.each<ActorName>(['owner', 'manager', 'member', 'strangerPm', 'strangerTm'])(
+		'%s gets 403 and adds nobody',
+		async (actor) => {
+			await api('post', `/projects/${projectId}/members`, actor)
+				.send({ userId: accounts.strangerTm.id })
+				.expect(403);
+			expect(await roleOf(accounts.strangerTm.id)).toBeUndefined();
+		},
+	);
+
+	test('an administrator outside the project can add a member', async () => {
+		await api('post', `/projects/${projectId}/members`, 'admin')
+			.send({ userId: accounts.strangerTm.id, role: ProjectRole.MANAGER })
+			.expect(201);
+		expect(await roleOf(accounts.strangerTm.id)).toBe(ProjectRole.MANAGER);
+	});
+
+	test('a missing project is 404 before any permission answer', async () => {
+		await api('post', `/projects/${MISSING_ID}/members`, 'owner')
+			.send({ userId: accounts.strangerTm.id })
+			.expect(404);
+	});
+
 	test('defaults to the Member role', async () => {
-		await api('post', `/projects/${projectId}/members`, 'owner')
+		await api('post', `/projects/${projectId}/members`, 'admin')
 			.send({ userId: accounts.strangerTm.id })
 			.expect(201);
 		expect(await roleOf(accounts.strangerTm.id)).toBe(ProjectRole.MEMBER);
@@ -320,21 +337,21 @@ describe('contracts 15 and 19 add a member', () => {
 
 	test('no longer accepts an email, so it cannot reveal which ones are registered', async () => {
 		for (const email of [accounts.strangerTm.email, 'nobody@example.com'])
-			await api('post', `/projects/${projectId}/members`, 'owner').send({ email }).expect(400);
+			await api('post', `/projects/${projectId}/members`, 'admin').send({ email }).expect(400);
 	});
 
 	test('rejects a request with neither identifier', async () => {
-		await api('post', `/projects/${projectId}/members`, 'owner').send({}).expect(400);
+		await api('post', `/projects/${projectId}/members`, 'admin').send({}).expect(400);
 	});
 
 	test('rejects assigning the Owner role', async () => {
-		await api('post', `/projects/${projectId}/members`, 'owner')
+		await api('post', `/projects/${projectId}/members`, 'admin')
 			.send({ userId: accounts.strangerTm.id, role: ProjectRole.OWNER })
 			.expect(400);
 	});
 
 	test('repeating an assignment keeps the existing role', async () => {
-		await api('post', `/projects/${projectId}/members`, 'owner')
+		await api('post', `/projects/${projectId}/members`, 'admin')
 			.send({ userId: accounts.manager.id, role: ProjectRole.MEMBER })
 			.expect(201);
 		expect(await roleOf(accounts.manager.id)).toBe(ProjectRole.MANAGER);

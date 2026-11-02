@@ -50,45 +50,45 @@ return this.findById(taskId);
 
 Numbers are the SDD's contract identifiers, not section numbers. Paths below are under `backend/src`. The HTTP/DB evidence is in `backend/test/system.e2e-spec.ts`; focused rule evidence is in the adjacent unit tests.
 
-| ID  | SDD operation               | Implementation                                        | Enforced promise                           |
-| --- | --------------------------- | ----------------------------------------------------- | ------------------------------------------ |
-| 1   | Register user               | auth/auth.service.ts `register`                       | bcrypt, default member, safe response      |
-| 2   | Authenticate user           | auth/auth.service.ts `login`                          | generic failure or one-hour signed JWT     |
-| 3   | Validate token and role     | auth/auth.service.ts `validateToken`                  | signature, expiry, allowed role            |
-| 4   | Register endpoint           | auth/auth.controller.ts `register`                    | validated input, 201                       |
-| 5   | Login endpoint              | auth/auth.controller.ts `login`                       | validated input, 200                       |
-| 6   | Current user endpoint       | auth/auth.controller.ts `getProfile`                  | verified identity only                     |
-| 7   | Create user                 | users/users.service.ts `create`                       | unique email, safe projection              |
-| 8   | Find user by email          | users/users.service.ts `findByEmail`                  | password hash selected only for login      |
-| 9   | Find user by ID             | users/users.service.ts `findById`                     | safe profile or 404                        |
-| 10  | Authenticate request        | auth/jwt-auth.guard.ts                                | protected by default, 401 on missing token |
-| 11  | Authorize by role           | auth/roles.guard.ts                                   | role metadata, 403 on mismatch             |
-| 12  | Create project endpoint     | projects/projects.controller.ts `createProject`       | management role, validated body            |
-| 13  | Edit project endpoint       | projects/projects.controller.ts `updateProject`       | management role, valid UUID                |
-| 14  | List projects endpoint      | projects/projects.controller.ts `getProjects`         | verified user's memberships                |
-| 15  | Assign member endpoint      | projects/projects.controller.ts `addMember`           | management role, valid user UUID           |
-| 16  | Create project              | projects/projects.service.ts `create`                 | project and creator membership atomic      |
-| 17  | Edit project                | projects/projects.service.ts `update`                 | existing project, management actor         |
-| 18  | List user projects          | projects/projects.service.ts `findAllForUser`         | membership-scoped paginated list           |
-| 19  | Assign member               | projects/projects.service.ts `assignMember`           | existing user/project, no duplicate        |
-| 20  | Assign role                 | users/users.service.ts `updateRole`                   | admin only, fixed enum, safe response      |
-| 21  | Create task endpoint        | tasks/tasks.controller.ts `createTask`                | management, validated body                 |
-| 22  | Assign task endpoint        | tasks/tasks.controller.ts `assignTask`                | management, target UUID                    |
-| 23  | Due date endpoint           | tasks/tasks.controller.ts `setDueDate`                | management, calendar date                  |
-| 24  | Status endpoint             | tasks/tasks.controller.ts `updateStatus`              | authenticated actor, allowed enum          |
-| 25  | Create task                 | tasks/tasks.service.ts `create`                       | existing project, TODO, eligible assignee  |
-| 26  | Assign task                 | tasks/tasks.service.ts `assign`                       | membership required, failure leaves state  |
-| 27  | Set due date                | tasks/tasks.service.ts `setDueDate`                   | existing task, only due date updated       |
-| 28  | Update task status          | tasks/tasks.service.ts `updateStatus`                 | management or assignee, row lock           |
-| 29  | Check membership            | projects/projects.service.ts `isMember`               | true only for stored membership            |
-| 30  | List assigned tasks         | tasks/tasks.service.ts `findAssignedTo`               | own tasks ordered by due date              |
-| 31  | Count by status             | tasks/tasks.service.ts `countByStatus`                | all rows counted; missing statuses zero    |
-| 32  | Dashboard projects endpoint | dashboard/dashboard.controller.ts `getMyProjects`     | request identity only                      |
-| 33  | Dashboard tasks endpoint    | dashboard/dashboard.controller.ts `getMyTasks`        | request identity only                      |
-| 34  | Dashboard summary endpoint  | dashboard/dashboard.controller.ts `getSummary`        | request identity only                      |
-| 35  | My projects                 | dashboard/dashboard.service.ts `getMyProjects`        | delegates to ProjectsService               |
-| 36  | My tasks                    | dashboard/dashboard.service.ts `getMyTasks`           | delegates to TasksService                  |
-| 37  | My status summary           | dashboard/dashboard.service.ts `getTaskStatusSummary` | delegates to TasksService                  |
+| ID  | SDD operation               | Implementation                                        | Enforced promise                                       |
+| --- | --------------------------- | ----------------------------------------------------- | ------------------------------------------------------ |
+| 1   | Register user               | auth/auth.service.ts `register`                       | bcrypt, default member, safe response                  |
+| 2   | Authenticate user           | auth/auth.service.ts `login`                          | generic failure or one-hour signed JWT                 |
+| 3   | Validate token and role     | auth/auth.service.ts `validateToken`                  | signature, expiry, allowed role                        |
+| 4   | Register endpoint           | auth/auth.controller.ts `register`                    | validated input, 201                                   |
+| 5   | Login endpoint              | auth/auth.controller.ts `login`                       | validated input, 200                                   |
+| 6   | Current user endpoint       | auth/auth.controller.ts `getProfile`                  | verified identity only                                 |
+| 7   | Create user                 | users/users.service.ts `create`                       | unique email, safe projection                          |
+| 8   | Find user by email          | users/users.service.ts `findByEmail`                  | password hash selected only for login                  |
+| 9   | Find user by ID             | users/users.service.ts `findById`                     | safe profile or 404                                    |
+| 10  | Authenticate request        | auth/jwt-auth.guard.ts                                | protected by default, 401 on missing token             |
+| 11  | Authorize by role           | auth/roles.guard.ts                                   | role metadata, 403 on mismatch                         |
+| 12  | Create project endpoint     | projects/projects.controller.ts `createProject`       | management role, validated body                        |
+| 13  | Edit project endpoint       | projects/projects.controller.ts `updateProject`       | management role, valid UUID                            |
+| 14  | List projects endpoint      | projects/projects.controller.ts `getProjects`         | verified user's memberships                            |
+| 15  | Assign member endpoint      | projects/projects.controller.ts `addMember`           | management role, valid user UUID                       |
+| 16  | Create project              | projects/projects.service.ts `create`                 | project and creator membership atomic                  |
+| 17  | Edit project                | projects/projects.service.ts `update`                 | existing project, management actor                     |
+| 18  | List user projects          | projects/projects.service.ts `findAllForUser`         | membership-scoped paginated list                       |
+| 19  | Assign member               | projects/projects.service.ts `assignMember`           | global admin only; existing user/project, no duplicate |
+| 20  | Assign role                 | users/users.service.ts `updateRole`                   | admin only, fixed enum, safe response                  |
+| 21  | Create task endpoint        | tasks/tasks.controller.ts `createTask`                | management, validated body                             |
+| 22  | Assign task endpoint        | tasks/tasks.controller.ts `assignTask`                | management, target UUID                                |
+| 23  | Due date endpoint           | tasks/tasks.controller.ts `setDueDate`                | management, calendar date                              |
+| 24  | Status endpoint             | tasks/tasks.controller.ts `updateStatus`              | authenticated actor, allowed enum                      |
+| 25  | Create task                 | tasks/tasks.service.ts `create`                       | existing project, TODO, eligible assignee              |
+| 26  | Assign task                 | tasks/tasks.service.ts `assign`                       | membership required, failure leaves state              |
+| 27  | Set due date                | tasks/tasks.service.ts `setDueDate`                   | existing task, only due date updated                   |
+| 28  | Update task status          | tasks/tasks.service.ts `updateStatus`                 | management or assignee, row lock                       |
+| 29  | Check membership            | projects/projects.service.ts `isMember`               | true only for stored membership                        |
+| 30  | List assigned tasks         | tasks/tasks.service.ts `findAssignedTo`               | own tasks ordered by due date                          |
+| 31  | Count by status             | tasks/tasks.service.ts `countByStatus`                | all rows counted; missing statuses zero                |
+| 32  | Dashboard projects endpoint | dashboard/dashboard.controller.ts `getMyProjects`     | request identity only                                  |
+| 33  | Dashboard tasks endpoint    | dashboard/dashboard.controller.ts `getMyTasks`        | request identity only                                  |
+| 34  | Dashboard summary endpoint  | dashboard/dashboard.controller.ts `getSummary`        | request identity only                                  |
+| 35  | My projects                 | dashboard/dashboard.service.ts `getMyProjects`        | delegates to ProjectsService                           |
+| 36  | My tasks                    | dashboard/dashboard.service.ts `getMyTasks`           | delegates to TasksService                              |
+| 37  | My status summary           | dashboard/dashboard.service.ts `getTaskStatusSummary` | delegates to TasksService                              |
 
 ## Explicit decisions and clarifications
 
@@ -130,7 +130,7 @@ Phases 1–6 are must-have. Phases 7–9 are stretch and can be cut independentl
 27. **Frontend tests:** Vitest covers hooks and pure logic and runs from `npm test`. Browser flows stay manual.
 28. **Styling:** Tailwind CSS v4 through its Vite plugin. Design tokens (colors, IBM Plex fonts, radii) live in the Tailwind theme, so classes use names such as `bg-primary` and never raw hex values. The default color palette is removed, so only named tokens exist as color classes. `style.css` holds only resets and fonts. `prettier-plugin-tailwindcss` orders classes, including inside the `cx` helper. A long or repeated class list becomes a small component.
 
-29. **Adding members:** invitations replace the add-member form (decision 37). `POST /projects/:id/members` remains for contract 19 and accepts only a user ID, so it can no longer test whether an email is registered. The user directory stays limited to global Admin and Project Manager roles, because any user can create a project and opening it would expose every email. `POST /auth/register` still reports a duplicate email; that is outside this decision.
+29. **Adding members:** invitations replace the add-member form (decision 37). `POST /projects/:id/members` remains for contract 19 as an API-only route for global administrators, who are the only people allowed to add someone without an invitation or their consent. No screen calls it, an Owner or Manager gets 403, and it accepts only a user ID, so it cannot test whether an email is registered. The user directory stays limited to global Admin and Project Manager roles, because any user can create a project and opening it would expose every email. `POST /auth/register` still reports a duplicate email; that is outside this decision.
 
 30. **Sidebar role:** the sidebar footer shows the user's role in the open project (Owner, Manager, or Member). It is hidden with no project open, and shows Admin for an administrator viewing a project without membership.
 31. **List queries:** List and Board load every bounded page of a project's tasks. Search matches titles and task numbers, so 12 and #12 both find task 12. Sorting and filtering run on the server, so the task count reflects the current filter. Contract 49 applies from Phase 3, because the Task modal changes status.
@@ -152,6 +152,7 @@ Decisions 13, 15–18, 21–25, 29–37 are implemented as of Phase 7. The serve
 | ---------------------------------------------- | ----- | ------- | ------ | ------------ |
 | Delete project, transfer ownership             | Yes   | No      | No     | Yes          |
 | Settings, statuses, members, invitations       | Yes   | Yes     | No     | Yes          |
+| Add a member directly by user ID (API only)    | No    | No      | No     | Yes          |
 | Create, edit, assign, cancel, and delete tasks | Yes   | Yes     | No     | Yes          |
 | Status and progress of own task                | Yes   | Yes     | Yes    | Yes          |
 | View project                                   | Yes   | Yes     | Yes    | Yes          |
