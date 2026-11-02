@@ -6,12 +6,6 @@ const PROJECT_MANAGEMENT_ROLES: (ProjectRole | null)[] = [ProjectRole.OWNER, Pro
 /** Role rules are centralized here; services enforce them before writing. */
 @Injectable()
 export class PolicyService {
-	/** The user directory stays limited to global management roles. */
-	requireManager(actor: Actor): void {
-		if (![Role.ADMIN, Role.PROJECT_MANAGER].includes(actor.role))
-			throw new ForbiddenException('A management role is required.');
-	}
-
 	/** Contract 39: Owners, Managers, and administrators manage a project. Denied by default. */
 	requireProjectManagement(actor: Actor, projectRole: ProjectRole | null): void {
 		if (actor.role !== Role.ADMIN && !PROJECT_MANAGEMENT_ROLES.includes(projectRole))

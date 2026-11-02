@@ -340,6 +340,65 @@ describe('decision 14 a Completed project is read-only', () => {
 	});
 });
 
+describe('decision 14 completing a project while a task write is in flight', () => {
+	const WRITES: [string, () => request.Test, Partial<Task>][] = [
+		[
+			'assigning',
+			() => api('patch', `/tasks/${taskId}/assignee`).send({ userId: accounts.member.id }),
+			{ assigneeId: null },
+		],
+		[
+			'setting a due date',
+			() => api('patch', `/tasks/${taskId}/due-date`).send({ dueDate: '2026-12-01' }),
+			{ dueDate: null },
+		],
+	];
+
+	test.each(WRITES)(
+		'%s waits for the completion, then is refused',
+		async (_name, write, before) => {
+			const completion = database.createQueryRunner();
+			await completion.connect();
+			await completion.startTransaction();
+
+			try {
+				await completion.query(`UPDATE projects SET status = 'COMPLETED' WHERE id = $1`, [
+					projectId,
+				]);
+				let isSettled = false;
+				const pending = write().then((response) => {
+					isSettled = true;
+
+					return response;
+				});
+				await new Promise((resolve) => setTimeout(resolve, 400));
+				expect(isSettled).toBe(false);
+				await completion.commitTransaction();
+				expect((await pending).status).toBe(409);
+			} finally {
+				if (completion.isTransactionActive) await completion.rollbackTransaction();
+				await completion.release();
+			}
+
+			expect(await database.getRepository(Task).findOneByOrFail({ id: taskId })).toMatchObject(
+				before,
+			);
+		},
+	);
+
+	test.each(WRITES)('%s still works if the completion is rolled back', async (_name, write) => {
+		const completion = database.createQueryRunner();
+		await completion.connect();
+		await completion.startTransaction();
+		await completion.query(`UPDATE projects SET status = 'COMPLETED' WHERE id = $1`, [projectId]);
+		const pending = write().then((response) => response);
+		await new Promise((resolve) => setTimeout(resolve, 200));
+		await completion.rollbackTransaction();
+		await completion.release();
+		expect((await pending).status).toBe(200);
+	});
+});
+
 describe('contract 58 transfer ownership', () => {
 	const transfer = (actor: ActorName, userId = accounts.member.id): request.Test =>
 		api('post', `/projects/${projectId}/transfer`, actor).send({ userId });

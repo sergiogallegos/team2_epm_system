@@ -15,9 +15,9 @@ export class UsersService {
 		private readonly policy: PolicyService,
 	) {}
 
-	/** Management-only directory for user pickers; never selects password hashes. */
+	/** Decision 8: for Users & roles, so administrators only. Never selects password hashes. */
 	async list(actor: Actor, page: PageDto): Promise<SafeUser[]> {
-		this.policy.requireManager(actor);
+		this.policy.requireAdmin(actor);
 		const users = await this.users.find({
 			order: { email: 'ASC', id: 'ASC' },
 			skip: page.offset,

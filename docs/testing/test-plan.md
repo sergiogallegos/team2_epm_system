@@ -1195,6 +1195,8 @@ These cases extend the register above as the UI redesign proceeds. Executed chec
 | FE23  | Project details autosave, reopening, and deleting                                                | frontend/src/components/settings/ProjectDetailsSection.test.tsx                                                 | Passed | 2026-11-02 |
 | FE24  | Leaving a project                                                                                | frontend/src/components/settings/ProjectMembershipRow.test.tsx                                                  | Passed | 2026-11-02 |
 | SYS13 | Settings, Leave, read-only, and UserSelect hint browser workflow, desktop and phone, three roles | Manual browser procedure                                                                                        | Passed | 2026-11-02 |
+| TC51  | Completing a project while assigning or setting a due date, R3.1 / 26,27                         | backend/test/settings.e2e-spec.ts                                                                               | Passed | 2026-11-02 |
+| TC52  | User directory limited to administrators, R1.1 / decision 8                                      | backend/test/system.e2e-spec.ts                                                                                 | Passed | 2026-11-02 |
 
 ## Appendix A: Test source files
 

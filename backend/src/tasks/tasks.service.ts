@@ -77,25 +77,27 @@ export class TasksService {
 	}
 
 	/** Contract 26. Failed membership checks leave the old assignee unchanged. */
-	async assign(taskId: string, userId: string, actor: Actor): Promise<Task> {
-		const task = await this.findById(taskId);
-		await this.projects.requireManagement(task.projectId, actor);
-		await this.projects.requireWritable(task.projectId);
-		await this.requireAssignee(task.projectId, userId);
-		await this.tasks.update(taskId, { assigneeId: userId });
+	assign(taskId: string, userId: string, actor: Actor): Promise<Task> {
+		return this.tasks.manager.transaction(async (manager) => {
+			const task = await this.lockTask(manager, taskId);
+			await this.projects.requireManagement(task.projectId, actor);
+			await this.projects.requireWritable(task.projectId, manager);
+			await this.requireAssignee(task.projectId, userId);
 
-		return this.findById(taskId);
+			return manager.save(Object.assign(task, { assigneeId: userId }));
+		});
 	}
 
-	/** Contract 27. Only the due date changes; concurrent status edits are preserved. */
-	async setDueDate(taskId: string, dueDate: string, actor: Actor): Promise<Task> {
-		const task = await this.findById(taskId);
-		await this.projects.requireManagement(task.projectId, actor);
-		await this.projects.requireWritable(task.projectId);
-		this.requireDateOrder(task.startDate, dueDate);
-		await this.tasks.update(taskId, { dueDate });
+	/** Contract 27. Only the due date changes; the lock preserves concurrent status edits. */
+	setDueDate(taskId: string, dueDate: string, actor: Actor): Promise<Task> {
+		return this.tasks.manager.transaction(async (manager) => {
+			const task = await this.lockTask(manager, taskId);
+			await this.projects.requireManagement(task.projectId, actor);
+			await this.projects.requireWritable(task.projectId, manager);
+			this.requireDateOrder(task.startDate, dueDate);
 
-		return this.findById(taskId);
+			return manager.save(Object.assign(task, { dueDate }));
+		});
 	}
 
 	/** Contract 28. A category picks its first active status; progress follows contract 49. */

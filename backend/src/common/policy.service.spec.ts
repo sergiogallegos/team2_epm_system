@@ -9,12 +9,12 @@ const actor = (role: Role): Actor => ({ userId: 'member-id', email: 'member@exam
 const MANAGING_ROLES = [ProjectRole.OWNER, ProjectRole.MANAGER];
 
 describe('user directory', () => {
-	test.each([Role.ADMIN, Role.PROJECT_MANAGER])('allows %s', (role) => {
-		expect(() => policy.requireManager(actor(role))).not.toThrow();
+	test('allows administrators', () => {
+		expect(() => policy.requireAdmin(actor(Role.ADMIN))).not.toThrow();
 	});
 
-	test('rejects Team Members', () => {
-		expect(() => policy.requireManager(actor(Role.TEAM_MEMBER))).toThrow(ForbiddenException);
+	test.each([Role.PROJECT_MANAGER, Role.TEAM_MEMBER])('rejects %s', (role) => {
+		expect(() => policy.requireAdmin(actor(role))).toThrow(ForbiddenException);
 	});
 });
 

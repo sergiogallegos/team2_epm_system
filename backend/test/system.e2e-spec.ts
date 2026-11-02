@@ -460,8 +460,8 @@ describe('tasks and dashboard (contracts 21–37)', () => {
 });
 
 describe('user selection lists', () => {
-	test('managers receive safe user options ordered by email', async () => {
-		const result = await api('get', '/users').expect(200);
+	test('administrators receive safe user options ordered by email', async () => {
+		const result = await api('get', '/users', admin).expect(200);
 		expect(result.body).toEqual(
 			[admin, manager, member, outsider].map((user) => ({
 				id: user.id,
@@ -481,17 +481,23 @@ describe('user selection lists', () => {
 		await api('get', '/users', member).expect(403);
 	});
 
+	test('global Project Managers cannot browse the user directory', async () => {
+		const profile = await api('get', '/auth/me', manager).expect(200);
+		expect(profile.body.role).toBe(Role.PROJECT_MANAGER);
+		await api('get', '/users', manager).expect(403);
+	});
+
 	test('the user directory requires authentication', async () => {
 		await request(app.getHttpServer()).get('/users').expect(401);
 	});
 
 	test('user options support bounded pagination', async () => {
-		const result = await api('get', '/users?offset=1&limit=1').expect(200);
+		const result = await api('get', '/users?offset=1&limit=1', admin).expect(200);
 		expect(result.body.map((user: User) => user.id)).toEqual([manager.id]);
 	});
 
 	test('rejects an excessive directory page size', async () => {
-		await api('get', '/users?limit=101').expect(400);
+		await api('get', '/users?limit=101', admin).expect(400);
 	});
 
 	test('eligible assignees include only project members', async () => {

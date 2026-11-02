@@ -17,7 +17,7 @@ export class UsersController {
 	constructor(private readonly users: UsersService) {}
 
 	@Get()
-	@Roles(Role.ADMIN, Role.PROJECT_MANAGER)
+	@Roles(Role.ADMIN)
 	list(@CurrentUser() actor: Actor, @Query() page: PageDto): Promise<SafeUser[]> {
 		return this.users.list(actor, page);
 	}

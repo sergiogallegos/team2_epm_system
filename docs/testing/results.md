@@ -119,8 +119,8 @@ Verification date: 2026-11-02, on Windows 11 with Node 26.12.1 and PostgreSQL 18
 
 | Check                      | Result                                                                                                                                                                                                                         |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `npm run check`            | Passed: formatting, lint, both builds, 122 backend and 204 frontend unit tests                                                                                                                                                 |
-| `npm run test:integration` | Passed: 466 tests across 7 suites, including a read-only test for every project write                                                                                                                                          |
+| `npm run check`            | Passed: formatting, lint, both builds, 124 backend and 204 frontend unit tests                                                                                                                                                 |
+| `npm run test:integration` | Passed: 471 tests across 7 suites, including a read-only test for every project write                                                                                                                                          |
 | Browser procedure (SYS13)  | 108 scripted checks passed in headless Edge at 1440px and 390px with Owner, Manager, Member, and Admin accounts. The UserSelect hint was checked with a stubbed empty member list, because a real project always has its Owner |
 
 ## Regression history
