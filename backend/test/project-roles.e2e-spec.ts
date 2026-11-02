@@ -184,6 +184,38 @@ describe('contract 39 permission matrix: reading', () => {
 	test.each(READING)('%s listing tasks returns %i', async (actor, status) => {
 		await api('get', `/projects/${projectId}/tasks`, actor).expect(status);
 	});
+
+	test.each(READING)('%s reading metrics returns %i', async (actor, status) => {
+		await api('get', `/projects/${projectId}/metrics`, actor).expect(status);
+	});
+});
+
+describe('contract 50 project metrics', () => {
+	test('returns the metrics and leaves out a cancelled task', async () => {
+		await api('patch', `/tasks/${memberTaskId}`, 'owner').send({ progress: 50 }).expect(200);
+		await api('post', `/tasks/${openTaskId}/cancel`, 'owner').expect(200);
+
+		const result = await api('get', `/projects/${projectId}/metrics`, 'member').expect(200);
+
+		expect(result.body).toEqual({
+			pp: 50,
+			planned: 0,
+			dg: 50,
+			spi: 1,
+			proy: null,
+			health: 100,
+			startDate: null,
+			endDate: null,
+		});
+	});
+
+	test('returns 404 for a missing project', async () => {
+		await api('get', `/projects/${MISSING_ID}/metrics`, 'admin').expect(404);
+	});
+
+	test('rejects a malformed project ID', async () => {
+		await api('get', '/projects/not-a-uuid/metrics', 'owner').expect(400);
+	});
 });
 
 describe('contract 28 task status by project role', () => {

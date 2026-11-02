@@ -7,14 +7,19 @@ import {
 	AssignMemberDto,
 	CreateProjectDto,
 	UpdateMemberRoleDto,
+	ProjectMetricsDto,
 	UpdateProjectDto,
 } from './project.dto';
+import { MetricsService } from './metrics.service';
 import { ProjectsService } from './projects.service';
 
-/** CRC ProjectsController; contracts 12–15, 38, 40, 63. ProjectsService checks project roles. */
+/** CRC ProjectsController; contracts 12–15, 38, 40, 50, 63. The services check project roles. */
 @Controller('projects')
 export class ProjectsController {
-	constructor(private readonly projects: ProjectsService) {}
+	constructor(
+		private readonly projects: ProjectsService,
+		private readonly metrics: MetricsService,
+	) {}
 
 	@Post()
 	createProject(@Body() dto: CreateProjectDto, @CurrentUser() actor: Actor): Promise<Project> {
@@ -43,6 +48,14 @@ export class ProjectsController {
 		@CurrentUser() actor: Actor,
 	): Promise<ProjectSummary> {
 		return this.projects.findOne(id, actor);
+	}
+
+	@Get(':id/metrics')
+	getProjectMetrics(
+		@Param('id', ParseUUIDPipe) id: string,
+		@CurrentUser() actor: Actor,
+	): Promise<ProjectMetricsDto> {
+		return this.metrics.getProjectMetrics(id, actor);
 	}
 
 	@Get(':id/members')

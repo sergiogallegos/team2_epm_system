@@ -76,3 +76,15 @@ export class AssignMemberDto {
 export class UpdateMemberRoleDto {
 	@IsIn(ASSIGNABLE_ROLES) role!: ProjectRole;
 }
+
+/** Contract 50. Percentages are whole numbers; dates are calendar dates or null when unknown. */
+export interface ProjectMetricsDto {
+	pp: number;
+	planned: number;
+	dg: number;
+	spi: number;
+	proy: string | null;
+	health: number;
+	startDate: string | null;
+	endDate: string | null;
+}

@@ -27,7 +27,7 @@ Stretch:
 8. Remaining Settings, transfer ownership, delete project
 9. Dashboard (5d)
 
-Phases 0 through 5 are complete. Update this line as phases finish.
+Phases 0 through 6 are complete. Update this line as phases finish.
 
 ## Key decisions
 

@@ -30,6 +30,17 @@ export interface ProjectSummary extends Project {
 	myRole: ProjectRole | null;
 }
 
+export interface ProjectMetrics {
+	pp: number;
+	planned: number;
+	dg: number;
+	spi: number;
+	proy: string | null;
+	health: number;
+	startDate: string | null;
+	endDate: string | null;
+}
+
 export type TaskPriority = 'LOW' | 'MEDIUM' | 'HIGH';
 
 export const PRIORITY_LABELS: Record<TaskPriority, string> = {

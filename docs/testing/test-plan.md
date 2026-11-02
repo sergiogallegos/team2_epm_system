@@ -1174,6 +1174,11 @@ These cases extend the register above as the UI redesign proceeds. Executed chec
 | FE16  | Board card and Move to                                                                      | frontend/src/components/board/BoardCard.test.tsx; frontend/src/components/tasks/modal/TaskDetailsModal.test.tsx | Passed | 2026-11-01 |
 | SYS10 | Board drag and drop, undo, Move to, status rules, and narrow widths browser workflow        | Manual browser procedure                                                                                        | Passed | 2026-11-01 |
 | SYS06 | Shell, tabs, sign-in return, drawer, and phone fallback                                     | Manual browser procedure                                                                                        | Passed | 2026-11-01 |
+| UT06  | Metric formulas, acceptance fixture, and edge cases, R2.1 / 51                              | backend/src/projects/metrics.service.spec.ts                                                                    | Passed | 2026-11-02 |
+| TC43  | Metrics endpoint values and permissions, R2.1 / 50                                          | backend/test/project-roles.e2e-spec.ts                                                                          | Passed | 2026-11-02 |
+| FE17  | Reloading metrics after task writes and status changes                                      | frontend/src/hooks/useProjectMetrics.test.ts                                                                    | Passed | 2026-11-02 |
+| FE18  | Bottom bar values, colors, tooltips, and late warning                                       | frontend/src/components/layout/BottomBar.test.tsx                                                               | Passed | 2026-11-02 |
+| SYS11 | Bottom bar metrics, tooltips, and refresh browser workflow, desktop and phone               | Manual browser procedure                                                                                        | Passed | 2026-11-02 |
 
 ## Appendix A: Test source files
 

@@ -5,8 +5,24 @@ import { ErrorMessage } from '../components/ui/ErrorMessage';
 import { PageContent } from '../components/ui/PageContent';
 import { PageTitle } from '../components/ui/PageTitle';
 import { StatusMessage } from '../components/ui/StatusMessage';
+import { useProjectMetrics } from '../hooks/useProjectMetrics';
 import { ProjectOutlet } from '../hooks/useProjectOutlet';
+import { useSignedInSession } from '../hooks/useSession';
 import { useShellOutlet } from '../hooks/useShellOutlet';
+import { Project } from '../types/models';
+
+interface ProjectBottomBarProps {
+	project: Project;
+	statusRevision: number;
+}
+
+/** Separate so metrics are only requested once the project is known to be readable. */
+function ProjectBottomBar({ project, statusRevision }: ProjectBottomBarProps): ReactNode {
+	const { token } = useSignedInSession();
+	const metrics = useProjectMetrics(project.id, token, statusRevision);
+
+	return <BottomBar project={project} metrics={metrics} />;
+}
 
 /** Shows the project in the URL. A project the user cannot see is treated as absent. */
 export function ProjectLayoutPage(): ReactNode {
@@ -46,7 +62,7 @@ export function ProjectLayoutPage(): ReactNode {
 			<div className="min-h-0 overflow-auto">
 				<Outlet key={project.id} context={outlet} />
 			</div>
-			<BottomBar project={project} />
+			<ProjectBottomBar project={project} statusRevision={taskStatuses.revision} />
 		</div>
 	);
 }

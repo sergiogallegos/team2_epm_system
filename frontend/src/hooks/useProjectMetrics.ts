@@ -1,0 +1,44 @@
+import { useEffect, useState } from 'react';
+import { getProjectMetrics } from '../api/metrics';
+import { subscribeToTaskWrites } from '../api/tasks';
+import { ProjectMetrics } from '../types/models';
+
+interface LoadedMetrics {
+	projectId: string;
+	metrics: ProjectMetrics;
+}
+
+/**
+ * A project's metrics, reloaded after every task write and status revision. Only the newest
+ * response is kept, and a failed reload keeps the last values rather than blanking the bar.
+ */
+export function useProjectMetrics(
+	projectId: string,
+	token: string,
+	statusRevision: number,
+): ProjectMetrics | null {
+	const [loaded, setLoaded] = useState<LoadedMetrics | null>(null);
+
+	useEffect(() => {
+		let latestRequest = 0;
+		const load = (): void => {
+			latestRequest += 1;
+			const thisRequest = latestRequest;
+			getProjectMetrics(token, projectId)
+				.then((metrics) => {
+					if (thisRequest === latestRequest) setLoaded({ projectId, metrics });
+				})
+				.catch(() => undefined);
+		};
+
+		load();
+		const unsubscribe = subscribeToTaskWrites(load);
+
+		return () => {
+			latestRequest = -1;
+			unsubscribe();
+		};
+	}, [projectId, token, statusRevision]);
+
+	return loaded?.projectId === projectId ? loaded.metrics : null;
+}
