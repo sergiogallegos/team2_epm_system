@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { getProjectMetrics } from '../api/metrics';
 import { subscribeToTaskWrites } from '../api/tasks';
-import { ProjectMetrics } from '../types/models';
+import { DashboardMetrics } from '../types/models';
 import { getLocalToday } from '../types/workingDays';
 
 interface LoadedMetrics {
 	projectId: string;
-	metrics: ProjectMetrics;
+	metrics: DashboardMetrics;
 }
 
 /**
@@ -17,7 +17,7 @@ export function useProjectMetrics(
 	projectId: string,
 	token: string,
 	statusRevision: number,
-): ProjectMetrics | null {
+): DashboardMetrics | null {
 	const [loaded, setLoaded] = useState<LoadedMetrics | null>(null);
 
 	useEffect(() => {

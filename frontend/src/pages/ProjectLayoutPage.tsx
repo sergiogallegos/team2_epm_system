@@ -10,19 +10,30 @@ import { useProjectMetrics } from '../hooks/useProjectMetrics';
 import { ProjectOutlet } from '../hooks/useProjectOutlet';
 import { useSignedInSession } from '../hooks/useSession';
 import { useShellOutlet } from '../hooks/useShellOutlet';
-import { Project } from '../types/models';
+import { TaskStatuses } from '../hooks/useTaskStatuses';
+import { ProjectSummary } from '../types/models';
 
-interface ProjectBottomBarProps {
-	project: Project;
-	statusRevision: number;
+interface ProjectContentProps {
+	project: ProjectSummary;
+	taskStatuses: TaskStatuses;
+	onRefresh: () => Promise<void>;
 }
 
 /** Separate so metrics are only requested once the project is known to be readable. */
-function ProjectBottomBar({ project, statusRevision }: ProjectBottomBarProps): ReactNode {
+function ProjectContent({ project, taskStatuses, onRefresh }: ProjectContentProps): ReactNode {
 	const { token } = useSignedInSession();
-	const metrics = useProjectMetrics(project.id, token, statusRevision);
+	const metrics = useProjectMetrics(project.id, token, taskStatuses.revision);
+	const outlet: ProjectOutlet = { project, taskStatuses, onProjectChange: onRefresh, metrics };
 
-	return <BottomBar project={project} metrics={metrics} />;
+	return (
+		<div className="grid h-full grid-rows-project">
+			<div className="min-h-0 overflow-auto">
+				<ReadOnlyBanner project={project} onReopened={onRefresh} />
+				<Outlet key={project.id} context={outlet} />
+			</div>
+			<BottomBar project={project} metrics={metrics} />
+		</div>
+	);
 }
 
 /** Shows the project in the URL. A project the user cannot see is treated as absent. */
@@ -56,15 +67,5 @@ export function ProjectLayoutPage(): ReactNode {
 			</PageContent>
 		);
 
-	const outlet: ProjectOutlet = { project, taskStatuses, onProjectChange: onRefresh };
-
-	return (
-		<div className="grid h-full grid-rows-project">
-			<div className="min-h-0 overflow-auto">
-				<ReadOnlyBanner project={project} onReopened={onRefresh} />
-				<Outlet key={project.id} context={outlet} />
-			</div>
-			<ProjectBottomBar project={project} statusRevision={taskStatuses.revision} />
-		</div>
-	);
+	return <ProjectContent {...{ project, taskStatuses, onRefresh }} />;
 }

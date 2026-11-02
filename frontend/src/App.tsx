@@ -5,10 +5,10 @@ import { AcceptInvitePage } from './pages/AcceptInvitePage';
 import { RequireSession } from './components/RequireSession';
 import { MyWorkPage } from './pages/MyWorkPage';
 import { ProjectBoardPage } from './pages/ProjectBoardPage';
+import { ProjectDashboardPage } from './pages/ProjectDashboardPage';
 import { ProjectLayoutPage } from './pages/ProjectLayoutPage';
 import { ProjectListPage } from './pages/ProjectListPage';
 import { ProjectTeamPage } from './pages/ProjectTeamPage';
-import { ProjectTabPlaceholder } from './pages/ProjectTabPlaceholder';
 import { SignInPage } from './pages/SignInPage';
 import { SignUpPage } from './pages/SignUpPage';
 
@@ -26,7 +26,7 @@ export function App(): ReactNode {
 						<Route index element={<Navigate to="list" replace />} />
 						<Route path="list" element={<ProjectListPage />} />
 						<Route path="board" element={<ProjectBoardPage />} />
-						<Route path="dashboard" element={<ProjectTabPlaceholder tabName="Dashboard" />} />
+						<Route path="dashboard" element={<ProjectDashboardPage />} />
 						<Route path="team" element={<ProjectTeamPage />} />
 					</Route>
 				</Route>

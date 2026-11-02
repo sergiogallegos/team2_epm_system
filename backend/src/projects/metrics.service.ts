@@ -1,15 +1,32 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Not, Repository } from 'typeorm';
-import { Actor, TaskStatus } from '../common/types';
+import { Actor, TaskPriority, TaskStatus } from '../common/types';
 import { Task } from '../tasks/task.entity';
-import { ProjectMetricsDto } from './project.dto';
+import {
+	DashboardMetricsDto,
+	HealthLabel,
+	NeedsAttentionDto,
+	ProjectMetricsDto,
+	ProjectMetricsResponseDto,
+	WorkloadEntryDto,
+} from './project.dto';
 import { ProjectsService } from './projects.service';
 
 export const CLOCK = Symbol('CLOCK');
 export type Clock = () => Date;
 
 export type MetricTask = Pick<Task, 'status' | 'progress' | 'startDate' | 'dueDate'>;
+
+export type DashboardTask = MetricTask &
+	Pick<Task, 'id' | 'taskNumber' | 'title' | 'assigneeId' | 'priority' | 'estimatedHours'>;
+
+export interface MemberName {
+	userId: string;
+	fullName: string;
+}
+
+const DUE_SOON_DAYS = 7;
 
 const MS_PER_DAY = 86_400_000;
 const DAYS_PER_WEEK = 7;
@@ -122,6 +139,138 @@ export function calculateProjectMetrics(allTasks: MetricTask[], today: string): 
 	};
 }
 
+export function getHealthLabel(health: number): HealthLabel {
+	if (health >= 80) return 'HEALTHY';
+
+	return health >= 50 ? 'AT RISK' : 'CRITICAL';
+}
+
+const isOpen = ({ status }: MetricTask): boolean =>
+	status === TaskStatus.TODO || status === TaskStatus.IN_PROGRESS;
+
+function daysUntil(dueDate: string, today: string): number {
+	return toDayNumber(dueDate) - toDayNumber(today);
+}
+
+function isDueSoon({ dueDate }: MetricTask, today: string): boolean {
+	if (!dueDate) return false;
+
+	const days = daysUntil(dueDate, today);
+
+	return days >= 0 && days <= DUE_SOON_DAYS;
+}
+
+function isOverdue({ dueDate }: MetricTask, today: string): boolean {
+	return dueDate !== null && dueDate < today;
+}
+
+function sumHoursLeft(tasks: DashboardTask[]): number {
+	const total = tasks.reduce(
+		(sum, task) => sum + (task.estimatedHours ?? 0) * (1 - task.progress / 100),
+		0,
+	);
+
+	return Math.round(total);
+}
+
+/** Everyone appears, even with no open work; the Unassigned row appears only when it has tasks. */
+function buildWorkload(open: DashboardTask[], members: MemberName[]): WorkloadEntryDto[] {
+	const entries = [...members]
+		.sort((a, b) => a.fullName.localeCompare(b.fullName))
+		.map(({ userId, fullName }): WorkloadEntryDto => {
+			const tasks = open.filter((task) => task.assigneeId === userId);
+
+			return { userId, fullName, openTasks: tasks.length, hoursLeft: sumHoursLeft(tasks) };
+		});
+	const unassigned = open.filter((task) => !task.assigneeId);
+
+	if (unassigned.length === 0) return entries;
+
+	return [
+		...entries,
+		{
+			userId: null,
+			fullName: null,
+			openTasks: unassigned.length,
+			hoursLeft: sumHoursLeft(unassigned),
+		},
+	];
+}
+
+function getAttentionReason(
+	task: DashboardTask,
+	today: string,
+): NeedsAttentionDto['reason'] | null {
+	if (isOverdue(task, today)) return 'OVERDUE';
+	if (isDueSoon(task, today)) return 'DUE_SOON';
+
+	return task.assigneeId ? null : 'UNASSIGNED';
+}
+
+/** Ordered by due date, with undated tasks last, then by task number. */
+function buildNeedsAttention(
+	open: DashboardTask[],
+	today: string,
+	members: MemberName[],
+): NeedsAttentionDto[] {
+	const names = new Map(members.map((member) => [member.userId, member.fullName]));
+
+	return open
+		.flatMap((task) => {
+			const reason = getAttentionReason(task, today);
+
+			return reason ? [{ task, reason }] : [];
+		})
+		.sort(
+			(a, b) =>
+				(a.task.dueDate ?? '9999').localeCompare(b.task.dueDate ?? '9999') ||
+				a.task.taskNumber - b.task.taskNumber,
+		)
+		.map(({ task, reason }) => ({
+			id: task.id,
+			taskNumber: task.taskNumber,
+			title: task.title,
+			assigneeName: task.assigneeId ? (names.get(task.assigneeId) ?? null) : null,
+			progress: task.progress,
+			dueDate: task.dueDate,
+			reason,
+			daysUntilDue: task.dueDate ? daysUntil(task.dueDate, today) : null,
+		}));
+}
+
+/** The Metrics section of the contracts. Cancelled tasks are left out of everything. */
+export function calculateDashboardMetrics(
+	allTasks: DashboardTask[],
+	today: string,
+	members: MemberName[],
+): Omit<DashboardMetricsDto, 'healthLabel'> {
+	const tasks = allTasks.filter((task) => task.status !== TaskStatus.CANCELLED);
+	const open = tasks.filter(isOpen);
+	const countStatus = (status: TaskStatus): number =>
+		tasks.filter((task) => task.status === status).length;
+	const countPriority = (priority: TaskPriority): number =>
+		open.filter((task) => task.priority === priority).length;
+
+	return {
+		hasEnoughData: tasks.some((task) => task.startDate && task.dueDate && task.assigneeId),
+		overdue: open.filter((task) => isOverdue(task, today)).length,
+		dueIn7Days: open.filter((task) => isDueSoon(task, today)).length,
+		unassigned: open.filter((task) => !task.assigneeId).length,
+		statusCounts: {
+			todo: countStatus(TaskStatus.TODO),
+			inProgress: countStatus(TaskStatus.IN_PROGRESS),
+			done: countStatus(TaskStatus.DONE),
+		},
+		priorityCounts: {
+			high: countPriority(TaskPriority.HIGH),
+			medium: countPriority(TaskPriority.MEDIUM),
+			low: countPriority(TaskPriority.LOW),
+		},
+		workload: buildWorkload(open, members),
+		needsAttention: buildNeedsAttention(open, today, members),
+	};
+}
+
 /** The server's calendar date, in its own timezone. */
 function formatLocalDate(now: Date): string {
 	const month = String(now.getMonth() + 1).padStart(2, '0');
@@ -144,13 +293,33 @@ export class MetricsService {
 		projectId: string,
 		actor: Actor,
 		today = formatLocalDate(this.clock()),
-	): Promise<ProjectMetricsDto> {
+	): Promise<ProjectMetricsResponseDto> {
 		await this.projects.requireAccess(projectId, actor);
-		const tasks = await this.tasks.find({
-			where: { projectId, status: Not(TaskStatus.CANCELLED) },
-			select: { status: true, progress: true, startDate: true, dueDate: true },
-		});
+		const [tasks, members] = await Promise.all([
+			this.tasks.find({
+				where: { projectId, status: Not(TaskStatus.CANCELLED) },
+				select: {
+					id: true,
+					taskNumber: true,
+					title: true,
+					assigneeId: true,
+					priority: true,
+					estimatedHours: true,
+					status: true,
+					progress: true,
+					startDate: true,
+					dueDate: true,
+				},
+			}),
+			this.projects.listMemberNames(projectId),
+		]);
+		const core: ProjectMetricsDto = calculateProjectMetrics(tasks, today);
 
-		return calculateProjectMetrics(tasks, today);
+		return {
+			...core,
+			...calculateDashboardMetrics(tasks, today, members),
+			healthLabel: getHealthLabel(core.health),
+			updatedAt: this.clock().toISOString(),
+		};
 	}
 }

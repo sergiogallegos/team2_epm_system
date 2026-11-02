@@ -3,14 +3,14 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { getProjectMetrics } from '../api/metrics';
 import { request } from '../api/client';
 import { cancelTask, createTask, deleteTask, restoreTask, updateTask } from '../api/tasks';
-import { ProjectMetrics } from '../types/models';
+import { DashboardMetrics } from '../types/models';
 import { getLocalToday } from '../types/workingDays';
 import { useProjectMetrics } from './useProjectMetrics';
 
 vi.mock('../api/metrics', () => ({ getProjectMetrics: vi.fn() }));
 vi.mock('../api/client', () => ({ request: vi.fn() }));
 
-const METRICS: ProjectMetrics = {
+const METRICS = {
 	pp: 47,
 	planned: 46,
 	dg: 1,
@@ -19,7 +19,7 @@ const METRICS: ProjectMetrics = {
 	health: 90,
 	startDate: '2026-10-19',
 	endDate: '2026-11-20',
-};
+} as DashboardMetrics;
 
 beforeEach(() => {
 	vi.mocked(getProjectMetrics).mockReset().mockResolvedValue(METRICS);
@@ -76,7 +76,7 @@ describe('useProjectMetrics', () => {
 	});
 
 	test('ignores a slower, older response', async () => {
-		let resolveOlder: (metrics: ProjectMetrics) => void = () => undefined;
+		let resolveOlder: (metrics: DashboardMetrics) => void = () => undefined;
 		vi.mocked(getProjectMetrics).mockReturnValueOnce(
 			new Promise((resolve) => {
 				resolveOlder = resolve;

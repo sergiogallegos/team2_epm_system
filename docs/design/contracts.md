@@ -126,7 +126,7 @@ Phases 1–6 are must-have. Phases 7–9 are stretch and can be cut independentl
 23. **Invitations:** v1 has no email delivery. Owners and Managers copy a link. Resend becomes regenerate and copy, with a 60-second cooldown. Links expire after 7 days, and a cancelled email can be invited again. Acceptance always requires the token and a matching account email, because registered emails are not verified. The in-app pending invitations list is excluded.
 24. **Task numbers:** `#N` comes from a row-locked per-project counter. Numbers are never reused.
 25. **Metrics:** computed on the server by pure functions with an injected clock, and returned by one endpoint for the bottom bar and dashboard. SPI is 1 when planned progress is 0. PROY is empty when progress is 0 or no dates exist. Done counts as 100% and Cancelled is excluded. Formulas and the acceptance fixture are under [Metrics](#metrics).
-26. **Deferred from v1:** task images, profile photos, invitation email delivery, active sessions, forgot password, email verification, account deletion, language and theme preferences, privacy document links, and a restore-default-statuses action.
+26. **Deferred from v1:** task images, profile photos, invitation email delivery, active sessions, forgot password, email verification, account deletion, language and theme preferences, privacy document links, a restore-default-statuses action, and, as a v2 idea, a notification icon in the top bar, which needs its behavior defined first.
 27. **Frontend tests:** Vitest covers hooks and pure logic and runs from `npm test`. Browser flows stay manual.
 28. **Styling:** Tailwind CSS v4 through its Vite plugin. Design tokens (colors, IBM Plex fonts, radii) live in the Tailwind theme, so classes use names such as `bg-primary` and never raw hex values. The default color palette is removed, so only named tokens exist as color classes. `style.css` holds only resets and fonts. `prettier-plugin-tailwindcss` orders classes, including inside the `cx` helper. A long or repeated class list becomes a small component.
 
@@ -149,7 +149,9 @@ Phases 1–6 are must-have. Phases 7–9 are stretch and can be cut independentl
 40. **Account details:** email stays read-only because it is unverified and invitations are matched against it. Changing a password does not end existing sessions, because tokens are stateless; they expire within an hour. Settings also opens from the user menu, so account sections and Users & roles work without an open project.
 41. **Email privacy:** with `show_email` off, `GET /projects/:id/members` returns a null email to other Members; Owners, Managers, and administrators still see it, and everyone sees their own. `GET /users` (decision 8) is limited to global Admins, who need it for Users & roles; a global Project Manager or Team Member gets 403, so only administrators can list every email.
 
-Decisions 13–18, 21–25, 29–41 are implemented as of Phase 8.
+42. **Dashboard details:** the Dashboard shows its empty state only when no non-cancelled task has a start date, a due date, and an assignee, so one complete task is enough. The status donut groups by category, with plain rounding beside the counts. The summary uses singular or plural as needed. "Updated" shows when the metrics were calculated; the page reloads after your own task and status changes, and other people's changes are not pushed. Planned finish is the latest due date. Workload lists every member, even with no open tasks, plus an Unassigned row when it has tasks, with bars scaled to the most hours shown. A Needs attention row opens the Task modal, which is read-only on a Completed project. On phones the cards stack and the KPIs wrap.
+
+Decisions 13–18, 21–25, 29–42 are implemented as of Phase 9.
 
 ### Project permissions
 
@@ -201,7 +203,7 @@ Decisions 13–18, 21–25, 29–41 are implemented as of Phase 8.
 | 47 (implemented) | Delete task status            | tasks/task-statuses.service.ts `remove`             | not default, last in category, or last active in an open category; tasks and restore targets move atomically                          | 4     |
 | 48 (implemented) | Cancel or restore task        | tasks/tasks.service.ts `cancel`, `restore`          | Owner, Manager, or admin; restore returns to the previous status                                                                      | 4     |
 | 49 (implemented) | Calculate automatic progress  | tasks/task.rules.ts `nextProgress`                  | pure function; rules below                                                                                                            | 3     |
-| 50 (implemented) | Project metrics endpoint      | projects/projects.controller.ts `getProjectMetrics` | member or admin; read-only                                                                                                            | 6     |
+| 50 (implemented) | Project metrics endpoint      | projects/projects.controller.ts `getProjectMetrics` | member or admin; read-only; one response for the bottom bar and Dashboard                                                             | 6     |
 | 51 (implemented) | Calculate project metrics     | projects/metrics.service.ts                         | pure functions; formulas under Metrics; decision 25                                                                                   | 6     |
 | 52 (implemented) | Create invitation             | invitations/invitations.service.ts `create`         | Owner or Manager; one pending per email; stores a token hash                                                                          | 7     |
 | 53 (implemented) | Regenerate invitation link    | invitations/invitations.service.ts `regenerate`     | old token stops working; 60-second cooldown                                                                                           | 7     |
@@ -256,7 +258,7 @@ These are defined in the Tailwind theme (decision 28), in `frontend/src/styles/t
 
 #### Layout
 
-- White top bar, 56px: logo and EPMS, project avatar and name, tabs (List, Board, Dashboard, Team, Settings), notification icon, user menu.
+- White top bar, 56px: logo and EPMS, project avatar and name, tabs (List, Board, Dashboard, Team, Settings), user menu. A notification icon is a v2 idea (decision 26).
 - Left sidebar, 256px, collapsible to 64px: project cards with avatar, name, and member count; a New project card; current user's name and global role at the bottom.
 - Bottom project bar, 40px, under the main content only: project status, task date range (`NO DATES` when empty), project due date (hidden when none), PP mini-bar, DG, SPI, PROY.
 - Each bottom bar metric shows a tooltip with description and formula on hover, with a `help` cursor. DG and SPI are green when on or ahead of plan and red when behind. The PROY tooltip adds "Later than the project due date." when that applies.
@@ -364,6 +366,7 @@ Calculation details:
 - Working days are Monday to Friday and count both end dates. A duration is at least 1, so a weekend-only task still counts. Today is the browser's calendar date, sent as `today`, so the bar agrees with the List about overdue tasks; without it, the server's date is used. It only changes what the caller is shown, so any valid date is accepted.
 - With no tasks, or only cancelled ones: PP 0, Planned 0, DG 0, SPI 1, PROY null, Health 100. With no dates, every task weighs 1, Planned is 0, and PROY is null. With every task at 0%, SPI is 0 once work is planned and PROY is null.
 - PROY uses the unrounded PP ÷ Planned % ratio, in whole-number arithmetic so that floating-point error cannot add a day.
+- The same response adds the Dashboard's data: `hasEnoughData`, `healthLabel`, `overdue`, `dueIn7Days`, `unassigned`, `statusCounts`, `priorityCounts`, `workload`, `needsAttention`, and `updatedAt`. Workload uses names only, so no email privacy choice applies. With no estimated hours, a task counts as open with 0 hours left. A Needs attention row gives one reason, most urgent first: overdue, due within 7 days, then unassigned.
 - For the fixture: durations 15, 8, 8, 5, 6, 5, 5 total 52. PP = 2,440 ÷ 52 = 47. Planned = 2,400 ÷ 52 = 46. Span = 25, Remaining = ⌈25 × 0.53 ÷ (47 ÷ 46)⌉ = 13, and 13 working days after 2026-11-01 is 2026-11-18. Health = 100 − 0 − 10 × 1 = 90.
 
 "Open" means category TODO or IN_PROGRESS. The dashboard summary reads: "The project is [PP]% complete and [n]% ahead of plan, with [n] overdue tasks and [n] unassigned tasks." It uses "behind plan" or "on plan" as appropriate.

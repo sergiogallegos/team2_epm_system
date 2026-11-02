@@ -1,0 +1,35 @@
+import { ReactNode } from 'react';
+import { DashboardView } from '../components/dashboard/DashboardView';
+import { OpenTaskModal } from '../components/tasks/OpenTaskModal';
+import { StatusMessage } from '../components/ui/StatusMessage';
+import { useOpenTask } from '../hooks/useOpenTask';
+import { useProjectOutlet } from '../hooks/useProjectOutlet';
+import { useProjectTasks } from '../hooks/useProjectTasks';
+import { useSignedInSession } from '../hooks/useSession';
+import { useTaskListActions } from '../hooks/useTaskListActions';
+import { useTaskMove } from '../hooks/useTaskMove';
+import { useUsers } from '../hooks/useUsers';
+import { ProjectMember } from '../types/models';
+
+/** The Dashboard tab. Metrics come from the layout, which already loads them for the bottom bar. */
+export function ProjectDashboardPage(): ReactNode {
+	const { project, taskStatuses, metrics } = useProjectOutlet();
+	const { statuses, revision } = taskStatuses;
+	const { token } = useSignedInSession();
+	const data = useProjectTasks(project.id, token, { query: '', revision });
+	const { users: members } = useUsers<ProjectMember>(`/projects/${project.id}/members`, token);
+	const openTask = useOpenTask(data.tasks);
+	const actions = useTaskListActions(project.id, token, data, openTask);
+	const move = useTaskMove(token, statuses, data);
+
+	return (
+		<div className="px-8 py-6 max-md:px-4 max-md:py-4">
+			{metrics ? (
+				<DashboardView projectName={project.name} metrics={metrics} onOpenTask={openTask.onOpen} />
+			) : (
+				<StatusMessage>Loading dashboard…</StatusMessage>
+			)}
+			<OpenTaskModal {...data} {...{ openTask, actions, project, members, statuses, move }} />
+		</div>
+	);
+}

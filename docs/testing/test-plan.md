@@ -1197,6 +1197,11 @@ These cases extend the register above as the UI redesign proceeds. Executed chec
 | SYS13 | Settings, Leave, read-only, and UserSelect hint browser workflow, desktop and phone, three roles | Manual browser procedure                                                                                        | Passed | 2026-11-02 |
 | TC51  | Completing a project while assigning or setting a due date, R3.1 / 26,27                         | backend/test/settings.e2e-spec.ts                                                                               | Passed | 2026-11-02 |
 | TC52  | User directory limited to administrators, R1.1 / decision 8                                      | backend/test/system.e2e-spec.ts                                                                                 | Passed | 2026-11-02 |
+| UT08  | Dashboard metrics, acceptance fixture and edge cases, R2.1 / 51                                  | backend/src/projects/metrics.service.spec.ts                                                                    | Passed | 2026-11-02 |
+| TC53  | Metrics response includes Dashboard data with no emails, R2.1 / 50                               | backend/test/project-roles.e2e-spec.ts                                                                          | Passed | 2026-11-02 |
+| FE25  | Dashboard summary, percentages, bars, labels, and donut                                          | frontend/src/types/dashboard.test.ts                                                                            | Passed | 2026-11-02 |
+| FE26  | Dashboard view with the fixture and the empty state                                              | frontend/src/components/dashboard/DashboardView.test.tsx                                                        | Passed | 2026-11-02 |
+| SYS14 | Dashboard browser workflow, Completed project and empty state, desktop and phone, three roles    | Manual browser procedure                                                                                        | Passed | 2026-11-02 |
 
 ## Appendix A: Test source files
 

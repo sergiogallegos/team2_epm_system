@@ -123,6 +123,17 @@ Verification date: 2026-11-02, on Windows 11 with Node 26.12.1 and PostgreSQL 18
 | `npm run test:integration` | Passed: 471 tests across 7 suites, including a read-only test for every project write                                                                                                                                          |
 | Browser procedure (SYS13)  | 108 scripted checks passed in headless Edge at 1440px and 390px with Owner, Manager, Member, and Admin accounts. The UserSelect hint was checked with a stubbed empty member list, because a real project always has its Owner |
 
+## UI redesign, Phase 9
+
+Verification date: 2026-11-02, on Windows 11 with Node 26.12.1 and PostgreSQL 18 in Docker Compose.
+
+| Check                      | Result                                                                                                                                                                                       |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run check`            | Passed: formatting, lint, both builds, 146 backend and 228 frontend unit tests                                                                                                               |
+| `npm run test:integration` | Passed: 472 tests across 7 suites                                                                                                                                                            |
+| Browser procedure (SYS14)  | 233 scripted checks passed in headless Edge at 1440px and 390px with Owner, Manager, and Member accounts, including a Completed project and the empty state                                  |
+| Metrics response time      | 300 tasks, 10 members, 500 requests per run, two runs each. Before: median 6.7 and 7.5 ms, p95 7.9 and 10.0 ms, 121 bytes. After: median 9.3 and 10.8 ms, p95 11.8 and 14.6 ms, 23,158 bytes |
+
 ## Regression history
 
 The initial integration run returned HTTP 500 for two project-list cases. The joined pagination query was corrected to order by the TypeORM entity property `project.createdAt`. The regression run passed, followed by the expanded 57-case HTTP/database suite.

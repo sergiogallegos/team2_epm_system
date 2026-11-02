@@ -1,11 +1,12 @@
 import { useOutletContext } from 'react-router-dom';
-import { ProjectSummary } from '../types/models';
+import { DashboardMetrics, ProjectSummary } from '../types/models';
 import { TaskStatuses } from './useTaskStatuses';
 
 export interface ProjectOutlet {
 	project: ProjectSummary;
 	taskStatuses: TaskStatuses;
 	onProjectChange: () => Promise<void>;
+	metrics: DashboardMetrics | null;
 }
 
 /** The project resolved from the URL by ProjectLayoutPage. */

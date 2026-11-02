@@ -249,6 +249,14 @@ export class ProjectsService {
 		if (project.status === ProjectStatus.COMPLETED) throw new ConflictException(READ_ONLY_MESSAGE);
 	}
 
+	/** Names only, for the Dashboard's workload: no email, so no privacy choice applies. */
+	async listMemberNames(projectId: string): Promise<{ userId: string; fullName: string }[]> {
+		const members = await this.members.findBy({ projectId });
+		const users = await this.users.findManyById(members.map((member) => member.userId));
+
+		return users.map((user) => ({ userId: user.id, fullName: user.fullName }));
+	}
+
 	/** Contract 29. Missing project is 404; absent membership is false. */
 	async isMember(projectId: string, userId: string): Promise<boolean> {
 		await this.findById(projectId);

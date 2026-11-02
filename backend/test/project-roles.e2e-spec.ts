@@ -191,7 +191,7 @@ describe('contract 50 project metrics', () => {
 
 		const result = await api('get', `/projects/${projectId}/metrics`, 'member').expect(200);
 
-		expect(result.body).toEqual({
+		expect(result.body).toMatchObject({
 			pp: 50,
 			planned: 0,
 			dg: 50,
@@ -201,6 +201,18 @@ describe('contract 50 project metrics', () => {
 			startDate: null,
 			endDate: null,
 		});
+	});
+
+	test('includes the Dashboard data, with names but no emails', async () => {
+		const result = await api('get', `/projects/${projectId}/metrics`, 'member').expect(200);
+		expect(result.body).toMatchObject({
+			healthLabel: 'HEALTHY',
+			hasEnoughData: false,
+			unassigned: 1,
+		});
+		expect(result.body.workload.length).toBeGreaterThanOrEqual(3);
+		expect(JSON.stringify(result.body)).not.toContain('@example.com');
+		expect(new Date(result.body.updatedAt as string).getTime()).not.toBeNaN();
 	});
 
 	test('uses the date the browser sends, so a task due today is not yet overdue', async () => {

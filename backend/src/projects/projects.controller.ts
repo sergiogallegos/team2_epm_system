@@ -18,7 +18,7 @@ import {
 	AssignMemberDto,
 	CreateProjectDto,
 	UpdateMemberRoleDto,
-	ProjectMetricsDto,
+	ProjectMetricsResponseDto,
 	ProjectMetricsQueryDto,
 	TransferOwnershipDto,
 	UpdateProjectDto,
@@ -68,7 +68,7 @@ export class ProjectsController {
 		@Param('id', ParseUUIDPipe) id: string,
 		@CurrentUser() actor: Actor,
 		@Query() query: ProjectMetricsQueryDto,
-	): Promise<ProjectMetricsDto> {
+	): Promise<ProjectMetricsResponseDto> {
 		return this.metrics.getProjectMetrics(id, actor, query.today);
 	}
 

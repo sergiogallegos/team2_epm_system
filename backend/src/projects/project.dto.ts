@@ -94,3 +94,43 @@ export interface ProjectMetricsDto {
 	startDate: string | null;
 	endDate: string | null;
 }
+
+export type HealthLabel = 'HEALTHY' | 'AT RISK' | 'CRITICAL';
+
+/** One person's open work; a null user is the Unassigned row. */
+export interface WorkloadEntryDto {
+	userId: string | null;
+	fullName: string | null;
+	openTasks: number;
+	hoursLeft: number;
+}
+
+/** Why an open task needs attention, most urgent first when several apply. */
+export interface NeedsAttentionDto {
+	id: string;
+	taskNumber: number;
+	title: string;
+	assigneeName: string | null;
+	progress: number;
+	dueDate: string | null;
+	reason: 'OVERDUE' | 'DUE_SOON' | 'UNASSIGNED';
+	/** Calendar days from today to the due date; negative once it has passed. */
+	daysUntilDue: number | null;
+}
+
+/** What only the Dashboard reads, in the same response as the bottom bar (decision 25). */
+export interface DashboardMetricsDto {
+	hasEnoughData: boolean;
+	healthLabel: HealthLabel;
+	overdue: number;
+	dueIn7Days: number;
+	unassigned: number;
+	statusCounts: { todo: number; inProgress: number; done: number };
+	priorityCounts: { high: number; medium: number; low: number };
+	workload: WorkloadEntryDto[];
+	needsAttention: NeedsAttentionDto[];
+}
+
+/** Contract 50: the whole response, with the time it was calculated. */
+export type ProjectMetricsResponseDto = ProjectMetricsDto &
+	DashboardMetricsDto & { updatedAt: string };

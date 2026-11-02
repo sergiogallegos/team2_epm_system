@@ -6,7 +6,7 @@ import { Select } from './ui/Select';
 
 interface UserSelectProps {
 	token: string;
-	path?: string;
+	path: string;
 	name?: string;
 	label?: string;
 	required?: boolean;
@@ -16,19 +16,13 @@ interface UserSelectProps {
 /** Show readable emails while submitting the stable ID expected by the API. */
 export function UserSelect({
 	token,
-	path = '/users',
+	path,
 	name = 'userId',
 	label = 'User',
 	required = true,
 	defaultValue = '',
 }: UserSelectProps): ReactNode {
 	const { users, loading, error } = useUsers(path, token);
-
-	const isProjectList = path.startsWith('/projects/');
-	const emptyLabel = isProjectList ? 'No project members' : 'No registered users';
-	const emptyMessage = isProjectList
-		? "Invite someone from the project's Team tab before assigning a task."
-		: 'No users are registered yet. Each person registers once and can join multiple projects.';
 
 	return (
 		<>
@@ -40,7 +34,7 @@ export function UserSelect({
 							: error
 								? 'Users unavailable'
 								: users.length === 0
-									? emptyLabel
+									? 'No project members'
 									: required
 										? 'Select a user'
 										: 'Unassigned'}
@@ -54,7 +48,9 @@ export function UserSelect({
 			</FormField>
 			{error && <ErrorMessage>{error}</ErrorMessage>}
 			{!loading && !error && users.length === 0 && (
-				<p className="my-3 text-muted">{emptyMessage}</p>
+				<p className="my-3 text-muted">
+					Invite someone from the project&apos;s Team tab before assigning a task.
+				</p>
 			)}
 		</>
 	);

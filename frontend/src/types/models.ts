@@ -83,6 +83,40 @@ export interface ProjectMetrics {
 	endDate: string | null;
 }
 
+export type HealthLabel = 'HEALTHY' | 'AT RISK' | 'CRITICAL';
+
+export interface WorkloadEntry {
+	userId: string | null;
+	fullName: string | null;
+	openTasks: number;
+	hoursLeft: number;
+}
+
+export interface NeedsAttentionItem {
+	id: string;
+	taskNumber: number;
+	title: string;
+	assigneeName: string | null;
+	progress: number;
+	dueDate: string | null;
+	reason: 'OVERDUE' | 'DUE_SOON' | 'UNASSIGNED';
+	daysUntilDue: number | null;
+}
+
+/** One response serves the bottom bar, which reads ProjectMetrics, and the Dashboard. */
+export interface DashboardMetrics extends ProjectMetrics {
+	hasEnoughData: boolean;
+	healthLabel: HealthLabel;
+	overdue: number;
+	dueIn7Days: number;
+	unassigned: number;
+	statusCounts: { todo: number; inProgress: number; done: number };
+	priorityCounts: { high: number; medium: number; low: number };
+	workload: WorkloadEntry[];
+	needsAttention: NeedsAttentionItem[];
+	updatedAt: string;
+}
+
 export type TaskPriority = 'LOW' | 'MEDIUM' | 'HIGH';
 
 export const PRIORITY_LABELS: Record<TaskPriority, string> = {

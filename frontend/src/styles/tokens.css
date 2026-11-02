@@ -32,6 +32,10 @@
 	--color-status-done: #12a150;
 	--color-status-cancelled: #d92d3f;
 
+	--color-priority-high: #c4320a;
+	--color-priority-medium: #b54708;
+	--color-priority-low: #00733a;
+
 	--color-success: #00733a;
 	--color-success-bg: #e5f6ec;
 	--color-success-border: #b5e2c6;
