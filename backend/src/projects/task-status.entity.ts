@@ -31,6 +31,10 @@ export class TaskStatusDefinition {
 	@UpdateDateColumn({ name: 'updated_at' }) updatedAt!: Date;
 }
 
+export interface TaskStatusWithCount extends TaskStatusDefinition {
+	taskCount: number;
+}
+
 /** The statuses every new project starts with; To Do is what new tasks use. */
 export function getDefaultStatuses(projectId: string): Partial<TaskStatusDefinition>[] {
 	return [

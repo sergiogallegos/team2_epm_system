@@ -50,6 +50,9 @@ export class CreateTaskDto {
 	@IsISO8601({ strict: true })
 	@Matches(/^\d{4}-\d{2}-\d{2}$/)
 	dueDate?: string;
+
+	/** A Board column creates tasks in its own status; otherwise the default applies. */
+	@ValidateIf(isPresent) @IsUUID() statusId?: string;
 }
 
 /** Contract 41. Absent fields stay unchanged; null clears the fields that may be empty. */

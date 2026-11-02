@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { Session, SessionContext } from '../../../hooks/useSession';
 import {
@@ -38,10 +38,12 @@ const statusOf = (id: string, name: string, category: Task['status']): TaskStatu
 	isActive: true,
 	isDefault: false,
 	position: 0,
+	taskCount: 0,
 });
 const STATUSES = [
 	statusOf('doing', 'In Review', 'IN_PROGRESS'),
 	statusOf('void', 'Dropped', 'CANCELLED'),
+	statusOf('done', 'Shipped', 'DONE'),
 ];
 const MEMBERS: ProjectMember[] = [
 	{
@@ -68,6 +70,8 @@ const SESSION: Session = {
 	onSignOut: vi.fn(),
 };
 
+const onMove = vi.fn();
+
 function renderModal(myRole: ProjectRole, task = TASK): void {
 	const project: ProjectSummary = {
 		id: 'p1',
@@ -86,6 +90,7 @@ function renderModal(myRole: ProjectRole, task = TASK): void {
 				members={MEMBERS}
 				statuses={STATUSES}
 				onToggleCancel={vi.fn()}
+				onMove={onMove}
 				onPrevious={null}
 				onNext={null}
 				onTaskChange={vi.fn()}
@@ -186,5 +191,32 @@ describe('TaskDetailsModal status names', () => {
 		renderModal('MANAGER');
 		expect(screen.getByRole('button', { name: 'Cancel task' })).toBeTruthy();
 		expect(screen.queryByRole('option', { name: 'Dropped' })).toBeNull();
+	});
+});
+
+describe('TaskDetailsModal Move to', () => {
+	test('offers other statuses and reports the choice', () => {
+		renderModal('MANAGER');
+		const select = screen.getByRole('combobox', { name: 'Move to' });
+		expect(select.textContent).toContain('Shipped');
+		expect(select.textContent).not.toContain('In Review');
+		expect(select.textContent).not.toContain('Dropped');
+		fireEvent.change(select, { target: { value: 'done' } });
+		expect(onMove).toHaveBeenCalledWith('done');
+	});
+
+	test('a Member has it on their own task', () => {
+		renderModal('MEMBER');
+		expect(screen.getByRole('combobox', { name: 'Move to' })).toBeTruthy();
+	});
+
+	test('a Member does not have it on another task', () => {
+		renderModal('MEMBER', { ...TASK, assigneeId: 'other' });
+		expect(screen.queryByRole('combobox', { name: 'Move to' })).toBeNull();
+	});
+
+	test('a cancelled task cannot be moved', () => {
+		renderModal('MANAGER', { ...TASK, status: 'CANCELLED', statusId: 'void' });
+		expect(screen.queryByRole('combobox', { name: 'Move to' })).toBeNull();
 	});
 });

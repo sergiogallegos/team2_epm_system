@@ -8,6 +8,7 @@ import { AddUserFullName1793404800000 } from './1793404800000-add-user-full-name
 import { AddProjectMemberRole1793491200000 } from './1793491200000-add-project-member-role';
 import { AddTaskFields1793577600000 } from './1793577600000-add-task-fields';
 import { AddTaskStatuses1793664000000 } from './1793664000000-add-task-statuses';
+import { ActivateOpenStatuses1793750400000 } from './1793750400000-activate-open-statuses';
 import { TaskStatusDefinition } from '../src/projects/task-status.entity';
 
 /** Shared by the app, migration command, and isolated PostgreSQL tests. */
@@ -22,6 +23,7 @@ export function databaseOptions(config: ConfigService): DataSourceOptions {
 			AddProjectMemberRole1793491200000,
 			AddTaskFields1793577600000,
 			AddTaskStatuses1793664000000,
+			ActivateOpenStatuses1793750400000,
 		],
 		synchronize: false,
 	};

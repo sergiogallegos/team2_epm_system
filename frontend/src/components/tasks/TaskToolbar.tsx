@@ -4,17 +4,17 @@ import { OpenTaskCount, ProjectMember } from '../../types/models';
 import { Icon } from '../layout/Icon';
 import { Button } from '../ui/Button';
 import { MemberFilter } from './MemberFilter';
-import { TaskListSummary } from './TaskListSummary';
 
 interface TaskToolbarProps {
 	canManage: boolean;
 	query: TaskQuery;
 	members: ProjectMember[];
 	openCounts: OpenTaskCount[];
-	taskCount: number;
+	children: ReactNode;
 	onNewTask: () => void;
 }
 
+/** Shared by List and Board; each tab supplies what sits on the right. */
 export function TaskToolbar(props: TaskToolbarProps): ReactNode {
 	const { query } = props;
 
@@ -45,11 +45,7 @@ export function TaskToolbar(props: TaskToolbarProps): ReactNode {
 					onClear={query.onClearAssignees}
 				/>
 			</div>
-			<TaskListSummary
-				isShowingCancelled={query.isShowingCancelled}
-				taskCount={props.taskCount}
-				onToggleCancelled={query.onToggleCancelled}
-			/>
+			{props.children}
 		</div>
 	);
 }

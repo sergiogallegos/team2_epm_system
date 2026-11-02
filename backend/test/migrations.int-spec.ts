@@ -6,6 +6,7 @@ import { AddUserFullName1793404800000 } from '../db/1793404800000-add-user-full-
 import { AddProjectMemberRole1793491200000 } from '../db/1793491200000-add-project-member-role';
 import { AddTaskFields1793577600000 } from '../db/1793577600000-add-task-fields';
 import { AddTaskStatuses1793664000000 } from '../db/1793664000000-add-task-statuses';
+import { ActivateOpenStatuses1793750400000 } from '../db/1793750400000-activate-open-statuses';
 
 const SCHEMA = 'migration_test';
 
@@ -340,5 +341,52 @@ describe('add task statuses', () => {
 		await expect(
 			runner.query("UPDATE task_statuses SET is_default = TRUE WHERE category = 'CANCELLED'"),
 		).rejects.toThrow('ck_task_statuses_default');
+	});
+});
+
+describe('activate open statuses', () => {
+	async function prepare(): Promise<void> {
+		const owner = await insertOldUser('owner@example.com', 'PROJECT_MANAGER');
+		await runner.query("INSERT INTO projects (name, manager_id) VALUES ('Old', $1)", [owner]);
+		await new AddUserFullName1793404800000().up(runner);
+		await new AddProjectMemberRole1793491200000().up(runner);
+		await new AddTaskFields1793577600000().up(runner);
+		await new AddTaskStatuses1793664000000().up(runner);
+	}
+
+	const activeNames = async (): Promise<string[]> => {
+		const rows: { name: string }[] = await runner.query(
+			'SELECT name FROM task_statuses WHERE is_active ORDER BY position',
+		);
+
+		return rows.map((row) => row.name);
+	};
+
+	test('turns one status back on in a category with none active', async () => {
+		await prepare();
+		await runner.query("UPDATE task_statuses SET is_active = FALSE WHERE category = 'DONE'");
+		await new ActivateOpenStatuses1793750400000().up(runner);
+		expect(await activeNames()).toContain('Done');
+	});
+
+	test('leaves a category that already has an active status', async () => {
+		await prepare();
+		const project: { project_id: string }[] = await runner.query(
+			'SELECT project_id FROM task_statuses LIMIT 1',
+		);
+		await runner.query(
+			`INSERT INTO task_statuses (project_id, name, category, color, is_active, position)
+			 VALUES ($1, 'Off', 'DONE', '#000000', FALSE, 9)`,
+			[project[0].project_id],
+		);
+		await new ActivateOpenStatuses1793750400000().up(runner);
+		expect(await activeNames()).not.toContain('Off');
+	});
+
+	test('does not turn on a turned-off Cancelled status', async () => {
+		await prepare();
+		await runner.query("UPDATE task_statuses SET is_active = FALSE WHERE category = 'CANCELLED'");
+		await new ActivateOpenStatuses1793750400000().up(runner);
+		expect(await activeNames()).not.toContain('Cancelled');
 	});
 });

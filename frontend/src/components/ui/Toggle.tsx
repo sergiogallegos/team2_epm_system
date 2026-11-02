@@ -4,18 +4,16 @@ import { cx } from './cx';
 interface ToggleProps {
 	label: string;
 	isOn: boolean;
-	isDisabled?: boolean;
 	onChange: (isOn: boolean) => void;
 }
 
-export function Toggle({ label, isOn, isDisabled = false, onChange }: ToggleProps): ReactNode {
+export function Toggle({ label, isOn, onChange }: ToggleProps): ReactNode {
 	return (
 		<button
 			type="button"
 			role="switch"
 			aria-label={label}
 			aria-checked={isOn}
-			disabled={isDisabled}
 			className={cx(
 				'relative h-5.5 w-10 flex-none rounded-full transition-colors disabled:opacity-50',
 				isOn ? 'bg-primary' : 'bg-control-border',

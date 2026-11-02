@@ -1,7 +1,6 @@
 import { ReactNode } from 'react';
 import { TaskStatusEditor } from '../../hooks/useTaskStatusEditor';
 import { TaskStatusDefinition } from '../../types/models';
-import { canDeleteStatus } from '../../types/taskStatuses';
 import { Icon } from '../layout/Icon';
 import { IconButton } from '../ui/IconButton';
 import { Toggle } from '../ui/Toggle';
@@ -9,14 +8,12 @@ import { StatusDefaultRadio } from './StatusDefaultRadio';
 
 interface StatusRowControlsProps {
 	status: TaskStatusDefinition;
-	statuses: TaskStatusDefinition[];
 	editor: TaskStatusEditor;
+	onDelete: () => void;
 }
 
-/** Default, active, and delete. The server enforces the same limits these controls show. */
-export function StatusRowControls({ status, statuses, editor }: StatusRowControlsProps): ReactNode {
-	const canDelete = canDeleteStatus(status, statuses);
-
+/** Default, active, and delete. These stay clickable so a refusal can explain itself. */
+export function StatusRowControls({ status, editor, onDelete }: StatusRowControlsProps): ReactNode {
 	return (
 		<>
 			<StatusDefaultRadio
@@ -28,16 +25,9 @@ export function StatusRowControls({ status, statuses, editor }: StatusRowControl
 			<Toggle
 				label={`${status.name} active`}
 				isOn={status.isActive}
-				isDisabled={status.isDefault}
 				onChange={(isActive) => editor.onUpdate(status.id, { isActive })}
 			/>
-			<IconButton
-				aria-label={`Delete ${status.name}`}
-				title={canDelete ? 'Delete status' : "This status can't be deleted"}
-				disabled={!canDelete}
-				className="disabled:text-control-border"
-				onClick={() => editor.onDelete(status.id)}
-			>
+			<IconButton aria-label={`Delete ${status.name}`} title="Delete status" onClick={onDelete}>
 				<Icon name="trash" size={16} />
 			</IconButton>
 		</>

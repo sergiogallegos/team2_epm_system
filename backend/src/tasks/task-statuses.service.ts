@@ -4,7 +4,7 @@ import { EntityManager, Repository } from 'typeorm';
 import { definedFields } from '../common/input.dto';
 import { Actor, TaskStatus } from '../common/types';
 import { ProjectsService } from '../projects/projects.service';
-import { TaskStatusDefinition } from '../projects/task-status.entity';
+import { TaskStatusDefinition, TaskStatusWithCount } from '../projects/task-status.entity';
 import {
 	CreateTaskStatusDto,
 	MoveTaskStatusDto,
@@ -30,11 +30,23 @@ export class TaskStatusesService {
 		private readonly projects: ProjectsService,
 	) {}
 
-	/** Contract 44. Members read the list too, because every task shows its status. */
-	async findForProject(projectId: string, actor: Actor): Promise<TaskStatusDefinition[]> {
+	/** Contract 44. Members read it too, as tasks show their status. Counts warn before deleting. */
+	async findForProject(projectId: string, actor: Actor): Promise<TaskStatusWithCount[]> {
 		await this.projects.requireAccess(projectId, actor);
+		const statuses = await this.statuses.findBy({ projectId });
+		const rows = await this.statuses.manager
+			.createQueryBuilder(Task, 'task')
+			.select('task.status_id', 'statusId')
+			.addSelect('COUNT(*)', 'count')
+			.where('task.project_id = :projectId', { projectId })
+			.groupBy('task.status_id')
+			.getRawMany<{ statusId: string; count: string }>();
+		const counts = new Map(rows.map((row) => [row.statusId, Number(row.count)]));
 
-		return sortStatuses(await this.statuses.findBy({ projectId }));
+		return sortStatuses(statuses).map((status) => ({
+			...status,
+			taskCount: counts.get(status.id) ?? 0,
+		}));
 	}
 
 	/** Contract 45. A new status goes to the end of its category. */

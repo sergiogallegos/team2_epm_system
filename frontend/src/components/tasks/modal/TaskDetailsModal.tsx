@@ -17,6 +17,7 @@ interface TaskDetailsModalProps {
 	onPrevious: (() => void) | null;
 	onNext: (() => void) | null;
 	onTaskChange: (task: Task) => void;
+	onMove: (statusId: string) => void;
 	onToggleCancel: () => Promise<void>;
 	onDelete: () => Promise<void>;
 	onClose: () => void;
@@ -60,9 +61,10 @@ export function TaskDetailsModal(props: TaskDetailsModalProps): ReactNode {
 			</div>
 			<TaskModalBody {...{ task, canManage, autosave }} canEditProgress={canEditOwnWork} />
 			<TaskModalFooter
+				{...props}
 				{...{ canManage, isCancelled }}
-				onToggleCancel={props.onToggleCancel}
-				onDelete={props.onDelete}
+				statusId={task.statusId}
+				canMove={canEditOwnWork && !isCancelled}
 			/>
 		</ModalShell>
 	);

@@ -137,9 +137,12 @@ Phases 1–6 are must-have. Phases 7–9 are stretch and can be cut independentl
 32. **Interim screens:** until their phases arrive, the Team tab holds the member tools and the Settings modal holds the project details form. Show cancelled and Cancel task arrive in Phase 4.
 
 33. **Choosing statuses:** pickers offer active, non-cancelled statuses, plus the task's current one. Cancel task and Restore task are the only way into and out of Cancelled from task screens, and only Owners, Managers, and administrators can use them. A Member cannot edit a cancelled task. Cancelled tasks are left out of My work, its counts, and open-task counts.
-34. **Status details:** names are limited to 40 characters and need not be unique. A status cannot be turned off or deleted while it is the default, and a category must keep at least one status, so it may hold only turned-off statuses. A category request (contract 24) uses that category's first active status, or its first status if none is active. Members can open Settings but its controls are locked. Settings lists only sections that exist. Project details keep their Save button until the remaining Settings arrive.
+34. **Status details:** names are limited to 40 characters and need not be unique. A status cannot be turned off or deleted while it is the default, and a category must keep at least one status. A category request (contract 24) uses that category's first active status, or its first status if none is active. Members can open Settings but its controls are locked. Settings lists only sections that exist. Project details keep their Save button until the remaining Settings arrive.
 
-Decisions 13, 15–18, 21, 22, 24, 29–34 are implemented as of Phase 4. The server-side read-only rule for Completed projects in decision 14 arrives with Phase 8.
+35. **Keeping statuses usable:** To Do, In Progress, and Done must each keep an active status, so the last active one cannot be turned off, moved, or deleted, and a migration repairs older data. Cancelled is exempt. The server owns the rule, and Settings shows its refusal on the row. Deleting a status that holds tasks first asks to confirm, naming how many move and where; an empty status deletes immediately. The list response (contract 44) includes each status's task count, reloaded when the section opens.
+36. **Moving on the Board:** drag and Move to in the Task modal use the same move and toast. A card moves at once and the server sets progress; a failed move shows the server's message and reloads. Undo is not offered when the previous status has since been turned off. Members can move only their own tasks. Turned-off columns take no drops or new tasks. A column's Create task starts in that status, and New task starts in the default. Cards show days left, due today, or days overdue, and nothing extra once Done. The progress border uses the status's own color. Touch drags start after a 400ms press, and the board scrolls when a card nears its edge.
+
+Decisions 13, 15–18, 21, 22, 24, 29–36 are implemented as of Phase 5. The server-side read-only rule for Completed projects in decision 14 arrives with Phase 8.
 
 ### Project permissions
 
@@ -165,46 +168,46 @@ Decisions 13, 15–18, 21, 22, 24, 29–34 are implemented as of Phase 4. The se
 
 ### Amended contracts
 
-| ID                         | Amendment                                                                                                                        | Phase |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| 1, 4, 6, 7 (implemented)   | Registration requires a full name; safe profiles and the current profile include it                                              | 1     |
-| 18, 35 (implemented)       | Project lists include each project's member count                                                                                | 1     |
-| 12, 16 (implemented)       | Any user can create a project; the creator becomes Owner; default statuses are created atomically                                | 2, 4  |
-| 15, 17, 19                 | Authorized by project role; membership accepts a project role                                                                    | 2     |
-| 21–23, 25–27 (implemented) | Authorized by project role; due date must be on or after start date; numbering and default status apply at creation              | 2–4   |
-| 24, 28 (implemented)       | Authorized by project role; accepts `statusId` or a category; applies contract 49; assigning CANCELLED requires Owner or Manager | 2–4   |
+| ID                         | Amendment                                                                                                                                                          | Phase |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
+| 1, 4, 6, 7 (implemented)   | Registration requires a full name; safe profiles and the current profile include it                                                                                | 1     |
+| 18, 35 (implemented)       | Project lists include each project's member count                                                                                                                  | 1     |
+| 12, 16 (implemented)       | Any user can create a project; the creator becomes Owner; default statuses are created atomically                                                                  | 2, 4  |
+| 15, 17, 19                 | Authorized by project role; membership accepts a project role                                                                                                      | 2     |
+| 21–23, 25–27 (implemented) | Authorized by project role; due date must be on or after start date; numbering applies at creation; starts in the default or a chosen active, non-cancelled status | 2–4   |
+| 24, 28 (implemented)       | Authorized by project role; accepts `statusId` or a category; applies contract 49; assigning CANCELLED requires Owner or Manager                                   | 2–4   |
 
 ### New contracts
 
-| ID               | Operation                     | Planned implementation                                | Enforced promise                                                                                      | Phase |
-| ---------------- | ----------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ----- |
-| 38               | List project members          | projects/projects.service.ts `listMembers`            | member or admin; safe profiles with project role                                                      | 2     |
-| 39               | Authorize by project role     | common/policy.service.ts                              | denies by default; applies the permission matrix                                                      | 2     |
-| 40               | Change member role            | projects/projects.service.ts `updateMemberRole`       | Owner or Manager; cannot create a second Owner                                                        | 2     |
-| 41 (implemented) | Update task                   | tasks/tasks.service.ts `update`                       | row lock; Members limited by decision 22; atomic status and progress; due date on or after start date | 3     |
-| 42 (implemented) | Delete task                   | tasks/tasks.service.ts `remove`                       | Owner, Manager, or admin; number is not reused                                                        | 3     |
-| 43 (implemented) | Search project tasks          | tasks/tasks.service.ts `findForProject`               | member or admin; bounded page; allowed sort fields only; literal title search                         | 3     |
-| 44 (implemented) | List task statuses            | tasks/task-statuses.service.ts `findForProject`       | member or admin; ordered by category, then position                                                   | 4     |
-| 45 (implemented) | Create task status            | tasks/task-statuses.service.ts `create`               | Owner, Manager, or admin; valid category and color                                                    | 4     |
-| 46 (implemented) | Update task status            | tasks/task-statuses.service.ts `update`, `move`       | default stays on; category change updates tasks atomically; a category keeps one status               | 4     |
-| 47 (implemented) | Delete task status            | tasks/task-statuses.service.ts `remove`               | not default or last in category; tasks and restore targets move atomically                            | 4     |
-| 48 (implemented) | Cancel or restore task        | tasks/tasks.service.ts `cancel`, `restore`            | Owner, Manager, or admin; restore returns to the previous status                                      | 4     |
-| 49 (implemented) | Calculate automatic progress  | tasks/task.rules.ts `nextProgress`                    | pure function; rules below                                                                            | 3     |
-| 50               | Project metrics endpoint      | dashboard/dashboard.controller.ts `getProjectMetrics` | member or admin; read-only                                                                            | 6     |
-| 51               | Calculate project metrics     | dashboard/metrics.ts                                  | pure functions; formulas under Metrics; decision 25                                                   | 6     |
-| 52               | Create invitation             | invitations/invitations.service.ts `create`           | Owner or Manager; one pending per email; stores a token hash                                          | 7     |
-| 53               | Regenerate invitation link    | invitations/invitations.service.ts `regenerate`       | old token stops working; 60-second cooldown                                                           | 7     |
-| 54               | Cancel invitation             | invitations/invitations.service.ts `cancel`           | Owner or Manager; link stops working                                                                  | 7     |
-| 55               | Read invitation by token      | invitations/invitations.service.ts `findByToken`      | public; generic failure for invalid links                                                             | 7     |
-| 56               | Accept invitation             | invitations/invitations.service.ts `accept`           | valid token and matching email; atomic join                                                           | 7     |
-| 57               | Remove project member         | projects/projects.service.ts `removeMember`           | their tasks are unassigned atomically; Owner cannot be removed                                        | 7     |
-| 58               | Transfer ownership            | projects/projects.service.ts `transferOwnership`      | Owner or admin; existing member; atomic swap                                                          | 8     |
-| 59               | Delete project                | projects/projects.service.ts `remove`                 | Owner or admin; all project data removed atomically                                                   | 8     |
-| 60               | Change password               | auth/auth.service.ts `changePassword`                 | current password required; hash never returned                                                        | 8     |
-| 61               | Update profile                | users/users.service.ts `updateProfile`                | own profile only; safe response                                                                       | 8     |
-| 62               | Leave project                 | projects/projects.service.ts `leave`                  | Owner cannot leave; own tasks are unassigned atomically                                               | 8     |
-| 63 (implemented) | Read a project                | projects/projects.service.ts `findOne`                | member or admin; includes member count and the requesting role                                        | 2     |
-| 64 (implemented) | Count open tasks per assignee | tasks/tasks.service.ts `countOpenByAssignee`          | member or admin; excludes Done; null counts unassigned                                                | 3     |
+| ID               | Operation                     | Planned implementation                                | Enforced promise                                                                                                                      | Phase |
+| ---------------- | ----------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| 38               | List project members          | projects/projects.service.ts `listMembers`            | member or admin; safe profiles with project role                                                                                      | 2     |
+| 39               | Authorize by project role     | common/policy.service.ts                              | denies by default; applies the permission matrix                                                                                      | 2     |
+| 40               | Change member role            | projects/projects.service.ts `updateMemberRole`       | Owner or Manager; cannot create a second Owner                                                                                        | 2     |
+| 41 (implemented) | Update task                   | tasks/tasks.service.ts `update`                       | row lock; Members limited by decision 22; atomic status and progress; due date on or after start date                                 | 3     |
+| 42 (implemented) | Delete task                   | tasks/tasks.service.ts `remove`                       | Owner, Manager, or admin; number is not reused                                                                                        | 3     |
+| 43 (implemented) | Search project tasks          | tasks/tasks.service.ts `findForProject`               | member or admin; bounded page; allowed sort fields only; literal title search                                                         | 3     |
+| 44 (implemented) | List task statuses            | tasks/task-statuses.service.ts `findForProject`       | member or admin; ordered by category, then position; includes task counts                                                             | 4     |
+| 45 (implemented) | Create task status            | tasks/task-statuses.service.ts `create`               | Owner, Manager, or admin; valid category and color                                                                                    | 4     |
+| 46 (implemented) | Update task status            | tasks/task-statuses.service.ts `update`, `move`       | default stays on; category change updates tasks atomically; a category keeps one status; To Do, In Progress, and Done keep one active | 4     |
+| 47 (implemented) | Delete task status            | tasks/task-statuses.service.ts `remove`               | not default, last in category, or last active in an open category; tasks and restore targets move atomically                          | 4     |
+| 48 (implemented) | Cancel or restore task        | tasks/tasks.service.ts `cancel`, `restore`            | Owner, Manager, or admin; restore returns to the previous status                                                                      | 4     |
+| 49 (implemented) | Calculate automatic progress  | tasks/task.rules.ts `nextProgress`                    | pure function; rules below                                                                                                            | 3     |
+| 50               | Project metrics endpoint      | dashboard/dashboard.controller.ts `getProjectMetrics` | member or admin; read-only                                                                                                            | 6     |
+| 51               | Calculate project metrics     | dashboard/metrics.ts                                  | pure functions; formulas under Metrics; decision 25                                                                                   | 6     |
+| 52               | Create invitation             | invitations/invitations.service.ts `create`           | Owner or Manager; one pending per email; stores a token hash                                                                          | 7     |
+| 53               | Regenerate invitation link    | invitations/invitations.service.ts `regenerate`       | old token stops working; 60-second cooldown                                                                                           | 7     |
+| 54               | Cancel invitation             | invitations/invitations.service.ts `cancel`           | Owner or Manager; link stops working                                                                                                  | 7     |
+| 55               | Read invitation by token      | invitations/invitations.service.ts `findByToken`      | public; generic failure for invalid links                                                                                             | 7     |
+| 56               | Accept invitation             | invitations/invitations.service.ts `accept`           | valid token and matching email; atomic join                                                                                           | 7     |
+| 57               | Remove project member         | projects/projects.service.ts `removeMember`           | their tasks are unassigned atomically; Owner cannot be removed                                                                        | 7     |
+| 58               | Transfer ownership            | projects/projects.service.ts `transferOwnership`      | Owner or admin; existing member; atomic swap                                                                                          | 8     |
+| 59               | Delete project                | projects/projects.service.ts `remove`                 | Owner or admin; all project data removed atomically                                                                                   | 8     |
+| 60               | Change password               | auth/auth.service.ts `changePassword`                 | current password required; hash never returned                                                                                        | 8     |
+| 61               | Update profile                | users/users.service.ts `updateProfile`                | own profile only; safe response                                                                                                       | 8     |
+| 62               | Leave project                 | projects/projects.service.ts `leave`                  | Owner cannot leave; own tasks are unassigned atomically                                                                               | 8     |
+| 63 (implemented) | Read a project                | projects/projects.service.ts `findOne`                | member or admin; includes member count and the requesting role                                                                        | 2     |
+| 64 (implemented) | Count open tasks per assignee | tasks/tasks.service.ts `countOpenByAssignee`          | member or admin; excludes Done; null counts unassigned                                                                                | 3     |
 
 ### Contract 49: automatic progress
 
@@ -237,6 +240,7 @@ These are defined in the Tailwind theme (decision 28), in `frontend/src/styles/t
 | Success                 | text `#00733A`; background `#E5F6EC`; border `#B5E2C6`                                                           |
 | Warning                 | text `#B54708`; background `#FFF4E5`                                                                             |
 | Danger, overdue         | text `#B42318`; background `#FDF0F1`; border `#F6C9CE`; overdue date `#D92D3F`                                   |
+| Toast                   | background `#1F2933`; action `#7CC4FA`                                                                           |
 | Priority High, Low pill | Danger and Success colors; Medium has no pill                                                                    |
 | Priority chart bars     | High `#C4320A`, Medium `#B54708`, Low `#00733A`                                                                  |
 | Role badge              | Owner `#5B32A8` on `#F3EEFC`, border `#D9CBF2`; Manager Primary; Member `#4D5560` on `#F5F5F5`, border `#DDDDDD` |
@@ -276,7 +280,7 @@ Dragging starts after 5px. The card stays fully opaque while following the curso
 
 - Each project starts with To Do (TODO), In Progress (IN_PROGRESS), Done (DONE), and Cancelled (CANCELLED) in the status colors. To Do is the default for new tasks.
 - Settings › Task statuses manages name, color, category, active toggle, default, and order within a category. New statuses start as "New status", IN_PROGRESS, `#7A8794`, active.
-- The default status must be active and cannot be cancelled or deleted. The last status in a category cannot be deleted. Deleting a status moves its tasks to the first status of the same category.
+- The default status must be active and cannot be cancelled or deleted. The last status in a category cannot be deleted, and To Do, In Progress, and Done each keep an active status. Deleting a status moves its tasks to the first status of the same category.
 - Turned-off statuses are hidden from pickers; tasks using them keep them.
 - The board has one column per non-cancelled status, ordered by category then Settings order. An inactive status keeps a column only while it holds tasks. The board scrolls horizontally when needed.
 

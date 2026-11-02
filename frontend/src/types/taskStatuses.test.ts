@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { TaskStatus, TaskStatusDefinition } from './models';
-import { canDeleteStatus, getStatusOptions, getStatusTint } from './taskStatuses';
+import { getDeleteWarning, getStatusOptions, getStatusTint } from './taskStatuses';
 
 const status = (
 	id: string,
@@ -15,6 +15,7 @@ const status = (
 	isActive: true,
 	isDefault: false,
 	position: 0,
+	taskCount: 0,
 	...extra,
 });
 
@@ -39,17 +40,35 @@ describe('getStatusOptions', () => {
 	});
 });
 
-describe('canDeleteStatus', () => {
-	test('refuses the default', () => {
-		expect(canDeleteStatus(TODO, [...ALL, status('todo2', 'TODO')])).toBe(false);
+describe('getDeleteWarning', () => {
+	const REVIEW = status('review', 'IN_PROGRESS', { name: 'In Review', taskCount: 3 });
+	const withReview = [DOING, REVIEW];
+
+	test('names how many tasks move and where', () => {
+		expect(getDeleteWarning(REVIEW, withReview)).toBe('3 tasks will move to doing.');
 	});
 
-	test('refuses the last in a category', () => {
-		expect(canDeleteStatus(DONE, ALL)).toBe(false);
+	test('uses the singular for one task', () => {
+		expect(getDeleteWarning({ ...REVIEW, taskCount: 1 }, withReview)).toBe(
+			'1 task will move to doing.',
+		);
 	});
 
-	test('allows another status', () => {
-		expect(canDeleteStatus(DOING, ALL)).toBe(true);
+	test('prefers an active status over an earlier turned-off one', () => {
+		const statuses = [OFF, DOING, REVIEW];
+		expect(getDeleteWarning(REVIEW, statuses)).toBe('3 tasks will move to doing.');
+	});
+
+	test('an empty status deletes without asking', () => {
+		expect(getDeleteWarning({ ...REVIEW, taskCount: 0 }, withReview)).toBeNull();
+	});
+
+	test.each([
+		['the default', { ...REVIEW, isDefault: true }, withReview],
+		['the last in a category', REVIEW, [REVIEW]],
+		['the last active one', REVIEW, [REVIEW, OFF]],
+	])('does not ask about %s, which the server refuses', (_case, target, statuses) => {
+		expect(getDeleteWarning(target, statuses)).toBeNull();
 	});
 });
 

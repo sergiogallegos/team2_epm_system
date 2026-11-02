@@ -54,11 +54,24 @@ export function getStatusOptions(
 	);
 }
 
-export function canDeleteStatus(
+/**
+ * What deleting would do to tasks, or null when it needs no confirmation: no tasks would move, or
+ * the server will refuse the delete and say why.
+ */
+export function getDeleteWarning(
 	status: TaskStatusDefinition,
 	statuses: TaskStatusDefinition[],
-): boolean {
-	const inCategory = statuses.filter((item) => item.category === status.category);
+): string | null {
+	const others = statuses.filter(
+		(item) => item.category === status.category && item.id !== status.id,
+	);
+	const target = others.find((item) => item.isActive) ?? others[0];
+	const isLastActive =
+		status.isActive && status.category !== 'CANCELLED' && !others.some((item) => item.isActive);
 
-	return !status.isDefault && inCategory.length > 1;
+	if (!status.taskCount || status.isDefault || !target || isLastActive) return null;
+
+	const tasks = status.taskCount === 1 ? '1 task' : `${status.taskCount} tasks`;
+
+	return `${tasks} will move to ${target.name}.`;
 }

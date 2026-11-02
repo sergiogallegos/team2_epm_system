@@ -29,8 +29,30 @@ export function sortStatuses<T extends StatusFacts>(statuses: T[]): T[] {
 	);
 }
 
+const OPEN_CATEGORY_NAMES: Partial<Record<TaskStatus, string>> = {
+	[TaskStatus.TODO]: 'To Do',
+	[TaskStatus.IN_PROGRESS]: 'In Progress',
+	[TaskStatus.DONE]: 'Done',
+};
+
 function isLastInCategory(status: StatusFacts, statuses: StatusFacts[]): boolean {
 	return statuses.filter((item) => item.category === status.category).length === 1;
+}
+
+/** To Do, In Progress, and Done each keep an active status, so work can always reach them. */
+function getLastActiveError(
+	status: StatusFacts,
+	statuses: StatusFacts[],
+	action: string,
+): string | null {
+	const categoryName = OPEN_CATEGORY_NAMES[status.category];
+	const hasOtherActive = statuses.some(
+		(item) => item.category === status.category && item.isActive && item.id !== status.id,
+	);
+
+	if (!categoryName || !status.isActive || hasOtherActive) return null;
+
+	return `${categoryName} needs at least one active status, so this one can't be ${action}.`;
 }
 
 /** Why a category or active change is refused, or null when it is allowed. */
@@ -42,10 +64,16 @@ export function getStatusChangeError(
 	if (status.isDefault && change.isActive === false)
 		return 'The default status cannot be turned off.';
 
+	if (change.isActive === false) return getLastActiveError(status, statuses, 'turned off');
+
 	if (change.category === undefined || change.category === status.category) return null;
 
 	if (status.isDefault && change.category === TaskStatus.CANCELLED)
 		return 'The default status cannot be cancelled.';
+
+	const lastActiveError = getLastActiveError(status, statuses, 'moved');
+
+	if (lastActiveError) return lastActiveError;
 
 	return isLastInCategory(status, statuses)
 		? 'Each category needs at least one status, so this one cannot change category.'
@@ -60,6 +88,10 @@ export function getDefaultError(category: TaskStatus): string | null {
 /** Why a status cannot be deleted, or null. Deleting moves its tasks within the same category. */
 export function getDeleteError(status: StatusFacts, statuses: StatusFacts[]): string | null {
 	if (status.isDefault) return "The default status can't be deleted.";
+
+	const lastActiveError = getLastActiveError(status, statuses, 'deleted');
+
+	if (lastActiveError) return lastActiveError;
 
 	return isLastInCategory(status, statuses)
 		? 'Each category needs at least one status, so this one cannot be deleted.'

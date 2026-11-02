@@ -11,7 +11,7 @@ import {
 } from '@nestjs/common';
 import { CurrentUser } from '../auth/auth.decorators';
 import { Actor } from '../common/types';
-import { TaskStatusDefinition } from '../projects/task-status.entity';
+import { TaskStatusDefinition, TaskStatusWithCount } from '../projects/task-status.entity';
 import {
 	CreateTaskStatusDto,
 	MoveTaskStatusDto,
@@ -28,7 +28,7 @@ export class TaskStatusesController {
 	getStatuses(
 		@Param('projectId', ParseUUIDPipe) projectId: string,
 		@CurrentUser() actor: Actor,
-	): Promise<TaskStatusDefinition[]> {
+	): Promise<TaskStatusWithCount[]> {
 		return this.statuses.findForProject(projectId, actor);
 	}
 

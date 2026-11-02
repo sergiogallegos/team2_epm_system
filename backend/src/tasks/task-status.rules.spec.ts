@@ -73,6 +73,38 @@ describe('getStatusChangeError', () => {
 	});
 });
 
+describe('the last active status of an open category', () => {
+	const OFF = status('off', DONE, { isActive: false, position: 5 });
+	const WITH_OFF = [...ALL, OFF];
+
+	test('cannot be turned off', () => {
+		expect(getStatusChangeError(DONE_STATUS, WITH_OFF, { isActive: false })).toBe(
+			"Done needs at least one active status, so this one can't be turned off.",
+		);
+	});
+
+	test('cannot move to another category', () => {
+		expect(getStatusChangeError(DONE_STATUS, WITH_OFF, { category: TODO })).toContain('moved');
+	});
+
+	test('cannot be deleted even with a turned-off sibling', () => {
+		expect(getDeleteError(DONE_STATUS, WITH_OFF)).toContain('deleted');
+	});
+
+	test('a turned-off sibling can still be deleted', () => {
+		expect(getDeleteError(OFF, WITH_OFF)).toBeNull();
+	});
+
+	test('turning off is fine while another stays active', () => {
+		expect(getStatusChangeError(REVIEW, ALL, { isActive: false })).toBeNull();
+	});
+
+	test('the rule does not apply to Cancelled', () => {
+		const dropped = status('dropped', CANCELLED);
+		expect(getStatusChangeError(dropped, [...ALL, dropped], { isActive: false })).toBeNull();
+	});
+});
+
 describe('getDefaultError', () => {
 	test('a cancelled status cannot be the default', () => {
 		expect(getDefaultError(CANCELLED)).not.toBeNull();

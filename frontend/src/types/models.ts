@@ -64,6 +64,7 @@ export interface TaskStatusDefinition {
 	isActive: boolean;
 	isDefault: boolean;
 	position: number;
+	taskCount: number;
 }
 
 export type TaskChanges = Partial<Omit<Task, 'id' | 'projectId' | 'taskNumber' | 'prevStatusId'>>;

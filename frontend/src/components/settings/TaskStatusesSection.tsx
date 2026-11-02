@@ -1,11 +1,10 @@
-import { ReactNode } from 'react';
+import { ReactNode, useEffect } from 'react';
 import { useSignedInSession } from '../../hooks/useSession';
 import { useTaskStatusEditor } from '../../hooks/useTaskStatusEditor';
 import { TaskStatuses } from '../../hooks/useTaskStatuses';
 import { CATEGORY_DETAILS } from '../../types/taskStatuses';
-import { Icon } from '../layout/Icon';
-import { Button } from '../ui/Button';
 import { ErrorMessage } from '../ui/ErrorMessage';
+import { AddStatusControl } from './AddStatusControl';
 import { SettingsHeading } from './SettingsHeading';
 import { TaskStatusCategoryCard } from './TaskStatusCategoryCard';
 
@@ -21,6 +20,12 @@ export function TaskStatusesSection(props: TaskStatusesSectionProps): ReactNode 
 	const { token } = useSignedInSession();
 	const editor = useTaskStatusEditor(props.projectId, token, taskStatuses);
 	const error = editor.error || taskStatuses.error;
+	const { onRefresh } = taskStatuses;
+
+	// Tasks may have moved since these loaded, and the delete warning counts them.
+	useEffect(() => {
+		onRefresh().catch(() => undefined);
+	}, [onRefresh]);
 
 	return (
 		<div className="flex flex-col gap-5">
@@ -28,16 +33,7 @@ export function TaskStatusesSection(props: TaskStatusesSectionProps): ReactNode 
 				title="Task statuses"
 				text="Define the statuses your team uses, like “In Review” or “QA”. Each one belongs to a category, so progress, the board and reports keep working when you rename or add statuses."
 			/>
-			{canManage ? (
-				<div>
-					<Button size="small" onClick={editor.onAdd}>
-						<Icon name="plus" size={16} />
-						Add status
-					</Button>
-				</div>
-			) : (
-				<p className="text-caption text-muted">Only Owners and Managers can change statuses.</p>
-			)}
+			<AddStatusControl canManage={canManage} onAdd={editor.onAdd} />
 			{error && <ErrorMessage>{error}</ErrorMessage>}
 			<fieldset className="flex flex-col gap-5" disabled={!canManage}>
 				{CATEGORY_DETAILS.map((detail) => (

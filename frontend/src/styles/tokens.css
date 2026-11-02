@@ -24,6 +24,8 @@
 	--color-hover: #f1f4f7;
 	--color-disabled: #e6eaee;
 	--color-scrim: rgb(15 23 42 / 0.35);
+	--color-toast: #1f2933;
+	--color-toast-action: #7cc4fa;
 
 	--color-status-todo: #a6adb4;
 	--color-status-in-progress: #0070c9;

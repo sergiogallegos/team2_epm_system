@@ -4,7 +4,7 @@ import { OpenTask } from './useOpenTask';
 import { ProjectTasks } from './useProjectTasks';
 
 export interface TaskListActions {
-	onCreate: (title: string) => Promise<void>;
+	onCreate: (title: string, statusId?: string) => Promise<void>;
 	onDelete: (taskId: string) => Promise<void>;
 	onToggleCancel: (task: Task) => Promise<void>;
 	onCloseTask: () => void;
@@ -21,8 +21,8 @@ export function useTaskListActions(
 	openTask: OpenTask,
 ): TaskListActions {
 	return {
-		onCreate: async (title) => {
-			await createTask(token, projectId, title);
+		onCreate: async (title, statusId) => {
+			await createTask(token, projectId, title, statusId);
 			await data.onRefresh();
 		},
 		onDelete: async (taskId) => {

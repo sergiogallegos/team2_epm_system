@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/layout/AppShell';
 import { RequireSession } from './components/RequireSession';
 import { MyWorkPage } from './pages/MyWorkPage';
+import { ProjectBoardPage } from './pages/ProjectBoardPage';
 import { ProjectLayoutPage } from './pages/ProjectLayoutPage';
 import { ProjectListPage } from './pages/ProjectListPage';
 import { ProjectTeamPage } from './pages/ProjectTeamPage';
@@ -22,7 +23,7 @@ export function App(): ReactNode {
 					<Route path="projects/:projectId" element={<ProjectLayoutPage />}>
 						<Route index element={<Navigate to="list" replace />} />
 						<Route path="list" element={<ProjectListPage />} />
-						<Route path="board" element={<ProjectTabPlaceholder tabName="Board" />} />
+						<Route path="board" element={<ProjectBoardPage />} />
 						<Route path="dashboard" element={<ProjectTabPlaceholder tabName="Dashboard" />} />
 						<Route path="team" element={<ProjectTeamPage />} />
 					</Route>

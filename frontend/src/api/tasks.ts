@@ -23,8 +23,13 @@ export async function listAllTasks(
 	}
 }
 
-export function createTask(token: string, projectId: string, title: string): Promise<Task> {
-	return request<Task>(`/projects/${projectId}/tasks`, token, 'POST', { title });
+export function createTask(
+	token: string,
+	projectId: string,
+	title: string,
+	statusId?: string,
+): Promise<Task> {
+	return request<Task>(`/projects/${projectId}/tasks`, token, 'POST', { title, statusId });
 }
 
 export function updateTask(token: string, taskId: string, changes: TaskChanges): Promise<Task> {

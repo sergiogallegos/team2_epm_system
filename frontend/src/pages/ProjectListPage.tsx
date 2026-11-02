@@ -1,6 +1,7 @@
 import { ReactNode, useState } from 'react';
 import { OpenTaskModal } from '../components/tasks/OpenTaskModal';
 import { TaskListContent } from '../components/tasks/TaskListContent';
+import { TaskListSummary } from '../components/tasks/TaskListSummary';
 import { TaskToolbar } from '../components/tasks/TaskToolbar';
 import { useOpenTask } from '../hooks/useOpenTask';
 import { useProjectOutlet } from '../hooks/useProjectOutlet';
@@ -8,6 +9,7 @@ import { useProjectPermissions } from '../hooks/useProjectPermissions';
 import { useProjectTasks } from '../hooks/useProjectTasks';
 import { useSignedInSession } from '../hooks/useSession';
 import { useTaskListActions } from '../hooks/useTaskListActions';
+import { useTaskMove } from '../hooks/useTaskMove';
 import { useTaskQuery } from '../hooks/useTaskQuery';
 import { useUsers } from '../hooks/useUsers';
 import { ProjectMember } from '../types/models';
@@ -24,6 +26,7 @@ export function ProjectListPage(): ReactNode {
 	const openTask = useOpenTask(data.tasks);
 	const [isCreating, setIsCreating] = useState(false);
 	const actions = useTaskListActions(project.id, token, data, openTask);
+	const move = useTaskMove(token, statuses, data);
 	// A task cancelled just now stays loaded so its open modal can restore it.
 	const visibleTasks = query.isShowingCancelled
 		? data.tasks
@@ -34,9 +37,10 @@ export function ProjectListPage(): ReactNode {
 			<TaskToolbar
 				{...{ canManage, query, members }}
 				openCounts={data.openCounts}
-				taskCount={visibleTasks.length}
 				onNewTask={() => setIsCreating(true)}
-			/>
+			>
+				<TaskListSummary {...query} taskCount={visibleTasks.length} />
+			</TaskToolbar>
 			<TaskListContent
 				{...{ project, canManage, query, data, members, statuses, visibleTasks, isCreating }}
 				onToggleCreating={setIsCreating}
@@ -44,7 +48,7 @@ export function ProjectListPage(): ReactNode {
 				onCreate={actions.onCreate}
 			/>
 			<OpenTaskModal
-				{...{ openTask, actions, project, members, statuses }}
+				{...{ openTask, actions, project, members, statuses, move }}
 				onTaskChange={data.onTaskChange}
 			/>
 		</div>

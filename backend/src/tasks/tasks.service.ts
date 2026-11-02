@@ -51,17 +51,14 @@ export class TasksService {
 		private readonly policy: PolicyService,
 	) {}
 
-	/** Contract 25. New tasks use the default status; number and task save together or not at all. */
+	/** Contract 25. Uses the chosen or default status; number and task save together or not at all. */
 	async create(projectId: string, dto: CreateTaskDto, actor: Actor): Promise<Task> {
 		await this.projects.requireManagement(projectId, actor);
 
 		if (dto.assigneeId) await this.requireAssignee(projectId, dto.assigneeId);
 
 		return this.tasks.manager.transaction(async (manager) => {
-			const initial = await manager.findOneByOrFail(TaskStatusDefinition, {
-				projectId,
-				isDefault: true,
-			});
+			const initial = await this.resolveInitialStatus(manager, projectId, dto.statusId);
 			const taskNumber = await this.projects.allocateTaskNumber(projectId, manager);
 
 			return manager.save(
@@ -258,6 +255,22 @@ export class TasksService {
 				if (taskNumber !== null) filter.orWhere('task.task_number = :taskNumber', { taskNumber });
 			}),
 		);
+	}
+
+	private async resolveInitialStatus(
+		manager: EntityManager,
+		projectId: string,
+		statusId: string | undefined,
+	): Promise<TaskStatusDefinition> {
+		if (!statusId)
+			return manager.findOneByOrFail(TaskStatusDefinition, { projectId, isDefault: true });
+
+		const status = await manager.findOneBy(TaskStatusDefinition, { id: statusId, projectId });
+
+		if (!status?.isActive || status.category === TaskStatus.CANCELLED)
+			throw new BadRequestException('A task cannot start in that status.');
+
+		return status;
 	}
 
 	private async lockTask(manager: EntityManager, taskId: string): Promise<Task> {

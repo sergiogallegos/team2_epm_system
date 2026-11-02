@@ -231,8 +231,9 @@ describe('contract 46 update', () => {
 	});
 
 	test('making a turned-off status the default turns it on', async () => {
-		await update(statuses.DONE, { isActive: false }).expect(200);
-		const result = await update(statuses.DONE, { isDefault: true }).expect(200);
+		const review = await addStatus();
+		await update(review, { isActive: false }).expect(200);
+		const result = await update(review, { isDefault: true }).expect(200);
 		expect(result.body.isActive).toBe(true);
 	});
 
@@ -263,6 +264,103 @@ describe('contract 46 update', () => {
 	test('returns 404 for a missing status', async () => {
 		await update('00000000-0000-4000-8000-000000000000', { name: 'X' }).expect(404);
 	});
+});
+
+describe('each open category keeps an active status', () => {
+	test.each([
+		[
+			'turning off',
+			() => api('patch', `/task-statuses/${statuses.DONE}`).send({ isActive: false }),
+		],
+		[
+			'moving',
+			() =>
+				api('patch', `/task-statuses/${statuses.DONE}`).send({ category: TaskStatus.IN_PROGRESS }),
+		],
+		['deleting', () => api('delete', `/task-statuses/${statuses.DONE}`)],
+	])('refuses %s the last active one, even with a turned-off sibling', async (_case, send) => {
+		const off = await addStatus({ ...NEW_STATUS, name: 'Off', category: TaskStatus.DONE });
+		await api('patch', `/task-statuses/${off}`).send({ isActive: false }).expect(200);
+		const result = await send().expect(400);
+		expect(result.body.message).toContain('Done needs at least one active status');
+	});
+
+	test('allows turning off the last active Cancelled status', async () => {
+		await api('patch', `/task-statuses/${statuses.CANCELLED}`)
+			.send({ isActive: false })
+			.expect(200);
+	});
+
+	test('allows it again once another status is active', async () => {
+		await addStatus({ ...NEW_STATUS, name: 'Shipped', category: TaskStatus.DONE });
+		await api('patch', `/task-statuses/${statuses.DONE}`).send({ isActive: false }).expect(200);
+	});
+});
+
+describe('contract 44 task counts', () => {
+	test('reports how many tasks use each status', async () => {
+		const result = await api('get', statusesPath()).expect(200);
+		const counts = Object.fromEntries(
+			result.body.map((status: TaskStatusDefinition & { taskCount: number }) => [
+				status.category,
+				status.taskCount,
+			]),
+		);
+		expect(counts).toEqual({ TODO: 1, IN_PROGRESS: 0, DONE: 0, CANCELLED: 0 });
+	});
+});
+
+describe('contract 25 starting status', () => {
+	const createIn = (statusId: string): request.Test =>
+		api('post', `/projects/${projectId}/tasks`).send({ title: 'In a column', statusId });
+
+	test('a chosen status sets category and progress', async () => {
+		const result = await createIn(statuses.DONE).expect(201);
+		expect(result.body).toMatchObject({
+			statusId: statuses.DONE,
+			status: TaskStatus.DONE,
+			progress: 100,
+		});
+	});
+
+	test('refuses a cancelled status', async () => {
+		await createIn(statuses.CANCELLED).expect(400);
+	});
+
+	test('refuses a turned-off status', async () => {
+		const review = await addStatus();
+		await api('patch', `/task-statuses/${review}`).send({ isActive: false }).expect(200);
+		await createIn(review).expect(400);
+	});
+
+	test('refuses another project’s status', async () => {
+		const other = await api('post', '/projects').send({ name: 'Other' }).expect(201);
+		const listed = await api('get', `/projects/${other.body.id as string}/task-statuses`).expect(
+			200,
+		);
+		await createIn(listed.body[0].id as string).expect(400);
+	});
+});
+
+describe('undoing a move', () => {
+	const moveAndUndo = async (actor: ActorName): Promise<void> => {
+		const patch = (body: object, by = actor): request.Test =>
+			api('patch', `/tasks/${taskId}`, by).send(body);
+		await patch({ progress: 40, assigneeId: accounts.member.id }, 'owner').expect(200);
+		await patch({ statusId: statuses.DONE }).expect(200);
+		expect((await loadTask()).progress).toBe(100);
+		await patch({ statusId: statuses.TODO, progress: 40 }).expect(200);
+		expect(await loadTask()).toMatchObject({
+			statusId: statuses.TODO,
+			status: TaskStatus.TODO,
+			progress: 40,
+		});
+	};
+
+	test.each<ActorName>(['owner', 'member'])(
+		'%s restores the previous status and progress together',
+		moveAndUndo,
+	);
 });
 
 describe('contract 46 reorder', () => {
@@ -372,15 +470,17 @@ describe('choosing a status on a task', () => {
 	});
 
 	test('rejects a turned-off status', async () => {
-		await api('patch', `/task-statuses/${statuses.DONE}`).send({ isActive: false }).expect(200);
-		await patch({ statusId: statuses.DONE }).expect(400);
+		const review = await addStatus();
+		await api('patch', `/task-statuses/${review}`).send({ isActive: false }).expect(200);
+		await patch({ statusId: review }).expect(400);
 	});
 
 	test('a task keeps a status that is later turned off', async () => {
-		await patch({ statusId: statuses.DONE }).expect(200);
-		await api('patch', `/task-statuses/${statuses.DONE}`).send({ isActive: false }).expect(200);
-		expect((await loadTask()).statusId).toBe(statuses.DONE);
-		await patch({ statusId: statuses.DONE, progress: 90 }).expect(200);
+		const review = await addStatus();
+		await patch({ statusId: review }).expect(200);
+		await api('patch', `/task-statuses/${review}`).send({ isActive: false }).expect(200);
+		expect((await loadTask()).statusId).toBe(review);
+		await patch({ statusId: review, progress: 90 }).expect(200);
 	});
 
 	test('rejects a status and a status ID together', async () => {

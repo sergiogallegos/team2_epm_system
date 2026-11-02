@@ -49,6 +49,11 @@ export function addWorkingDays(startDate: string, days: number): string {
 	return formatDate(day);
 }
 
+/** Calendar days from today until a date; negative once it has passed. */
+export function countDaysUntil(isoDate: string, today: string): number {
+	return (parseDate(isoDate).getTime() - parseDate(today).getTime()) / 86_400_000;
+}
+
 /** Today's calendar date where the user is, which UTC could place on another day. */
 export function getLocalToday(now = new Date()): string {
 	const month = String(now.getMonth() + 1).padStart(2, '0');

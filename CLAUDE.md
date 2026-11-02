@@ -1,6 +1,6 @@
 # EPMS redesign
 
-NestJS, TypeORM, and PostgreSQL backend with a React and Vite frontend. The UI is being redesigned. [docs/design/contracts.md](docs/design/contracts.md) is the authority: decisions 13–34, contracts 38–64, and the UI and behavior specification (tokens, layout, rules, metric formulas, copy).
+NestJS, TypeORM, and PostgreSQL backend with a React and Vite frontend. The UI is being redesigned. [docs/design/contracts.md](docs/design/contracts.md) is the authority: decisions 13–36, contracts 38–64, and the UI and behavior specification (tokens, layout, rules, metric formulas, copy).
 
 ## Process
 
@@ -27,7 +27,7 @@ Stretch:
 8. Remaining Settings, transfer ownership, delete project
 9. Dashboard (5d)
 
-Phases 0 through 4 are complete. Update this line as phases finish.
+Phases 0 through 5 are complete. Update this line as phases finish.
 
 ## Key decisions
 
@@ -36,6 +36,7 @@ Phases 0 through 4 are complete. Update this line as phases finish.
 - **Adding members:** by user ID (global Admin and Project Manager directory) or registered email, until invitations replace the form. Email enumeration here is an accepted v1 limitation.
 - **Project status:** ACTIVE and COMPLETED only. Completed is read-only on the server.
 - **Custom statuses:** `tasks.status` is the category and `tasks.status_id` is the status. A composite foreign key on `(project_id, status_id, status)` with `ON UPDATE CASCADE` keeps them consistent.
+- **Status rules:** To Do, In Progress, and Done each keep an active status. Deleting a status with tasks asks first.
 - **Cancelling:** only through Cancel task and Restore task (Owner, Manager, admin). Pickers leave out cancelled statuses, and cancelled tasks stay out of personal lists and counts.
 - **Selects:** use `frontend/src/components/ui/Select.tsx`, never a bare `<select>`.
 - **Automatic progress:** TODO 0; IN_PROGRESS 75 when coming from DONE or 100% (rework), otherwise at least 25; DONE 100; CANCELLED unchanged.
