@@ -27,7 +27,7 @@ The application uses Node 26.12.1 and main as its integration branch. The origin
 
 ## Coding conventions
 
-Strict TypeScript, ESLint, and Prettier provide automated checks. ESLint covers core TypeScript rules, unused symbols, equality, maximum parameters, and React hook rules. Floating-promise, complexity, import-cycle, and function-length checks are not configured. Some React render functions exceed the coding standard's 40-line target because the form markup is kept in the page component.
+Strict TypeScript, ESLint, and Prettier provide automated checks. ESLint covers core TypeScript rules, unused symbols, equality, maximum parameters, and React hook rules. Floating-promise, complexity, and import-cycle checks are not configured. ESLint enforces the 40-line function limit on frontend code, except for tests and four older files awaiting redesign, which are listed in `eslint.config.mjs`. Backend function length is checked in review.
 
 Services use injected TypeORM repositories directly, consistent with the CRC cards. Bcrypt uses cost 12. JWT lifetime is one hour. The administrator seed is idempotent. Multer 2.5.0 is a transitive dependency override for the NestJS platform adapter's security patch; the application does not implement uploads.
 

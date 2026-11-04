@@ -9,7 +9,7 @@ import { configureApp } from '../src/configure-app';
 import { User } from '../src/users/user.entity';
 import { Project, ProjectMember } from '../src/projects/project.entity';
 import { Task } from '../src/tasks/task.entity';
-import { Role, TaskStatus } from '../src/common/types';
+import { ProjectRole, TaskStatus } from '../src/common/types';
 import { ProjectsService } from '../src/projects/projects.service';
 import { databaseOptions } from '../db/database.config';
 
@@ -31,14 +31,19 @@ let fixtureUsers: User[];
 
 const password = 'Test-password-123';
 
-async function account(email: string, role = Role.TEAM_MEMBER): Promise<Account> {
+/** Every fixture's last name is Fixture, so its display name is "<local part> Fixture". */
+function fixtureName(email: string): string {
+	return `${email.split('@')[0]} Fixture`;
+}
+
+async function account(email: string, isAdmin = false): Promise<Account> {
 	const response = await request(app.getHttpServer())
 		.post('/auth/register')
-		.send({ email, password })
+		.send({ email, firstName: email.split('@')[0], lastName: 'Fixture', password })
 		.expect(201);
 	const id = response.body.id as string;
-	// Test fixture only: public HTTP registration must never set a privileged role.
-	await database.getRepository(User).update(id, { role });
+	// Test fixture only: public HTTP registration must never grant admin access.
+	if (isAdmin) await database.getRepository(User).update(id, { isAdmin });
 	const login = await request(app.getHttpServer())
 		.post('/auth/login')
 		.send({ email, password })
@@ -47,7 +52,11 @@ async function account(email: string, role = Role.TEAM_MEMBER): Promise<Account>
 	return { id, email, token: login.body.accessToken as string };
 }
 
-function api(method: 'get' | 'post' | 'patch', path: string, user = manager): request.Test {
+function api(
+	method: 'get' | 'post' | 'patch' | 'delete',
+	path: string,
+	user = manager,
+): request.Test {
 	return request(app.getHttpServer())[method](path).auth(user.token, { type: 'bearer' });
 }
 
@@ -78,10 +87,10 @@ beforeAll(async () => {
 	await app.init();
 	database = app.get(DataSource);
 	await database.query('TRUNCATE TABLE tasks, project_members, projects, users CASCADE');
-	manager = await account('manager@example.com', Role.PROJECT_MANAGER);
+	manager = await account('manager@example.com');
 	member = await account('member@example.com');
 	outsider = await account('outsider@example.com');
-	admin = await account('admin@example.com', Role.ADMIN);
+	admin = await account('admin@example.com', true);
 	fixtureUsers = await database
 		.getRepository(User)
 		.createQueryBuilder('user')
@@ -94,7 +103,9 @@ beforeEach(async () => {
 	await database.getRepository(User).insert(fixtureUsers);
 	const project = await api('post', '/projects').send({ name: 'Bridge inspection' }).expect(201);
 	projectId = project.body.id as string;
-	await api('post', `/projects/${projectId}/members`).send({ userId: member.id }).expect(201);
+	await api('post', `/projects/${projectId}/members`, admin)
+		.send({ userId: member.id })
+		.expect(201);
 	const task = await api('post', `/projects/${projectId}/tasks`)
 		.send({ title: 'Inspect supports', assigneeId: member.id, dueDate: '2026-11-20' })
 		.expect(201);
@@ -105,17 +116,38 @@ afterAll(async () => {
 	if (app) await app.close();
 });
 
-describe('authentication and roles (contracts 1–11, 20)', () => {
-	test('registration returns a safe Team Member profile', async () => {
+describe('authentication and admin access (contracts 1–11, 20)', () => {
+	test('registration returns a safe, non-admin profile', async () => {
 		const result = await request(app.getHttpServer())
 			.post('/auth/register')
-			.send({ email: 'new@example.com', password })
+			.send({
+				email: 'new@example.com',
+				firstName: '  Paula ',
+				lastName: ' Witherspoon ',
+				password,
+			})
 			.expect(201);
 		expect(result.body).toEqual({
 			id: expect.any(String),
 			email: 'new@example.com',
-			role: Role.TEAM_MEMBER,
+			firstName: 'Paula',
+			lastName: 'Witherspoon',
+			fullName: 'Paula Witherspoon',
+			isAdmin: false,
 		});
+	});
+
+	test.each([
+		['a missing first name', { lastName: 'Witherspoon' }],
+		['a missing last name', { firstName: 'Paula' }],
+		['a blank last name', { firstName: 'Paula', lastName: '   ' }],
+		['a too-long first name', { firstName: 'x'.repeat(61), lastName: 'Witherspoon' }],
+		['a full name instead of parts', { fullName: 'Paula Witherspoon' }],
+	])('rejects %s', async (_case, name) => {
+		await request(app.getHttpServer())
+			.post('/auth/register')
+			.send({ email: 'new@example.com', ...name, password })
+			.expect(400);
 	});
 
 	test('stores a bcrypt hash rather than the password', async () => {
@@ -129,14 +161,20 @@ describe('authentication and roles (contracts 1–11, 20)', () => {
 	test('rejects duplicate normalized email', async () => {
 		await request(app.getHttpServer())
 			.post('/auth/register')
-			.send({ email: ' MEMBER@EXAMPLE.COM ', password })
+			.send({ email: ' MEMBER@EXAMPLE.COM ', firstName: 'Duplicate', lastName: 'User', password })
 			.expect(409);
 	});
 
-	test('rejects public role escalation', async () => {
+	test('rejects public admin escalation', async () => {
 		await request(app.getHttpServer())
 			.post('/auth/register')
-			.send({ email: 'new@example.com', password, role: Role.ADMIN })
+			.send({
+				email: 'new@example.com',
+				firstName: 'New',
+				lastName: 'User',
+				password,
+				isAdmin: true,
+			})
 			.expect(400);
 	});
 
@@ -163,25 +201,35 @@ describe('authentication and roles (contracts 1–11, 20)', () => {
 		expect(result.body.userId).toBe(member.id);
 	});
 
-	test('admin changes a role; new login receives it', async () => {
-		await api('patch', `/users/${member.id}/role`, admin)
-			.send({ role: Role.PROJECT_MANAGER })
-			.expect(200);
+	test('the current profile includes the stored full name', async () => {
+		const result = await api('get', '/auth/me', member).expect(200);
+		expect(result.body.fullName).toBe(fixtureName(member.email));
+	});
+
+	test('admin grants admin access; new login receives it', async () => {
+		await api('patch', `/users/${member.id}/admin`, admin).send({ isAdmin: true }).expect(200);
 		const login = await request(app.getHttpServer())
 			.post('/auth/login')
 			.send({ email: member.email, password })
 			.expect(200);
-		await api('post', '/projects', { ...member, token: login.body.accessToken as string })
-			.send({ name: 'New project' })
-			.expect(201);
+		const profile = await api('get', '/auth/me', {
+			...member,
+			token: login.body.accessToken as string,
+		}).expect(200);
+		expect(profile.body.isAdmin).toBe(true);
+		await api('patch', `/users/${member.id}/admin`, admin).send({ isAdmin: false }).expect(200);
 	});
 
-	test('manager cannot change roles', async () => {
-		await api('patch', `/users/${member.id}/role`).send({ role: Role.ADMIN }).expect(403);
+	test('a non-admin cannot grant admin access', async () => {
+		await api('patch', `/users/${member.id}/admin`).send({ isAdmin: true }).expect(403);
 	});
 
-	test('rejects unknown role values', async () => {
-		await api('patch', `/users/${member.id}/role`, admin).send({ role: 'OWNER' }).expect(400);
+	test.each([{ isAdmin: 'true' }, { role: 'ADMIN' }, {}])('rejects %j', async (body) => {
+		await api('patch', `/users/${member.id}/admin`, admin).send(body).expect(400);
+	});
+
+	test('an admin cannot change their own admin access', async () => {
+		await api('patch', `/users/${admin.id}/admin`, admin).send({ isAdmin: false }).expect(400);
 	});
 });
 
@@ -190,6 +238,11 @@ describe('projects (contracts 12–19, 29)', () => {
 		expect(
 			await database.getRepository(ProjectMember).existsBy({ projectId, userId: manager.id }),
 		).toBe(true);
+	});
+
+	test('project lists include the member count', async () => {
+		const result = await api('get', '/projects', member).expect(200);
+		expect(result.body.map((project: { memberCount: number }) => project.memberCount)).toEqual([2]);
 	});
 
 	test('lists only personal memberships', async () => {
@@ -202,8 +255,15 @@ describe('projects (contracts 12–19, 29)', () => {
 		expect(result.body.map((project: Project) => project.id)).toEqual([projectId]);
 	});
 
-	test('rejects member project creation', async () => {
-		await api('post', '/projects', member).send({ name: 'Forbidden' }).expect(403);
+	test('any user can create a project and becomes its Owner', async () => {
+		const result = await api('post', '/projects', outsider).send({ name: 'Mine' }).expect(201);
+		const owned = await api('get', `/projects/${result.body.id as string}`, outsider).expect(200);
+		expect(owned.body).toMatchObject({ myRole: ProjectRole.OWNER, memberCount: 1 });
+	});
+
+	test('lists include the role of the requesting user', async () => {
+		const result = await api('get', '/projects', member).expect(200);
+		expect(result.body[0].myRole).toBe(ProjectRole.MEMBER);
 	});
 
 	test('manager edits project fields', async () => {
@@ -214,6 +274,18 @@ describe('projects (contracts 12–19, 29)', () => {
 			name: 'Updated',
 			status: 'COMPLETED',
 			dueDate: '2026-12-01',
+		});
+	});
+
+	test('a partial project edit returns the unchanged fields', async () => {
+		await api('patch', `/projects/${projectId}`).send({ dueDate: '2026-12-01' }).expect(200);
+		const result = await api('patch', `/projects/${projectId}`)
+			.send({ name: 'Only name' })
+			.expect(200);
+		expect(result.body).toMatchObject({
+			name: 'Only name',
+			dueDate: '2026-12-01',
+			status: 'ACTIVE',
 		});
 	});
 
@@ -228,7 +300,9 @@ describe('projects (contracts 12–19, 29)', () => {
 	});
 
 	test('duplicate member assignment is idempotent', async () => {
-		await api('post', `/projects/${projectId}/members`).send({ userId: member.id }).expect(201);
+		await api('post', `/projects/${projectId}/members`, admin)
+			.send({ userId: member.id })
+			.expect(201);
 		expect(
 			await database.getRepository(ProjectMember).countBy({ projectId, userId: member.id }),
 		).toBe(1);
@@ -267,7 +341,7 @@ describe('projects (contracts 12–19, 29)', () => {
 			await service
 				.create(
 					{ name: 'Must roll back' },
-					{ userId: manager.id, email: manager.email, role: Role.PROJECT_MANAGER },
+					{ userId: manager.id, email: manager.email, isAdmin: false },
 				)
 				.catch(() => undefined);
 
@@ -294,29 +368,34 @@ describe('tasks and dashboard (contracts 21–37)', () => {
 	});
 
 	test('assignment succeeds after adding project membership', async () => {
-		await api('post', `/projects/${projectId}/members`).send({ userId: outsider.id }).expect(201);
+		await api('post', `/projects/${projectId}/members`, admin)
+			.send({ userId: outsider.id })
+			.expect(201);
 		const result = await api('patch', `/tasks/${taskId}/assignee`)
 			.send({ userId: outsider.id })
 			.expect(200);
 		expect(result.body.assigneeId).toBe(outsider.id);
 	});
 
-	test('member cannot create tasks', async () => {
-		await api('post', `/projects/${projectId}/tasks`, member)
-			.send({ title: 'Forbidden' })
-			.expect(403);
+	test('member can create tasks; outsider cannot', async () => {
+		await api('post', `/projects/${projectId}/tasks`, outsider).send({ title: 'No' }).expect(403);
+		await api('post', `/projects/${projectId}/tasks`, member).send({ title: 'Mine' }).expect(201);
 	});
 
-	test('member cannot reassign tasks', async () => {
+	test('member can reassign tasks', async () => {
 		await api('patch', `/tasks/${taskId}/assignee`, member)
 			.send({ userId: manager.id })
-			.expect(403);
+			.expect(200);
 	});
 
-	test('member cannot change due dates', async () => {
-		await api('patch', `/tasks/${taskId}/due-date`, member)
-			.send({ dueDate: '2026-12-01' })
-			.expect(403);
+	test('member can change due dates; outsider cannot', async () => {
+		const path = `/tasks/${taskId}/due-date`;
+		await api('patch', path, outsider).send({ dueDate: '2026-12-01' }).expect(403);
+		await api('patch', path, member).send({ dueDate: '2026-12-01' }).expect(200);
+	});
+
+	test('member cannot delete tasks', async () => {
+		await api('delete', `/tasks/${taskId}`, member).expect(403);
 	});
 
 	test('manager can change due dates', async () => {
@@ -352,7 +431,7 @@ describe('tasks and dashboard (contracts 21–37)', () => {
 	});
 
 	test('rejects unknown statuses', async () => {
-		await api('patch', `/tasks/${taskId}/status`).send({ status: 'CANCELLED' }).expect(400);
+		await api('patch', `/tasks/${taskId}/status`).send({ status: 'BLOCKED' }).expect(400);
 	});
 
 	test('nonmembers cannot read project tasks', async () => {
@@ -390,10 +469,13 @@ describe('tasks and dashboard (contracts 21–37)', () => {
 	});
 
 	test('dashboard summary is not limited to a single page', async () => {
+		const { statusId } = await database.getRepository(Task).findOneByOrFail({ id: taskId });
 		await database.getRepository(Task).insert(
 			Array.from({ length: 51 }, (_, index) => ({
+				statusId,
 				projectId,
 				title: `Task ${index}`,
+				taskNumber: index + 2,
 				assigneeId: member.id,
 				status: TaskStatus.TODO,
 			})),
@@ -404,14 +486,16 @@ describe('tasks and dashboard (contracts 21–37)', () => {
 });
 
 describe('user selection lists', () => {
-	test('managers receive safe user options ordered by email', async () => {
-		const result = await api('get', '/users').expect(200);
+	test('administrators receive safe user options ordered by email', async () => {
+		const result = await api('get', '/users', admin).expect(200);
 		expect(result.body).toEqual(
 			[admin, manager, member, outsider].map((user) => ({
 				id: user.id,
 				email: user.email,
-				role:
-					user === admin ? Role.ADMIN : user === manager ? Role.PROJECT_MANAGER : Role.TEAM_MEMBER,
+				firstName: user.email.split('@')[0],
+				lastName: 'Fixture',
+				fullName: fixtureName(user.email),
+				isAdmin: user === admin,
 			})),
 		);
 	});
@@ -424,17 +508,21 @@ describe('user selection lists', () => {
 		await api('get', '/users', member).expect(403);
 	});
 
+	test('project managers cannot browse the user directory', async () => {
+		await api('get', '/users', manager).expect(403);
+	});
+
 	test('the user directory requires authentication', async () => {
 		await request(app.getHttpServer()).get('/users').expect(401);
 	});
 
 	test('user options support bounded pagination', async () => {
-		const result = await api('get', '/users?offset=1&limit=1').expect(200);
+		const result = await api('get', '/users?offset=1&limit=1', admin).expect(200);
 		expect(result.body.map((user: User) => user.id)).toEqual([manager.id]);
 	});
 
 	test('rejects an excessive directory page size', async () => {
-		await api('get', '/users?limit=101').expect(400);
+		await api('get', '/users?limit=101', admin).expect(400);
 	});
 
 	test('eligible assignees include only project members', async () => {
@@ -448,7 +536,9 @@ describe('user selection lists', () => {
 		const result = await api('get', `/projects/${projectId}/members`, member).expect(200);
 		expect(
 			result.body.every(
-				(user: Record<string, unknown>) => Object.keys(user).sort().join(',') === 'email,id,role',
+				(user: Record<string, unknown>) =>
+					Object.keys(user).sort().join(',') ===
+					'email,firstName,fullName,id,isAdmin,lastName,projectRole',
 			),
 		).toBe(true);
 	});
@@ -458,7 +548,9 @@ describe('user selection lists', () => {
 	});
 
 	test('adding a user makes them eligible for the task picker', async () => {
-		await api('post', `/projects/${projectId}/members`).send({ userId: outsider.id }).expect(201);
+		await api('post', `/projects/${projectId}/members`, admin)
+			.send({ userId: outsider.id })
+			.expect(201);
 		const result = await api('get', `/projects/${projectId}/members`).expect(200);
 		expect(result.body.map((user: User) => user.id)).toContain(outsider.id);
 	});

@@ -1,24 +1,31 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import { Actor, Role } from './types';
+import { Actor, ProjectRole } from './types';
+
+const PROJECT_MANAGEMENT_ROLES: (ProjectRole | null)[] = [ProjectRole.OWNER, ProjectRole.MANAGER];
 
 /** Role rules are centralized here; services enforce them before writing. */
 @Injectable()
 export class PolicyService {
-	/** Preconditions for project and task management in SDD contracts 12–27. */
-	requireManager(actor: Actor): void {
-		if (![Role.ADMIN, Role.PROJECT_MANAGER].includes(actor.role))
-			throw new ForbiddenException('A management role is required.');
+	/** Contract 39: Owners, Managers, and administrators manage a project. Denied by default. */
+	requireProjectManagement(actor: Actor, projectRole: ProjectRole | null): void {
+		if (!actor.isAdmin && !PROJECT_MANAGEMENT_ROLES.includes(projectRole))
+			throw new ForbiddenException('An Owner or Manager role in this project is required.');
 	}
 
-	/** Contract 28: management or the assigned member may change task status. */
-	requireTaskEditor(actor: Actor, assigneeId: string | null): void {
-		if (actor.role === Role.TEAM_MEMBER && actor.userId !== assigneeId)
-			throw new ForbiddenException('Only the assignee or a manager may update this task.');
+	/** Contracts 58 and 59: only the Owner or an administrator. */
+	requireProjectOwner(actor: Actor, projectRole: ProjectRole | null): void {
+		if (!actor.isAdmin && projectRole !== ProjectRole.OWNER)
+			throw new ForbiddenException('The project Owner is required.');
 	}
 
-	/** Contract 20: only administrators can change roles. */
+	/** Contract 39: reading a project needs any membership, or the administrator override. */
+	requireProjectAccess(actor: Actor, projectRole: ProjectRole | null): void {
+		if (!actor.isAdmin && projectRole === null)
+			throw new ForbiddenException('Project membership is required.');
+	}
+
+	/** Contract 20: only administrators manage users. */
 	requireAdmin(actor: Actor): void {
-		if (actor.role !== Role.ADMIN)
-			throw new ForbiddenException('An administrator role is required.');
+		if (!actor.isAdmin) throw new ForbiddenException('An administrator is required.');
 	}
 }

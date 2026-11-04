@@ -1,36 +1,35 @@
 import { ReactNode } from 'react';
 import { formValues } from '../api/client';
 import { useAction } from '../hooks/useAction';
+import { Button } from './ui/Button';
+import { ErrorMessage } from './ui/ErrorMessage';
+import { StatusMessage } from './ui/StatusMessage';
 
 interface ActionFormProps {
 	children: ReactNode;
 	label: string;
 	onSave: (values: Record<string, string>) => Promise<void>;
-	reset?: boolean;
 }
 
 /** Shared form behavior keeps feature screens focused on their fields. */
-export function ActionForm({ children, label, onSave, reset = false }: ActionFormProps): ReactNode {
+export function ActionForm({ children, label, onSave }: ActionFormProps): ReactNode {
 	const action = useAction();
 
 	return (
 		<form
+			className="mt-2"
 			onSubmit={(event) => {
 				event.preventDefault();
-				const form = event.currentTarget;
-				void action.run(async () => {
-					await onSave(formValues(form));
-
-					if (reset) form.reset();
-				});
+				const values = formValues(event.currentTarget);
+				void action.run(() => onSave(values));
 			}}
 		>
 			<fieldset disabled={action.busy}>
 				{children}
-				<button type="submit">{action.busy ? 'Saving…' : label}</button>
+				<Button type="submit">{action.busy ? 'Saving…' : label}</Button>
 			</fieldset>
-			{action.error && <p role="alert">{action.error}</p>}
-			{action.message && <p role="status">{action.message}</p>}
+			{action.error && <ErrorMessage>{action.error}</ErrorMessage>}
+			{action.message && <StatusMessage>{action.message}</StatusMessage>}
 		</form>
 	);
 }

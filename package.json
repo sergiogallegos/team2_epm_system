@@ -16,20 +16,22 @@
 		"lint": "eslint .",
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
-		"test": "npm run test -w backend",
+		"test": "npm run test --workspaces",
 		"test:integration": "npm run test:integration -w backend",
 		"migration:run": "npm run migration:run -w backend",
 		"seed": "npm run seed -w backend",
+		"seed:demo": "npm run seed:demo -w backend",
 		"check": "npm run format:check && npm run lint && npm run build && npm test"
 	},
 	"devDependencies": {
-		"typescript": "6.0.3",
-		"eslint": "9.39.5",
 		"@eslint/js": "9.39.5",
-		"typescript-eslint": "8.72.1",
+		"eslint": "9.39.5",
 		"eslint-plugin-react-hooks": "7.1.1",
+		"globals": "16.5.0",
 		"prettier": "3.9.10",
-		"globals": "16.5.0"
+		"prettier-plugin-tailwindcss": "0.8.1",
+		"typescript": "6.0.3",
+		"typescript-eslint": "8.72.1"
 	},
 	"overrides": {
 		"multer": "2.5.0"

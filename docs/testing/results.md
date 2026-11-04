@@ -42,6 +42,98 @@ The updated light-theme sign-in screen:
 
 ![Grayscale sign-in screen](screenshots/monochrome-login.png)
 
+## UI redesign, Phase 1
+
+Verification date: 2026-11-01, on Windows 11 with Node 26.12.1 and PostgreSQL 18 in Docker Compose.
+
+| Check                      | Result                                                                                       |
+| -------------------------- | -------------------------------------------------------------------------------------------- |
+| `npm run check`            | Passed: formatting, lint, both builds, 18 backend and 23 frontend unit tests                 |
+| `npm run test:integration` | Passed: 64 tests across 2 suites, including the migration backfill on old-format rows        |
+| Fresh migration and seed   | Passed on a throwaway database; a repeated seed preserved one administrator                  |
+| Browser procedure (SYS06)  | 33 scripted checks passed in headless Edge at 1440px, 900px, and 390px, with a clean console |
+
+## UI redesign, Phase 2
+
+Verification date: 2026-11-01, on Windows 11 with Node 26.12.1 and PostgreSQL 18 in Docker Compose.
+
+| Check                      | Result                                                                                                                            |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run check`            | Passed: formatting, lint, both builds, 32 backend and 37 frontend unit tests                                                      |
+| `npm run test:integration` | Passed: 156 tests across 3 suites, including the permission matrix and role migration on old-format rows                          |
+| Browser procedure (SYS07)  | 23 scripted checks passed in headless Edge at 1440px with Owner, Member, promoted Manager, non-member, and administrator accounts |
+
+## UI redesign, Phase 3
+
+Verification date: 2026-11-01, on Windows 11 with Node 26.12.1 and PostgreSQL 18 in Docker Compose.
+
+| Check                      | Result                                                                                                                       |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `npm run check`            | Passed: formatting, lint, both builds, 55 backend and 85 frontend unit tests                                                 |
+| `npm run test:integration` | Passed: 237 tests across 4 suites, including task numbering under concurrency and the task field backfill                    |
+| Browser procedure (SYS08)  | 48 scripted checks passed in headless Edge at 1440px with Owner and Member accounts, plus 3 layout checks at 900px and 390px |
+
+## UI redesign, Phase 4
+
+Verification date: 2026-11-01, on Windows 11 with Node 26.12.1 and PostgreSQL 18 in Docker Compose.
+
+| Check                      | Result                                                                                                |
+| -------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `npm run check`            | Passed: formatting, lint, both builds, 95 backend and 101 frontend unit tests                         |
+| `npm run test:integration` | Passed: 321 tests across 5 suites, including the status migration backfill and foreign key invariants |
+| Browser procedure (SYS09)  | 37 scripted checks passed in headless Edge at 1440px with Owner and Member accounts                   |
+
+## UI redesign, Phase 5
+
+Verification date: 2026-11-01, on Windows 11 with Node 26.12.1 and PostgreSQL 18 in Docker Compose.
+
+| Check                      | Result                                                                                                                          |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run check`            | Passed: formatting, lint, both builds, 101 backend and 136 frontend unit tests                                                  |
+| `npm run test:integration` | Passed: 336 tests across 5 suites, including the last-active rule, undoing a move, and the status repair migration              |
+| Browser procedure (SYS10)  | 69 scripted checks passed in headless Edge at 1440px, 900px, and 390px with Owner and Member accounts, including emulated touch |
+
+## UI redesign, Phase 6
+
+Verification date: 2026-11-02, on Windows 11 with Node 26.12.1 and PostgreSQL 18 in Docker Compose.
+
+| Check                      | Result                                                                                                          |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `npm run check`            | Passed: formatting, lint, both builds, 119 backend and 157 frontend unit tests                                  |
+| `npm run test:integration` | Passed: 345 tests across 5 suites, including metrics values and permissions                                     |
+| Browser procedure (SYS11)  | 37 scripted checks passed in headless Edge at 1440px and 390px with an Owner account and the acceptance fixture |
+
+## UI redesign, Phase 7
+
+Verification date: 2026-11-02, on Windows 11 with Node 26.12.1 and PostgreSQL 18 in Docker Compose.
+
+| Check                      | Result                                                                                                                    |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `npm run check`            | Passed: formatting, lint, both builds, 122 backend and 187 frontend unit tests                                            |
+| `npm run test:integration` | Passed: 392 tests across 6 suites, including invitations, member removal, and the metrics date                            |
+| Browser procedure (SYS12)  | 45 scripted checks passed in headless Edge at 1440px and 390px with Owner, Manager, and Member accounts and a new sign-up |
+
+## UI redesign, Phase 8
+
+Verification date: 2026-11-02, on Windows 11 with Node 26.12.1 and PostgreSQL 18 in Docker Compose.
+
+| Check                      | Result                                                                                                                                                                                                                         |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm run check`            | Passed: formatting, lint, both builds, 124 backend and 204 frontend unit tests                                                                                                                                                 |
+| `npm run test:integration` | Passed: 471 tests across 7 suites, including a read-only test for every project write                                                                                                                                          |
+| Browser procedure (SYS13)  | 108 scripted checks passed in headless Edge at 1440px and 390px with Owner, Manager, Member, and Admin accounts. The UserSelect hint was checked with a stubbed empty member list, because a real project always has its Owner |
+
+## UI redesign, Phase 9
+
+Verification date: 2026-11-02, on Windows 11 with Node 26.12.1 and PostgreSQL 18 in Docker Compose.
+
+| Check                      | Result                                                                                                                                                                                       |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run check`            | Passed: formatting, lint, both builds, 146 backend and 228 frontend unit tests                                                                                                               |
+| `npm run test:integration` | Passed: 472 tests across 7 suites                                                                                                                                                            |
+| Browser procedure (SYS14)  | 233 scripted checks passed in headless Edge at 1440px and 390px with Owner, Manager, and Member accounts, including a Completed project and the empty state                                  |
+| Metrics response time      | 300 tasks, 10 members, 500 requests per run, two runs each. Before: median 6.7 and 7.5 ms, p95 7.9 and 10.0 ms, 121 bytes. After: median 9.3 and 10.8 ms, p95 11.8 and 14.6 ms, 23,158 bytes |
+
 ## Regression history
 
 The initial integration run returned HTTP 500 for two project-list cases. The joined pagination query was corrected to order by the TypeORM entity property `project.createdAt`. The regression run passed, followed by the expanded 57-case HTTP/database suite.

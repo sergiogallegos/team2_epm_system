@@ -1,71 +1,39 @@
-import { ReactNode, useEffect, useState } from 'react';
-import { request } from './api/client';
-import { Actor, Project } from './types/models';
-import { LoginPage } from './pages/LoginPage';
-import { DashboardPage } from './pages/DashboardPage';
-import { ProjectPage } from './pages/ProjectPage';
+import { ReactNode } from 'react';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { AppShell } from './components/layout/AppShell';
+import { AcceptInvitePage } from './pages/AcceptInvitePage';
+import { RequireSession } from './components/RequireSession';
+import { HomePage } from './pages/HomePage';
+import { MyWorkPage } from './pages/MyWorkPage';
+import { ProjectBoardPage } from './pages/ProjectBoardPage';
+import { ProjectDashboardPage } from './pages/ProjectDashboardPage';
+import { ProjectLayoutPage } from './pages/ProjectLayoutPage';
+import { ProjectListPage } from './pages/ProjectListPage';
+import { ProjectTeamPage } from './pages/ProjectTeamPage';
+import { SignInPage } from './pages/SignInPage';
+import { SignUpPage } from './pages/SignUpPage';
 
-/** A small in-memory session keeps setup and navigation easy to follow. */
+/** Home opens the first project's List. Each project tab has its own URL. Settings is a modal in the shell and has no route. */
 export function App(): ReactNode {
-	const [token, setToken] = useState('');
-	const [actor, setActor] = useState<Actor | null>(null);
-	const [project, setProject] = useState<Project | null>(null);
-	const [error, setError] = useState('');
-	useEffect(() => {
-		if (!token) return;
-
-		let active = true;
-		request<Actor>('/auth/me', token)
-			.then((user) => {
-				if (active) setActor(user);
-			})
-			.catch((failure: Error) => {
-				if (active) setError(failure.message);
-			});
-
-		return () => {
-			active = false;
-		};
-	}, [token]);
-
-	function logout(): void {
-		setToken('');
-		setActor(null);
-		setProject(null);
-		setError('');
-	}
-
-	if (!token) return <LoginPage onLogin={setToken} />;
-
 	return (
-		<>
-			<header>
-				<strong>
-					EPMS <small>Team 2</small>
-				</strong>
-				<span>
-					{actor?.email} · {actor?.role.replaceAll('_', ' ')}
-				</span>
-				<button className="secondary" onClick={logout}>
-					Sign out
-				</button>
-			</header>
-			<main>
-				{error ? (
-					<p role="alert">{error} Sign out and try again.</p>
-				) : !actor ? (
-					<p role="status">Loading profile…</p>
-				) : project ? (
-					<ProjectPage
-						project={project}
-						actor={actor}
-						token={token}
-						onBack={() => setProject(null)}
-					/>
-				) : (
-					<DashboardPage actor={actor} token={token} onOpen={setProject} />
-				)}
-			</main>
-		</>
+		<Routes>
+			<Route path="/signin" element={<SignInPage />} />
+			<Route path="/signup" element={<SignUpPage />} />
+			<Route path="/invite/:token" element={<AcceptInvitePage />} />
+			<Route element={<RequireSession />}>
+				<Route element={<AppShell />}>
+					<Route index element={<HomePage />} />
+					<Route path="my-work" element={<MyWorkPage />} />
+					<Route path="projects/:projectId" element={<ProjectLayoutPage />}>
+						<Route index element={<Navigate to="list" replace />} />
+						<Route path="list" element={<ProjectListPage />} />
+						<Route path="board" element={<ProjectBoardPage />} />
+						<Route path="dashboard" element={<ProjectDashboardPage />} />
+						<Route path="team" element={<ProjectTeamPage />} />
+					</Route>
+				</Route>
+			</Route>
+			<Route path="*" element={<Navigate to="/" replace />} />
+		</Routes>
 	);
 }

@@ -1,11 +1,10 @@
 import { createParamDecorator, ExecutionContext, SetMetadata } from '@nestjs/common';
 import { Request } from 'express';
-import { Actor, Role } from '../common/types';
+import { Actor } from '../common/types';
 
 export const Public = (): ReturnType<typeof SetMetadata> => SetMetadata('public', true);
 
-export const Roles = (...roles: Role[]): ReturnType<typeof SetMetadata> =>
-	SetMetadata('roles', roles);
+export const AdminOnly = (): ReturnType<typeof SetMetadata> => SetMetadata('adminOnly', true);
 
 export interface AuthenticatedRequest extends Request {
 	user: Actor;

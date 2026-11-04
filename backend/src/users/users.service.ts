@@ -1,9 +1,15 @@
-import { PageDto } from '../common/input.dto';
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { definedFields, PageDto } from '../common/input.dto';
+import {
+	BadRequestException,
+	ConflictException,
+	Injectable,
+	NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { Actor, Role } from '../common/types';
+import { In, Repository } from 'typeorm';
+import { Actor } from '../common/types';
 import { PolicyService } from '../common/policy.service';
+import { UpdateProfileDto } from './user.dto';
 import { SafeUser, User, safeUser } from './user.entity';
 
 /** CRC UsersService: owns user persistence and safe user projections. */
@@ -14,9 +20,9 @@ export class UsersService {
 		private readonly policy: PolicyService,
 	) {}
 
-	/** Management-only directory for user pickers; never selects password hashes. */
+	/** Decision 8: for Users & roles, so administrators only. Never selects password hashes. */
 	async list(actor: Actor, page: PageDto): Promise<SafeUser[]> {
-		this.policy.requireManager(actor);
+		this.policy.requireAdmin(actor);
 		const users = await this.users.find({
 			order: { email: 'ASC', id: 'ASC' },
 			skip: page.offset,
@@ -27,7 +33,9 @@ export class UsersService {
 	}
 
 	/** Contract 7. Postcondition: one user saved, or duplicate email rejected atomically. */
-	async create(input: Pick<User, 'email' | 'passwordHash' | 'role'>): Promise<SafeUser> {
+	async create(
+		input: Pick<User, 'email' | 'firstName' | 'lastName' | 'passwordHash'>,
+	): Promise<SafeUser> {
 		try {
 			return safeUser(await this.users.save(this.users.create(input)));
 		} catch (error: unknown) {
@@ -60,11 +68,53 @@ export class UsersService {
 		return safeUser(user);
 	}
 
-	/** Contract 20. Preconditions: admin actor and existing target. */
-	async updateRole(userId: string, role: Role, actor: Actor): Promise<SafeUser> {
+	/** Safe profiles for a known set of users, in one query. */
+	async findManyById(ids: string[]): Promise<SafeUser[]> {
+		const users = await this.users.findBy({ id: In(ids) });
+
+		return users.map(safeUser);
+	}
+
+	/** Includes the privacy choice, which ProjectsService applies and never passes on. */
+	async findManyForMembers(ids: string[]): Promise<(SafeUser & { showEmail: boolean })[]> {
+		const users = await this.users.findBy({ id: In(ids) });
+
+		return users.map((user) => ({ ...safeUser(user), showEmail: user.showEmail }));
+	}
+
+	/** Only for the signed-in user's own account screens. */
+	async findAccount(id: string): Promise<User> {
+		const user = await this.users.findOneBy({ id });
+
+		if (!user) throw new NotFoundException('User not found.');
+
+		return user;
+	}
+
+	/** Contract 61. The actor's own ID is the only target, so no one can edit another profile. */
+	async updateProfile(actor: Actor, dto: UpdateProfileDto): Promise<SafeUser> {
+		await this.users.update(actor.userId, definedFields(dto));
+
+		return this.findById(actor.userId);
+	}
+
+	/** Contract 60. AuthService verifies the current password and hashes the new one. */
+	async updatePasswordHash(id: string, passwordHash: string): Promise<void> {
+		await this.users.update(id, { passwordHash });
+	}
+
+	/**
+	 * Contract 20, amended by decision 43. Preconditions: admin actor, existing target, and not the
+	 * actor, so an administrator can't remove their own access by mistake.
+	 */
+	async updateAdmin(userId: string, isAdmin: boolean, actor: Actor): Promise<SafeUser> {
 		this.policy.requireAdmin(actor);
 		await this.findById(userId);
-		await this.users.update(userId, { role });
+
+		if (userId === actor.userId)
+			throw new BadRequestException("You can't change your own administrator access.");
+
+		await this.users.update(userId, { isAdmin });
 
 		return this.findById(userId);
 	}

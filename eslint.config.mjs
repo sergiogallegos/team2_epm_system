@@ -17,4 +17,17 @@ export default ts.config(
 		plugins: { 'react-hooks': hooks },
 		rules: { 'react-hooks/rules-of-hooks': 'error', 'react-hooks/exhaustive-deps': 'error' },
 	},
+	{
+		// Pages awaiting their redesign still exceed the limit, so they are excluded until replaced.
+		files: ['frontend/src/**/*.{ts,tsx}'],
+		ignores: [
+			'frontend/src/**/*.test.{ts,tsx}',
+			'frontend/src/pages/MyWorkPage.tsx',
+			'frontend/src/components/TaskCard.tsx',
+			'frontend/src/components/UserSelect.tsx',
+		],
+		rules: {
+			'max-lines-per-function': ['error', { max: 40, skipBlankLines: true, skipComments: true }],
+		},
+	},
 );
