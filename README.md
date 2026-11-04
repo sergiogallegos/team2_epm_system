@@ -35,7 +35,7 @@ In a second terminal:
 npm run dev:frontend
 ```
 
-Open **http://localhost:5173**. Sign in using your seed administrator credentials. New registrations receive the Team Member role. An administrator can assign a Project Manager role by selecting the user's email; the user signs in again to receive it.
+Open **http://localhost:5173**. Sign in using your seed administrator credentials. New registrations are regular users, whose rights come from their project roles. An administrator can give another user administrator access in Settings > Users; that user signs in again to receive it.
 
 ## Commands
 
@@ -46,6 +46,7 @@ Open **http://localhost:5173**. Sign in using your seed administrator credential
 | `npm run format`           | Apply the team's formatting rules                       |
 | `npm run migration:run`    | Apply pending database migrations                       |
 | `npm run seed`             | Create the initial admin if the account is absent       |
+| `npm run seed:demo`        | Add the Northbridge demo; `-- --reset` rebuilds it      |
 
 ## Source layout
 

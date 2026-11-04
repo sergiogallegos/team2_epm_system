@@ -45,7 +45,7 @@ Generate a local JWT secret on either OS:
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-Open `backend/.env` in your editor. Replace `JWT_SECRET` with the generated value. Set `SEED_ADMIN_EMAIL` and optionally `SEED_ADMIN_NAME`, and replace `SEED_ADMIN_PASSWORD` with your own password (8–72 UTF-8 bytes). The application rejects unchanged placeholder secrets. Keep this file private; Git ignores it.
+Open `backend/.env` in your editor. Replace `JWT_SECRET` with the generated value. Set `SEED_ADMIN_EMAIL` and optionally `SEED_ADMIN_FIRST_NAME` and `SEED_ADMIN_LAST_NAME`, and replace `SEED_ADMIN_PASSWORD` with your own password (8–72 UTF-8 bytes). The application rejects unchanged placeholder secrets. Keep this file private; Git ignores it.
 
 ## Start the database and application
 
@@ -57,7 +57,7 @@ npm run seed
 npm run dev:backend
 ```
 
-Wait until the database is healthy before running migrations. A second terminal runs:
+Wait until the database is healthy before running migrations. For sample data, set `SEED_DEMO_PASSWORD` and run `npm run seed:demo`: it adds the Northbridge Engineering demo, with seven accounts on `northbridge.example` that share that password and four projects in different states. Reruns change nothing; `npm run seed:demo -- --reset` rebuilds it with fresh dates. See [the demo script](demo-script.md) for the accounts and a walkthrough. A second terminal runs:
 
 ```sh
 npm run dev:frontend
@@ -67,10 +67,10 @@ Open http://localhost:5173. The frontend forwards `/api` requests to port 3000. 
 
 ## Try a complete scenario
 
-1. Register a Team Member in a second browser window. Remember the email used to register.
-2. As admin, assign the Project Manager role to a test account if desired. That account signs out and back in.
+1. Register a second user in another browser window. Remember the email used to register.
+2. As admin, give a test account administrator access in Settings > Users if desired. That account logs out and back in.
 3. As admin or manager, create a project. The creator becomes its initial member.
-4. Open the project's Team tab, choose Invite user with the Team Member's email, and copy the link. Open it in the second window to join.
+4. Open the project's Team tab, choose Invite user with that user's email, and copy the link. Open it in the second window to join.
 5. Create a task by selecting that member's email and a due date.
 6. As the member, sign in again or reopen the dashboard. Move the task to In Progress, then Done.
 7. Check that the summary changes and that the member has no management controls.
@@ -112,7 +112,7 @@ Development data is retained in the named volume. The test container uses tempor
 - Missing relation/table: run `npm run migration:run` from the repository root.
 - Invalid secret: replace the JWT placeholder; use at least 32 random characters.
 - Login fails after changing the seed: the seed intentionally preserves existing accounts. Use the original local credentials.
-- Role did not change: sign out and sign in. Existing tokens retain their original role for up to one hour, as specified in Part 1.
+- Administrator access did not change: log out and sign in. Existing tokens keep their original access for up to one hour, as specified in Part 1.
 - Session disappeared after refresh: expected; access tokens are stored only in memory.
 - Dependency changes: pull the latest `package-lock.json` and run `npm ci` again.
 

@@ -31,7 +31,7 @@ Phases 0 through 9 are complete. Update this line as phases finish.
 
 ## Key decisions
 
-- **Roles:** global roles stay on `users` and in the JWT. Project roles (OWNER, MANAGER, MEMBER) live on `project_members`, are read per request, and are enforced by the policy service, not `@Roles`. One Owner per project. ADMIN can override through direct URLs; personal lists stay membership-filtered.
+- **Roles:** the only global distinction is `users.is_admin`, also in the JWT (decision 43); everyone else's rights come from project roles. Project roles (OWNER, MANAGER, MEMBER) live on `project_members`, are read per request, and are enforced by the policy service; `@AdminOnly` covers only administrator routes. One Owner per project. ADMIN can override through direct URLs; personal lists stay membership-filtered.
 - **Project creation:** any user can create a project and becomes its Owner.
 - **Adding members:** through invitations. `POST /projects/:id/members` remains for contract 19 as an API-only route for global admins; Owners and Managers get 403. It takes a user ID only; no screen calls it, and none should.
 - **Project status:** ACTIVE and COMPLETED only. Completed is read-only on the server: every project write returns 409 (decision 14), checked with `ProjectsService.requireWritable`, which any new write must call. Reopening with only `{ status: ACTIVE }` is the one write allowed.
@@ -41,12 +41,13 @@ Phases 0 through 9 are complete. Update this line as phases finish.
 - **Status rules:** To Do, In Progress, and Done each keep an active status. Deleting a status with tasks asks first.
 - **Cancelling:** only through Cancel task and Restore task (Owner, Manager, admin). Pickers leave out cancelled statuses, and cancelled tasks stay out of personal lists and counts.
 - **Selects:** use `frontend/src/components/ui/Select.tsx`, never a bare `<select>`.
+- **Loading data:** use `frontend/src/hooks/useLoad.ts` (wrap the load in `useCallback`) rather than a hand-written effect; it ignores stale replies and keeps current data on screen while reloading. Return a stable empty constant, not a fresh `[]`, while data is loading.
 - **Automatic progress:** TODO 0; IN_PROGRESS 75 when coming from DONE or 100% (rework), otherwise at least 25; DONE 100; CANCELLED unchanged.
 - **Task numbers:** a row-locked per-project counter; numbers are never reused.
-- **Routes:** `/projects/:id/list|board|team|dashboard`. Settings is a modal with no route. `/` is a My work page. Users & roles is an administrator-only Settings section.
+- **Routes:** `/projects/:id/list|board|team|dashboard`. Settings is a modal with no route. `/` is a My work page. Users is an administrator-only Settings section.
 - **Session:** the token stays in memory; signing in after a refresh returns to the same URL.
 - **Member editing:** only the status and progress of their own tasks.
 - **Invitations:** copy-link only. Acceptance requires the token and a matching email. Only a token hash is stored, and the public read never says whether an email has an account.
 - **Metrics:** pure, unit-tested server functions with an injected clock, returned by one endpoint for the bottom bar and Dashboard.
-- **Deferred:** task images, profile photos, email delivery, active sessions, forgot password, email verification, account deletion, language and theme, privacy document links, a notification icon (v2 idea).
-- **Styling:** Tailwind CSS v4 with the Vite plugin. Tokens live in the Tailwind theme (`frontend/src/styles/tokens.css`), so classes use names such as `bg-primary`, never raw hex. `style.css` holds only resets and fonts. `prettier-plugin-tailwindcss` orders classes, including inside `cx`. Extract a small component (see `frontend/src/components/ui/`) when a class list gets long or repeats. Desktop-first at 1280px or wider, using `max-lg:` and `max-md:` for the documented responsive fallbacks.
+- **Deferred:** task images, profile photos, email delivery, active sessions, forgot password, email verification, account deletion, language (themes are done, decision 45), privacy document links, a notification icon (v2 idea).
+- **Styling:** Tailwind CSS v4 with the Vite plugin. Tokens live in the Tailwind theme (`frontend/src/styles/tokens.css`), so classes use names such as `bg-primary`, never raw hex. Backgrounds use `bg-card`, not `bg-white`, so themes (`frontend/src/styles/themes.css`) can change them. `style.css` holds only resets and fonts. `prettier-plugin-tailwindcss` orders classes, including inside `cx`. Extract a small component (see `frontend/src/components/ui/`) when a class list gets long or repeats. Desktop-first at 1280px or wider, using `max-lg:` and `max-md:` for the documented responsive fallbacks.
