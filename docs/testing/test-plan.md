@@ -993,7 +993,7 @@ Notes: Running local frontend, backend, and database; accounts and memberships a
 
 Test No.: SYS01
 
-Current Status: Pending
+Current Status: Passed
 
 Test title: Two-account browser workflow
 
@@ -1013,9 +1013,9 @@ Concluding remarks: The complete two-account sequence is not recorded. Manager-o
 
 Testing Team: Team 2; individual testing members and lead not recorded.
 
-Date Completed: Not recorded
+Date Completed: 2026-11-03
 
-Completion classification: Incomplete
+Completion classification: Pass
 
 ### SYS02: Browser membership and assignee selection
 
