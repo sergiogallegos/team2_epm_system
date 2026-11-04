@@ -1,5 +1,5 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import { Actor, ProjectRole, Role } from './types';
+import { Actor, ProjectRole } from './types';
 
 const PROJECT_MANAGEMENT_ROLES: (ProjectRole | null)[] = [ProjectRole.OWNER, ProjectRole.MANAGER];
 
@@ -8,41 +8,24 @@ const PROJECT_MANAGEMENT_ROLES: (ProjectRole | null)[] = [ProjectRole.OWNER, Pro
 export class PolicyService {
 	/** Contract 39: Owners, Managers, and administrators manage a project. Denied by default. */
 	requireProjectManagement(actor: Actor, projectRole: ProjectRole | null): void {
-		if (actor.role !== Role.ADMIN && !PROJECT_MANAGEMENT_ROLES.includes(projectRole))
+		if (!actor.isAdmin && !PROJECT_MANAGEMENT_ROLES.includes(projectRole))
 			throw new ForbiddenException('An Owner or Manager role in this project is required.');
 	}
 
 	/** Contracts 58 and 59: only the Owner or an administrator. */
 	requireProjectOwner(actor: Actor, projectRole: ProjectRole | null): void {
-		if (actor.role !== Role.ADMIN && projectRole !== ProjectRole.OWNER)
+		if (!actor.isAdmin && projectRole !== ProjectRole.OWNER)
 			throw new ForbiddenException('The project Owner is required.');
 	}
 
 	/** Contract 39: reading a project needs any membership, or the administrator override. */
 	requireProjectAccess(actor: Actor, projectRole: ProjectRole | null): void {
-		if (actor.role !== Role.ADMIN && projectRole === null)
+		if (!actor.isAdmin && projectRole === null)
 			throw new ForbiddenException('Project membership is required.');
 	}
 
-	/** Contract 28: project management or the assigned member may change task status. */
-	requireTaskEditor(
-		actor: Actor,
-		projectRole: ProjectRole | null,
-		assigneeId: string | null,
-	): void {
-		const isAssignedMember = projectRole === ProjectRole.MEMBER && actor.userId === assigneeId;
-
-		if (
-			!isAssignedMember &&
-			actor.role !== Role.ADMIN &&
-			!PROJECT_MANAGEMENT_ROLES.includes(projectRole)
-		)
-			throw new ForbiddenException('Only the assignee or a manager may update this task.');
-	}
-
-	/** Contract 20: only administrators can change roles. */
+	/** Contract 20: only administrators manage users. */
 	requireAdmin(actor: Actor): void {
-		if (actor.role !== Role.ADMIN)
-			throw new ForbiddenException('An administrator role is required.');
+		if (!actor.isAdmin) throw new ForbiddenException('An administrator is required.');
 	}
 }

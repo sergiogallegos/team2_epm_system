@@ -6,7 +6,7 @@ import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { databaseOptions } from '../db/database.config';
 import { AppModule } from '../src/app.module';
-import { ProjectRole, Role } from '../src/common/types';
+import { ProjectRole } from '../src/common/types';
 import { configureApp } from '../src/configure-app';
 import { InvitationStatus, ProjectInvitation } from '../src/invitations/invitation.entity';
 import { CLOCK } from '../src/projects/metrics.service';
@@ -35,14 +35,14 @@ let fixtureUsers: User[];
 let projectId: string;
 let now: number;
 
-async function createAccount(email: string, role: Role): Promise<Account> {
+async function createAccount(email: string, isAdmin = false): Promise<Account> {
 	const response = await request(app.getHttpServer())
 		.post('/auth/register')
-		.send({ email, fullName: `Name of ${email.split('@')[0]}`, password: PASSWORD })
+		.send({ email, firstName: 'Name of', lastName: email.split('@')[0], password: PASSWORD })
 		.expect(201);
 	const id = response.body.id as string;
-	// Test fixture only: public HTTP registration must never set a privileged role.
-	await database.getRepository(User).update(id, { role });
+	// Test fixture only: public HTTP registration must never grant admin access.
+	if (isAdmin) await database.getRepository(User).update(id, { isAdmin });
 	const login = await request(app.getHttpServer())
 		.post('/auth/login')
 		.send({ email, password: PASSWORD })
@@ -93,12 +93,12 @@ beforeAll(async () => {
 	database = app.get(DataSource);
 	await database.query('TRUNCATE TABLE tasks, project_members, projects, users CASCADE');
 	accounts = {
-		owner: await createAccount('owner@example.com', Role.TEAM_MEMBER),
-		manager: await createAccount('manager@example.com', Role.TEAM_MEMBER),
-		member: await createAccount('member@example.com', Role.TEAM_MEMBER),
-		admin: await createAccount('admin@example.com', Role.ADMIN),
-		stranger: await createAccount('stranger@example.com', Role.PROJECT_MANAGER),
-		invitee: await createAccount(INVITEE, Role.TEAM_MEMBER),
+		owner: await createAccount('owner@example.com'),
+		manager: await createAccount('manager@example.com'),
+		member: await createAccount('member@example.com'),
+		admin: await createAccount('admin@example.com', true),
+		stranger: await createAccount('stranger@example.com'),
+		invitee: await createAccount(INVITEE),
 	};
 	fixtureUsers = await database
 		.getRepository(User)
@@ -380,7 +380,7 @@ describe('contract 56 accept', () => {
 		const { body } = await invite(email);
 		const account = await request(app.getHttpServer())
 			.post('/auth/register')
-			.send({ email, fullName: 'Brand New', password: PASSWORD })
+			.send({ email, firstName: 'Brand', lastName: 'New', password: PASSWORD })
 			.expect(201);
 		const login = await request(app.getHttpServer())
 			.post('/auth/login')

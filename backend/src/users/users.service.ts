@@ -1,8 +1,13 @@
 import { definedFields, PageDto } from '../common/input.dto';
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+	BadRequestException,
+	ConflictException,
+	Injectable,
+	NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
-import { Actor, Role } from '../common/types';
+import { Actor } from '../common/types';
 import { PolicyService } from '../common/policy.service';
 import { UpdateProfileDto } from './user.dto';
 import { SafeUser, User, safeUser } from './user.entity';
@@ -29,7 +34,7 @@ export class UsersService {
 
 	/** Contract 7. Postcondition: one user saved, or duplicate email rejected atomically. */
 	async create(
-		input: Pick<User, 'email' | 'fullName' | 'passwordHash' | 'role'>,
+		input: Pick<User, 'email' | 'firstName' | 'lastName' | 'passwordHash'>,
 	): Promise<SafeUser> {
 		try {
 			return safeUser(await this.users.save(this.users.create(input)));
@@ -98,11 +103,18 @@ export class UsersService {
 		await this.users.update(id, { passwordHash });
 	}
 
-	/** Contract 20. Preconditions: admin actor and existing target. */
-	async updateRole(userId: string, role: Role, actor: Actor): Promise<SafeUser> {
+	/**
+	 * Contract 20, amended by decision 43. Preconditions: admin actor, existing target, and not the
+	 * actor, so an administrator can't remove their own access by mistake.
+	 */
+	async updateAdmin(userId: string, isAdmin: boolean, actor: Actor): Promise<SafeUser> {
 		this.policy.requireAdmin(actor);
 		await this.findById(userId);
-		await this.users.update(userId, { role });
+
+		if (userId === actor.userId)
+			throw new BadRequestException("You can't change your own administrator access.");
+
+		await this.users.update(userId, { isAdmin });
 
 		return this.findById(userId);
 	}

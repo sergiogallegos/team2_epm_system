@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, In, Repository } from 'typeorm';
-import { Actor, ProjectRole, ProjectStatus, Role } from '../common/types';
+import { Actor, ProjectRole, ProjectStatus } from '../common/types';
 import { definedFields, PageDto } from '../common/input.dto';
 import { PolicyService } from '../common/policy.service';
 import { Task } from '../tasks/task.entity';
@@ -48,9 +48,7 @@ export class ProjectsService {
 		const roles = new Map(members.map((member) => [member.userId, member.role]));
 		const viewerRole = roles.get(actor.userId);
 		const seesAllEmails =
-			actor.role === Role.ADMIN ||
-			viewerRole === ProjectRole.OWNER ||
-			viewerRole === ProjectRole.MANAGER;
+			actor.isAdmin || viewerRole === ProjectRole.OWNER || viewerRole === ProjectRole.MANAGER;
 
 		return users.flatMap(({ showEmail, ...user }) => {
 			const projectRole = roles.get(user.id);

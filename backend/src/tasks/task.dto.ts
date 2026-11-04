@@ -113,6 +113,16 @@ export class TaskListQueryDto extends PageDto {
 	includeCancelled?: boolean;
 }
 
+/** Contract 65. Counts follow the List: cancelled tasks only when it shows them. */
+export class TaskCountQueryDto {
+	@IsOptional()
+	@Transform(({ value }: { value: unknown }) =>
+		value === 'true' ? true : value === 'false' ? false : value,
+	)
+	@IsBoolean()
+	includeCancelled?: boolean;
+}
+
 export class AssignTaskDto {
 	@IsUUID() userId!: string;
 }

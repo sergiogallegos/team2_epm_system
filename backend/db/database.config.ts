@@ -11,6 +11,9 @@ import { AddTaskStatuses1793664000000 } from './1793664000000-add-task-statuses'
 import { ActivateOpenStatuses1793750400000 } from './1793750400000-activate-open-statuses';
 import { AddProjectInvitations1793836800000 } from './1793836800000-add-project-invitations';
 import { AddSettings1793923200000 } from './1793923200000-add-settings';
+import { ReplaceGlobalRoleWithAdminFlag1794009600000 } from './1794009600000-replace-global-role-with-admin-flag';
+import { SplitFullName1794096000000 } from './1794096000000-split-full-name';
+import { AddUserTheme1794182400000 } from './1794182400000-add-user-theme';
 import { ProjectInvitation } from '../src/invitations/invitation.entity';
 import { TaskStatusDefinition } from '../src/projects/task-status.entity';
 
@@ -29,6 +32,9 @@ export function databaseOptions(config: ConfigService): DataSourceOptions {
 			ActivateOpenStatuses1793750400000,
 			AddProjectInvitations1793836800000,
 			AddSettings1793923200000,
+			ReplaceGlobalRoleWithAdminFlag1794009600000,
+			SplitFullName1794096000000,
+			AddUserTheme1794182400000,
 		],
 		synchronize: false,
 	};

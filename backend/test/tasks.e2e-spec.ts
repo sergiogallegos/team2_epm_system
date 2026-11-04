@@ -6,7 +6,7 @@ import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { databaseOptions } from '../db/database.config';
 import { AppModule } from '../src/app.module';
-import { Role, TaskPriority, TaskStatus } from '../src/common/types';
+import { TaskPriority, TaskStatus } from '../src/common/types';
 import { configureApp } from '../src/configure-app';
 import { Task } from '../src/tasks/task.entity';
 import { User } from '../src/users/user.entity';
@@ -30,14 +30,14 @@ let fixtureUsers: User[];
 let projectId: string;
 let taskId: string;
 
-async function createAccount(email: string, role = Role.TEAM_MEMBER): Promise<Account> {
+async function createAccount(email: string, isAdmin = false): Promise<Account> {
 	const response = await request(app.getHttpServer())
 		.post('/auth/register')
-		.send({ email, fullName: email.split('@')[0], password: PASSWORD })
+		.send({ email, firstName: email.split('@')[0], lastName: 'Test', password: PASSWORD })
 		.expect(201);
 	const id = response.body.id as string;
-	// Test fixture only: public HTTP registration must never set a privileged role.
-	await database.getRepository(User).update(id, { role });
+	// Test fixture only: public HTTP registration must never grant admin access.
+	if (isAdmin) await database.getRepository(User).update(id, { isAdmin });
 	const login = await request(app.getHttpServer())
 		.post('/auth/login')
 		.send({ email, password: PASSWORD })
@@ -96,8 +96,8 @@ beforeAll(async () => {
 		owner: await createAccount('owner@example.com'),
 		member: await createAccount('member@example.com'),
 		other: await createAccount('other@example.com'),
-		stranger: await createAccount('stranger@example.com', Role.PROJECT_MANAGER),
-		admin: await createAccount('admin@example.com', Role.ADMIN),
+		stranger: await createAccount('stranger@example.com'),
+		admin: await createAccount('admin@example.com', true),
 	};
 	fixtureUsers = await database
 		.getRepository(User)
@@ -277,16 +277,8 @@ describe('contract 41 update a task', () => {
 });
 
 describe('decision 22 Member editing', () => {
-	test('the assignee can change status and progress', async () => {
-		const result = await patchTask(
-			taskId,
-			{ status: TaskStatus.IN_PROGRESS, progress: 60 },
-			'member',
-		).expect(200);
-		expect(result.body).toMatchObject({ status: TaskStatus.IN_PROGRESS, progress: 60 });
-	});
-
 	test.each([
+		[{ status: TaskStatus.IN_PROGRESS, progress: 60 }],
 		[{ title: 'Mine now' }],
 		[{ description: 'Edited' }],
 		[{ priority: TaskPriority.HIGH }],
@@ -294,18 +286,19 @@ describe('decision 22 Member editing', () => {
 		[{ assigneeId: null }],
 		[{ estimatedHours: 3 }],
 		[{ progress: 50, title: 'Mixed' }],
-	])('the assignee cannot send %j', async (body) => {
-		await patchTask(taskId, body, 'member').expect(403);
+	])('a Member can send %j', async (body) => {
+		const result = await patchTask(taskId, body, 'member').expect(200);
+		expect(result.body).toMatchObject(body);
 	});
 
-	test('a rejected mixed update changes nothing', async () => {
-		await patchTask(taskId, { progress: 50, title: 'Mixed' }, 'member').expect(403);
+	test('a Member can edit a task assigned to someone else', async () => {
+		await patchTask(taskId, { progress: 50, title: 'Shared' }, 'other').expect(200);
 		const task = await database.getRepository(Task).findOneByOrFail({ id: taskId });
-		expect(task.progress).toBe(0);
+		expect(task).toMatchObject({ progress: 50, title: 'Shared' });
 	});
 
-	test('another Member cannot change progress', async () => {
-		await patchTask(taskId, { progress: 50 }, 'other').expect(403);
+	test('a Member cannot delete a task', async () => {
+		await api('delete', `/tasks/${taskId}`, 'member').expect(403);
 	});
 
 	test('someone outside the project cannot change progress', async () => {
@@ -494,5 +487,44 @@ describe('contract 64 open task counts', () => {
 
 	test('someone outside the project cannot', async () => {
 		await api('get', `/projects/${projectId}/open-task-counts`, 'stranger').expect(403);
+	});
+});
+
+describe('contract 65 task counts for the member filter', () => {
+	const counts = async (
+		query = '',
+		actor: ActorName = 'owner',
+	): Promise<Record<string, number>> => {
+		const result = await api('get', `/projects/${projectId}/task-counts${query}`, actor).expect(
+			200,
+		);
+
+		return Object.fromEntries(
+			result.body.map((row: { assigneeId: string | null; count: number }) => [
+				row.assigneeId ?? 'unassigned',
+				row.count,
+			]),
+		);
+	};
+
+	test('counts Done tasks like the List shows them', async () => {
+		await createTask('Unassigned');
+		await patchTask(taskId, { status: TaskStatus.DONE }).expect(200);
+		expect(await counts()).toEqual({ [accounts.member.id]: 1, unassigned: 1 });
+	});
+
+	test('counts cancelled tasks only when they are shown', async () => {
+		await api('post', `/tasks/${taskId}/cancel`).expect(200);
+		expect(await counts()).toEqual({});
+		expect(await counts('?includeCancelled=true')).toEqual({ [accounts.member.id]: 1 });
+	});
+
+	test('a Member can read counts', async () => {
+		expect(await counts('', 'member')).toEqual({ [accounts.member.id]: 1 });
+	});
+
+	test('rejects a malformed flag, and someone outside the project', async () => {
+		await api('get', `/projects/${projectId}/task-counts?includeCancelled=maybe`).expect(400);
+		await api('get', `/projects/${projectId}/task-counts`, 'stranger').expect(403);
 	});
 });

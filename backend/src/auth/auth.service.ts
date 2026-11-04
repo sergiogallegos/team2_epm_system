@@ -2,9 +2,9 @@ import { BadRequestException, Injectable, Logger, UnauthorizedException } from '
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
-import { Actor, Profile, Role } from '../common/types';
+import { Actor, Profile } from '../common/types';
 import { UsersService } from '../users/users.service';
-import { SafeUser } from '../users/user.entity';
+import { SafeUser, displayName } from '../users/user.entity';
 import { ChangePasswordDto, LoginDto, RegisterDto } from './auth.dto';
 
 /** CRC AuthService: bcrypt hashing and expiring JWTs stay in this class. */
@@ -18,7 +18,7 @@ export class AuthService {
 		private readonly config: ConfigService,
 	) {}
 
-	/** Contract 1: validated credentials become a Team Member account; no hash is returned. */
+	/** Contract 1: validated credentials become a regular, non-admin account; no hash is returned. */
 	async register(dto: RegisterDto): Promise<SafeUser> {
 		// bcrypt truncates after 72 bytes, which can be fewer than 72 Unicode characters.
 		if (Buffer.byteLength(dto.password, 'utf8') > 72)
@@ -28,17 +28,19 @@ export class AuthService {
 
 		return this.users.create({
 			email: dto.email,
-			fullName: dto.fullName,
+			firstName: dto.firstName,
+			lastName: dto.lastName,
 			passwordHash,
-			role: Role.TEAM_MEMBER,
 		});
 	}
 
-	/** Contract 6: the name is stored, while identity and role stay those of the verified token. */
+	/** Contract 6: the name is stored, while identity and admin access stay those of the token. */
 	async getProfile(actor: Actor): Promise<Profile> {
-		const { fullName, showEmail, createdAt } = await this.users.findAccount(actor.userId);
+		const user = await this.users.findAccount(actor.userId);
+		const { firstName, lastName, showEmail, theme, createdAt } = user;
+		const fullName = displayName(user);
 
-		return { ...actor, fullName, showEmail, createdAt };
+		return { ...actor, firstName, lastName, fullName, showEmail, theme, createdAt };
 	}
 
 	/**
@@ -71,24 +73,24 @@ export class AuthService {
 
 		return {
 			accessToken: await this.jwt.signAsync(
-				{ sub: user.id, email: user.email, role: user.role },
+				{ sub: user.id, email: user.email, isAdmin: user.isAdmin },
 				{ secret: this.config.getOrThrow<string>('JWT_SECRET'), expiresIn: '1h' },
 			),
 		};
 	}
 
-	/** Contract 3: trust only a verified token, including its role, as required by Part 1. */
+	/** Contract 3: trust only a verified token, including its admin claim, as required by Part 1. */
 	async validateToken(token: string): Promise<Actor> {
 		try {
-			const payload = await this.jwt.verifyAsync<{ sub: string; email: string; role: Role }>(
+			const payload = await this.jwt.verifyAsync<{ sub: string; email: string; isAdmin: boolean }>(
 				token,
 				{ secret: this.config.getOrThrow<string>('JWT_SECRET'), algorithms: ['HS256'] },
 			);
 
-			if (!payload.sub || !payload.email || !Object.values(Role).includes(payload.role))
+			if (!payload.sub || !payload.email || typeof payload.isAdmin !== 'boolean')
 				throw new Error('Invalid claims');
 
-			return { userId: payload.sub, email: payload.email, role: payload.role };
+			return { userId: payload.sub, email: payload.email, isAdmin: payload.isAdmin };
 		} catch {
 			throw new UnauthorizedException('Invalid or expired access token.');
 		}

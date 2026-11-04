@@ -1,11 +1,9 @@
 import { TaskStatus } from '../common/types';
-import { UpdateTaskDto } from './task.dto';
 import {
 	getStatusChanges,
 	isDateOrderValid,
 	nextProgress,
 	parseTaskNumberSearch,
-	requiresProjectManagement,
 } from './task.rules';
 
 const { TODO, IN_PROGRESS, DONE, CANCELLED } = TaskStatus;
@@ -125,30 +123,6 @@ describe('parseTaskNumberSearch', () => {
 
 	test.each(['pier 12', '12a', '#', '', '#-1', '1234567890'])('ignores %s', (search) => {
 		expect(parseTaskNumberSearch(search)).toBeNull();
-	});
-});
-
-describe('decision 22 fields a Member may edit', () => {
-	test.each<[string, UpdateTaskDto]>([
-		['status', { status: DONE }],
-		['status ID', { statusId: 'review' }],
-		['progress', { progress: 50 }],
-		['status and progress', { status: DONE, progress: 100 }],
-	])('%s does not need management', (_case, dto) => {
-		expect(requiresProjectManagement(dto)).toBe(false);
-	});
-
-	test.each<[string, UpdateTaskDto]>([
-		['title', { title: 'New' }],
-		['description', { description: '' }],
-		['cleared assignee', { assigneeId: null }],
-		['status with due date', { status: DONE, dueDate: '2026-12-01' }],
-	])('%s needs management', (_case, dto) => {
-		expect(requiresProjectManagement(dto)).toBe(true);
-	});
-
-	test('fields present but undefined do not count', () => {
-		expect(requiresProjectManagement({ title: undefined, status: DONE })).toBe(false);
 	});
 });
 

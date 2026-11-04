@@ -6,7 +6,7 @@ import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { databaseOptions } from '../db/database.config';
 import { AppModule } from '../src/app.module';
-import { ProjectRole, Role, TaskStatus } from '../src/common/types';
+import { ProjectRole, TaskStatus } from '../src/common/types';
 import { configureApp } from '../src/configure-app';
 import { ProjectMember } from '../src/projects/project.entity';
 import { Task } from '../src/tasks/task.entity';
@@ -18,7 +18,7 @@ interface Account {
 	token: string;
 }
 
-type ActorName = 'owner' | 'manager' | 'member' | 'strangerPm' | 'strangerTm' | 'admin';
+type ActorName = 'owner' | 'manager' | 'member' | 'stranger' | 'admin';
 
 const PASSWORD = 'Test-password-123';
 const MISSING_ID = '00000000-0000-4000-8000-000000000000';
@@ -31,14 +31,14 @@ let projectId: string;
 let memberTaskId: string;
 let openTaskId: string;
 
-async function createAccount(email: string, role: Role): Promise<Account> {
+async function createAccount(email: string, isAdmin = false): Promise<Account> {
 	const response = await request(app.getHttpServer())
 		.post('/auth/register')
-		.send({ email, fullName: email.split('@')[0], password: PASSWORD })
+		.send({ email, firstName: email.split('@')[0], lastName: 'Test', password: PASSWORD })
 		.expect(201);
 	const id = response.body.id as string;
-	// Test fixture only: public HTTP registration must never set a privileged role.
-	await database.getRepository(User).update(id, { role });
+	// Test fixture only: public HTTP registration must never grant admin access.
+	if (isAdmin) await database.getRepository(User).update(id, { isAdmin });
 	const login = await request(app.getHttpServer())
 		.post('/auth/login')
 		.send({ email, password: PASSWORD })
@@ -47,7 +47,11 @@ async function createAccount(email: string, role: Role): Promise<Account> {
 	return { id, email, token: login.body.accessToken as string };
 }
 
-function api(method: 'get' | 'post' | 'patch', path: string, actor: ActorName): request.Test {
+function api(
+	method: 'get' | 'post' | 'patch' | 'delete',
+	path: string,
+	actor: ActorName,
+): request.Test {
 	return request(app.getHttpServer())[method](path).auth(accounts[actor].token, { type: 'bearer' });
 }
 
@@ -77,14 +81,12 @@ beforeAll(async () => {
 	database = app.get(DataSource);
 	await database.query('TRUNCATE TABLE tasks, project_members, projects, users CASCADE');
 	accounts = {
-		// The Owner is deliberately a Team Member: project roles do not depend on the global role.
-		owner: await createAccount('owner@example.com', Role.TEAM_MEMBER),
-		manager: await createAccount('manager@example.com', Role.TEAM_MEMBER),
-		// A global Project Manager who is only a project Member gets Member rights.
-		member: await createAccount('member@example.com', Role.PROJECT_MANAGER),
-		strangerPm: await createAccount('stranger-pm@example.com', Role.PROJECT_MANAGER),
-		strangerTm: await createAccount('stranger-tm@example.com', Role.TEAM_MEMBER),
-		admin: await createAccount('admin@example.com', Role.ADMIN),
+		// No one but the admin has admin access: every other right comes from the project role.
+		owner: await createAccount('owner@example.com'),
+		manager: await createAccount('manager@example.com'),
+		member: await createAccount('member@example.com'),
+		stranger: await createAccount('stranger@example.com'),
+		admin: await createAccount('admin@example.com', true),
 	};
 	fixtureUsers = await database
 		.getRepository(User)
@@ -123,16 +125,14 @@ const MANAGING: [ActorName, number][] = [
 	['manager', 200],
 	['admin', 200],
 	['member', 403],
-	['strangerPm', 403],
-	['strangerTm', 403],
+	['stranger', 403],
 ];
 const READING: [ActorName, number][] = [
 	['owner', 200],
 	['manager', 200],
 	['member', 200],
 	['admin', 200],
-	['strangerPm', 403],
-	['strangerTm', 403],
+	['stranger', 403],
 ];
 const expectCreated = (status: number): number => (status === 200 ? 201 : status);
 
@@ -144,24 +144,6 @@ describe('contract 39 permission matrix: management', () => {
 	test.each(MANAGING)('%s changing a member role returns %i', async (actor, status) => {
 		await api('patch', `/projects/${projectId}/members/${accounts.member.id}`, actor)
 			.send({ role: ProjectRole.MANAGER })
-			.expect(status);
-	});
-
-	test.each(MANAGING)('%s creating a task gets %i, or 201 when allowed', async (actor, status) => {
-		await api('post', `/projects/${projectId}/tasks`, actor)
-			.send({ title: 'New' })
-			.expect(expectCreated(status));
-	});
-
-	test.each(MANAGING)('%s assigning a task returns %i', async (actor, status) => {
-		await api('patch', `/tasks/${openTaskId}/assignee`, actor)
-			.send({ userId: accounts.member.id })
-			.expect(status);
-	});
-
-	test.each(MANAGING)('%s setting a due date returns %i', async (actor, status) => {
-		await api('patch', `/tasks/${openTaskId}/due-date`, actor)
-			.send({ dueDate: '2026-12-01' })
 			.expect(status);
 	});
 });
@@ -182,6 +164,33 @@ describe('contract 39 permission matrix: reading', () => {
 	test.each(READING)('%s reading metrics returns %i', async (actor, status) => {
 		await api('get', `/projects/${projectId}/metrics`, actor).expect(status);
 	});
+});
+
+describe('task editing: any member, never an outsider', () => {
+	test.each(READING)('%s creating a task gets %i, or 201 when allowed', async (actor, status) => {
+		await api('post', `/projects/${projectId}/tasks`, actor)
+			.send({ title: 'New' })
+			.expect(expectCreated(status));
+	});
+
+	test.each(READING)('%s assigning a task returns %i', async (actor, status) => {
+		await api('patch', `/tasks/${openTaskId}/assignee`, actor)
+			.send({ userId: accounts.member.id })
+			.expect(status);
+	});
+
+	test.each(READING)('%s setting a due date returns %i', async (actor, status) => {
+		await api('patch', `/tasks/${openTaskId}/due-date`, actor)
+			.send({ dueDate: '2026-12-01' })
+			.expect(status);
+	});
+
+	test.each(MANAGING)(
+		'%s deleting a task returns %i, or 204 when allowed',
+		async (actor, status) => {
+			await api('delete', `/tasks/${openTaskId}`, actor).expect(status === 200 ? 204 : status);
+		},
+	);
 });
 
 describe('contract 50 project metrics', () => {
@@ -247,22 +256,23 @@ describe('contract 28 task status by project role', () => {
 		['manager', 200],
 		['member', 200],
 		['admin', 200],
-		['strangerPm', 403],
-		['strangerTm', 403],
+		['stranger', 403],
 	])('%s updating an assigned task returns %i', async (actor, status) => {
 		await api('patch', `/tasks/${memberTaskId}/status`, actor)
 			.send({ status: TaskStatus.IN_PROGRESS })
 			.expect(status);
 	});
 
-	test('a Member cannot update a task assigned to nobody', async () => {
+	test('a Member can update a task assigned to nobody', async () => {
 		await api('patch', `/tasks/${openTaskId}/status`, 'member')
 			.send({ status: TaskStatus.DONE })
-			.expect(403);
+			.expect(200);
+		const task = await database.getRepository(Task).findOneByOrFail({ id: openTaskId });
+		expect(task.status).toBe(TaskStatus.DONE);
 	});
 
 	test('a rejected status change leaves the task unchanged', async () => {
-		await api('patch', `/tasks/${openTaskId}/status`, 'member')
+		await api('patch', `/tasks/${openTaskId}/status`, 'stranger')
 			.send({ status: TaskStatus.DONE })
 			.expect(403);
 		const task = await database.getRepository(Task).findOneByOrFail({ id: openTaskId });
@@ -317,38 +327,38 @@ describe('contracts 15 and 19 add a member', () => {
 	const roleOf = async (userId: string): Promise<ProjectRole | undefined> =>
 		(await database.getRepository(ProjectMember).findOneBy({ projectId, userId }))?.role;
 
-	test.each<ActorName>(['owner', 'manager', 'member', 'strangerPm', 'strangerTm'])(
+	test.each<ActorName>(['owner', 'manager', 'member', 'stranger'])(
 		'%s gets 403 and adds nobody',
 		async (actor) => {
 			await api('post', `/projects/${projectId}/members`, actor)
-				.send({ userId: accounts.strangerTm.id })
+				.send({ userId: accounts.stranger.id })
 				.expect(403);
-			expect(await roleOf(accounts.strangerTm.id)).toBeUndefined();
+			expect(await roleOf(accounts.stranger.id)).toBeUndefined();
 		},
 	);
 
 	test('an administrator outside the project can add a member', async () => {
 		await api('post', `/projects/${projectId}/members`, 'admin')
-			.send({ userId: accounts.strangerTm.id, role: ProjectRole.MANAGER })
+			.send({ userId: accounts.stranger.id, role: ProjectRole.MANAGER })
 			.expect(201);
-		expect(await roleOf(accounts.strangerTm.id)).toBe(ProjectRole.MANAGER);
+		expect(await roleOf(accounts.stranger.id)).toBe(ProjectRole.MANAGER);
 	});
 
 	test('a missing project is 404 before any permission answer', async () => {
 		await api('post', `/projects/${MISSING_ID}/members`, 'owner')
-			.send({ userId: accounts.strangerTm.id })
+			.send({ userId: accounts.stranger.id })
 			.expect(404);
 	});
 
 	test('defaults to the Member role', async () => {
 		await api('post', `/projects/${projectId}/members`, 'admin')
-			.send({ userId: accounts.strangerTm.id })
+			.send({ userId: accounts.stranger.id })
 			.expect(201);
-		expect(await roleOf(accounts.strangerTm.id)).toBe(ProjectRole.MEMBER);
+		expect(await roleOf(accounts.stranger.id)).toBe(ProjectRole.MEMBER);
 	});
 
 	test('no longer accepts an email, so it cannot reveal which ones are registered', async () => {
-		for (const email of [accounts.strangerTm.email, 'nobody@example.com'])
+		for (const email of [accounts.stranger.email, 'nobody@example.com'])
 			await api('post', `/projects/${projectId}/members`, 'admin').send({ email }).expect(400);
 	});
 
@@ -358,7 +368,7 @@ describe('contracts 15 and 19 add a member', () => {
 
 	test('rejects assigning the Owner role', async () => {
 		await api('post', `/projects/${projectId}/members`, 'admin')
-			.send({ userId: accounts.strangerTm.id, role: ProjectRole.OWNER })
+			.send({ userId: accounts.stranger.id, role: ProjectRole.OWNER })
 			.expect(400);
 	});
 
@@ -403,7 +413,7 @@ describe('contract 40 change a member role', () => {
 	});
 
 	test('returns 404 for someone outside the project', async () => {
-		await api('patch', path(accounts.strangerTm.id), 'owner')
+		await api('patch', path(accounts.stranger.id), 'owner')
 			.send({ role: ProjectRole.MANAGER })
 			.expect(404);
 	});

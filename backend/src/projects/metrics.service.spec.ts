@@ -1,5 +1,5 @@
 import { Repository } from 'typeorm';
-import { Actor, Role, TaskPriority, TaskStatus } from '../common/types';
+import { Actor, TaskPriority, TaskStatus } from '../common/types';
 import { Task } from '../tasks/task.entity';
 import {
 	calculateDashboardMetrics,
@@ -380,7 +380,7 @@ describe('calculateDashboardMetrics', () => {
 });
 
 describe('MetricsService', () => {
-	const ACTOR: Actor = { userId: 'u1', email: 'a@example.com', role: Role.TEAM_MEMBER };
+	const ACTOR: Actor = { userId: 'u1', email: 'a@example.com', isAdmin: false };
 
 	test('checks access, then calculates from the injected clock', async () => {
 		const find = jest.fn().mockResolvedValue(FIXTURE);

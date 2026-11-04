@@ -17,6 +17,7 @@ import {
 	AssignTaskDto,
 	CreateTaskDto,
 	SetDueDateDto,
+	TaskCountQueryDto,
 	TaskListQueryDto,
 	UpdateTaskDto,
 	UpdateTaskStatusDto,
@@ -52,6 +53,15 @@ export class TasksController {
 		@CurrentUser() actor: Actor,
 	): Promise<OpenTaskCount[]> {
 		return this.tasks.countOpenByAssignee(id, actor);
+	}
+
+	@Get('projects/:projectId/task-counts')
+	getTaskCounts(
+		@Param('projectId', ParseUUIDPipe) id: string,
+		@CurrentUser() actor: Actor,
+		@Query() query: TaskCountQueryDto,
+	): Promise<OpenTaskCount[]> {
+		return this.tasks.countByAssignee(id, actor, query);
 	}
 
 	@Patch('tasks/:id')

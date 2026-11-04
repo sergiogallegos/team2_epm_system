@@ -6,7 +6,7 @@ import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { databaseOptions } from '../db/database.config';
 import { AppModule } from '../src/app.module';
-import { ProjectRole, ProjectStatus, Role } from '../src/common/types';
+import { ProjectRole, ProjectStatus } from '../src/common/types';
 import { configureApp } from '../src/configure-app';
 import { ProjectInvitation } from '../src/invitations/invitation.entity';
 import { Project, ProjectMember } from '../src/projects/project.entity';
@@ -34,14 +34,14 @@ let projectId: string;
 let taskId: string;
 let memberTaskId: string;
 
-async function createAccount(email: string, role: Role): Promise<Account> {
+async function createAccount(email: string, isAdmin = false): Promise<Account> {
 	const response = await request(app.getHttpServer())
 		.post('/auth/register')
-		.send({ email, fullName: `Name of ${email.split('@')[0]}`, password: PASSWORD })
+		.send({ email, firstName: 'Name of', lastName: email.split('@')[0], password: PASSWORD })
 		.expect(201);
 	const id = response.body.id as string;
-	// Test fixture only: public HTTP registration must never set a privileged role.
-	await database.getRepository(User).update(id, { role });
+	// Test fixture only: public HTTP registration must never grant admin access.
+	if (isAdmin) await database.getRepository(User).update(id, { isAdmin });
 	const login = await request(app.getHttpServer())
 		.post('/auth/login')
 		.send({ email, password: PASSWORD })
@@ -86,12 +86,12 @@ beforeAll(async () => {
 	database = app.get(DataSource);
 	await database.query('TRUNCATE TABLE tasks, project_members, projects, users CASCADE');
 	accounts = {
-		owner: await createAccount('owner@example.com', Role.TEAM_MEMBER),
-		manager: await createAccount('manager@example.com', Role.TEAM_MEMBER),
-		member: await createAccount('member@example.com', Role.TEAM_MEMBER),
-		admin: await createAccount('admin@example.com', Role.ADMIN),
-		stranger: await createAccount('stranger@example.com', Role.TEAM_MEMBER),
-		invitee: await createAccount('invitee@example.com', Role.TEAM_MEMBER),
+		owner: await createAccount('owner@example.com'),
+		manager: await createAccount('manager@example.com'),
+		member: await createAccount('member@example.com'),
+		admin: await createAccount('admin@example.com', true),
+		stranger: await createAccount('stranger@example.com'),
+		invitee: await createAccount('invitee@example.com'),
 	};
 	fixtureUsers = await database
 		.getRepository(User)
@@ -336,7 +336,7 @@ describe('decision 14 a Completed project is read-only', () => {
 
 	test('account changes are not project writes', async () => {
 		await complete();
-		await api('patch', '/users/me', 'member').send({ fullName: 'Renamed' }).expect(200);
+		await api('patch', '/users/me', 'member').send({ firstName: 'Renamed' }).expect(200);
 	});
 });
 
@@ -520,29 +520,62 @@ describe('contract 60 change password', () => {
 describe('contract 61 update profile', () => {
 	test('changes only the signed-in user and returns no hash', async () => {
 		const result = await api('patch', '/users/me', 'member')
-			.send({ fullName: '  Marco G  ' })
+			.send({ firstName: '  Marco ', lastName: ' Gutiérrez  ' })
 			.expect(200);
-		expect(result.body.fullName).toBe('Marco G');
+		expect(result.body).toMatchObject({
+			firstName: 'Marco',
+			lastName: 'Gutiérrez',
+			fullName: 'Marco Gutiérrez',
+		});
 		expect(result.body.passwordHash).toBeUndefined();
 		const other = await database.getRepository(User).findOneByOrFail({ id: accounts.owner.id });
-		expect(other.fullName).toBe('Name of owner');
+		expect(other).toMatchObject({ firstName: 'Name of', lastName: 'owner' });
 	});
 
-	test.each([{ email: 'new@example.com' }, { role: Role.ADMIN }, { id: MISSING_ID }])(
+	test.each([{ email: 'new@example.com' }, { isAdmin: true }, { id: MISSING_ID }])(
 		'rejects other fields: %j',
 		async (body) => {
 			await api('patch', '/users/me', 'member').send(body).expect(400);
 		},
 	);
 
-	test('rejects a blank name', async () => {
-		await api('patch', '/users/me', 'member').send({ fullName: '   ' }).expect(400);
+	test.each([
+		{ firstName: '   ' },
+		{ lastName: '' },
+		{ lastName: null },
+		{ firstName: 'x'.repeat(61) },
+		{ fullName: 'Marco G' },
+	])('rejects %j', async (body) => {
+		await api('patch', '/users/me', 'member').send(body).expect(400);
 	});
 
 	test('the account screen reads its own details', async () => {
 		const result = await api('get', '/auth/me', 'member').expect(200);
 		expect(result.body.showEmail).toBe(true);
 		expect(result.body.createdAt).toBeTruthy();
+		expect(result.body).toMatchObject({
+			firstName: 'Name of',
+			lastName: 'member',
+			fullName: 'Name of member',
+		});
+	});
+});
+
+describe('decision 45 theme preference', () => {
+	test('starts on White and saves a new theme to the account', async () => {
+		expect((await api('get', '/auth/me', 'member').expect(200)).body.theme).toBe('WHITE');
+		await api('patch', '/users/me', 'member').send({ theme: 'DEEP_FOCUS' }).expect(200);
+		expect((await api('get', '/auth/me', 'member').expect(200)).body.theme).toBe('DEEP_FOCUS');
+		expect((await api('get', '/auth/me', 'owner').expect(200)).body.theme).toBe('WHITE');
+	});
+
+	test.each(['dark', 'BLUE', null, 7])('rejects %j', async (theme) => {
+		await api('patch', '/users/me', 'member').send({ theme }).expect(400);
+	});
+
+	test('works on a Completed project too, because it is an account change', async () => {
+		await complete();
+		await api('patch', '/users/me', 'member').send({ theme: 'DARK' }).expect(200);
 	});
 });
 
@@ -581,7 +614,12 @@ describe('decision 38 registering a taken email', () => {
 	test('reports it, as an accepted risk, without creating an account', async () => {
 		await request(app.getHttpServer())
 			.post('/auth/register')
-			.send({ email: accounts.member.email, fullName: 'Copy', password: PASSWORD })
+			.send({
+				email: accounts.member.email,
+				firstName: 'Copy',
+				lastName: 'Cat',
+				password: PASSWORD,
+			})
 			.expect(409);
 		expect(await database.getRepository(User).countBy({ email: accounts.member.email })).toBe(1);
 	});

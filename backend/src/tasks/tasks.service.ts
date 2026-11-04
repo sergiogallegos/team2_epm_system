@@ -11,6 +11,7 @@ import { UsersService } from '../users/users.service';
 import { OpenTaskCount, Task } from './task.entity';
 import {
 	CreateTaskDto,
+	TaskCountQueryDto,
 	TaskListQueryDto,
 	TaskSortField,
 	UNASSIGNED_FILTER,
@@ -22,14 +23,13 @@ import {
 	isDateOrderValid,
 	nextProgress,
 	parseTaskNumberSearch,
-	requiresProjectManagement,
 } from './task.rules';
 
 /** Fixed expressions, so a request can only choose among them. */
 const SORT_EXPRESSIONS: Record<TaskSortField, string> = {
 	number: 'task.taskNumber',
 	title: 'LOWER(task.title)',
-	assignee: 'LOWER(assignee.fullName)',
+	assignee: `LOWER(assignee.first_name || ' ' || assignee.last_name)`,
 	status: `CASE task.status WHEN 'TODO' THEN 0 WHEN 'IN_PROGRESS' THEN 1 WHEN 'DONE' THEN 2 ELSE 3 END * 100000 + definition.position`,
 	startDate: 'task.startDate',
 	dueDate: 'task.dueDate',
@@ -53,7 +53,7 @@ export class TasksService {
 
 	/** Contract 25. Uses the chosen or default status; number and task save together or not at all. */
 	async create(projectId: string, dto: CreateTaskDto, actor: Actor): Promise<Task> {
-		await this.projects.requireManagement(projectId, actor);
+		await this.projects.requireAccess(projectId, actor);
 
 		if (dto.assigneeId) await this.requireAssignee(projectId, dto.assigneeId);
 
@@ -80,7 +80,7 @@ export class TasksService {
 	assign(taskId: string, userId: string, actor: Actor): Promise<Task> {
 		return this.tasks.manager.transaction(async (manager) => {
 			const task = await this.lockTask(manager, taskId);
-			await this.projects.requireManagement(task.projectId, actor);
+			await this.projects.requireAccess(task.projectId, actor);
 			await this.projects.requireWritable(task.projectId, manager);
 			await this.requireAssignee(task.projectId, userId);
 
@@ -92,7 +92,7 @@ export class TasksService {
 	setDueDate(taskId: string, dueDate: string, actor: Actor): Promise<Task> {
 		return this.tasks.manager.transaction(async (manager) => {
 			const task = await this.lockTask(manager, taskId);
-			await this.projects.requireManagement(task.projectId, actor);
+			await this.projects.requireAccess(task.projectId, actor);
 			await this.projects.requireWritable(task.projectId, manager);
 			this.requireDateOrder(task.startDate, dueDate);
 
@@ -113,7 +113,7 @@ export class TasksService {
 		return this.tasks.manager.transaction(async (manager) => {
 			const task = await this.lockTask(manager, taskId);
 			const target = await this.resolveStatusTarget(manager, task, dto);
-			await this.requireUpdate(task, dto, actor, target);
+			await this.requireUpdate(task, dto, actor);
 			await this.projects.requireWritable(task.projectId, manager);
 
 			return manager.save(Object.assign(task, this.resolveChanges(task, dto, target)));
@@ -129,7 +129,7 @@ export class TasksService {
 	restore(taskId: string, actor: Actor): Promise<Task> {
 		return this.tasks.manager.transaction(async (manager) => {
 			const task = await this.lockTask(manager, taskId);
-			await this.projects.requireManagement(task.projectId, actor);
+			await this.projects.requireAccess(task.projectId, actor);
 			await this.projects.requireWritable(task.projectId, manager);
 
 			if (task.status !== TaskStatus.CANCELLED) return task;
@@ -234,6 +234,31 @@ export class TasksService {
 		return rows.map((row) => ({ assigneeId: row.assigneeId, count: Number(row.count) }));
 	}
 
+	/**
+	 * Contract 65. Every task per assignee, as the List and Board show them, so the member filter's
+	 * counts match the rows. Search and member filters don't apply; a null assignee is unassigned.
+	 */
+	async countByAssignee(
+		projectId: string,
+		actor: Actor,
+		query: TaskCountQueryDto,
+	): Promise<OpenTaskCount[]> {
+		await this.projects.requireAccess(projectId, actor);
+		const builder = this.tasks
+			.createQueryBuilder('task')
+			.select('task.assignee_id', 'assigneeId')
+			.addSelect('COUNT(*)', 'count')
+			.where('task.project_id = :projectId', { projectId })
+			.groupBy('task.assignee_id');
+
+		if (!query.includeCancelled)
+			builder.andWhere('task.status <> :cancelled', { cancelled: TaskStatus.CANCELLED });
+
+		const rows = await builder.getRawMany<{ assigneeId: string | null; count: string }>();
+
+		return rows.map((row) => ({ assigneeId: row.assigneeId, count: Number(row.count) }));
+	}
+
 	private applyFilters(builder: SelectQueryBuilder<Task>, query: TaskListQueryDto): void {
 		if (!query.includeCancelled)
 			builder.andWhere('task.status <> :cancelled', { cancelled: TaskStatus.CANCELLED });
@@ -332,19 +357,12 @@ export class TasksService {
 		return status;
 	}
 
-	private async requireUpdate(
-		task: Task,
-		dto: UpdateTaskDto,
-		actor: Actor,
-		target: TaskStatusDefinition | null,
-	): Promise<void> {
-		const projectRole = await this.projects.findRole(task.projectId, actor.userId);
-		const touchesCancelled =
-			task.status === TaskStatus.CANCELLED || target?.category === TaskStatus.CANCELLED;
-
-		if (touchesCancelled || requiresProjectManagement(dto))
-			this.policy.requireProjectManagement(actor, projectRole);
-		else this.policy.requireTaskEditor(actor, projectRole, task.assigneeId);
+	private async requireUpdate(task: Task, dto: UpdateTaskDto, actor: Actor): Promise<void> {
+		// Any member may edit any task, cancelling and restoring included; only delete needs more.
+		this.policy.requireProjectAccess(
+			actor,
+			await this.projects.findRole(task.projectId, actor.userId),
+		);
 
 		if (dto.assigneeId) await this.requireAssignee(task.projectId, dto.assigneeId);
 

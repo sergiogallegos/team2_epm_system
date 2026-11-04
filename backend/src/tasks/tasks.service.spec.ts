@@ -5,11 +5,11 @@ import { Task } from './task.entity';
 import { ProjectsService } from '../projects/projects.service';
 import { UsersService } from '../users/users.service';
 import { PolicyService } from '../common/policy.service';
-import { Role, TaskStatus } from '../common/types';
+import { TaskStatus } from '../common/types';
 
 /** Mocks isolate the membership rule from PostgreSQL and HTTP. */
 describe('contract 26 task assignment', () => {
-	const actor = { userId: 'manager', email: 'manager@example.com', role: Role.PROJECT_MANAGER };
+	const actor = { userId: 'manager', email: 'manager@example.com', isAdmin: false };
 	const task = {
 		id: 'task',
 		projectId: 'project',
@@ -24,7 +24,7 @@ describe('contract 26 task assignment', () => {
 	};
 	const projects = {
 		isMember: jest.fn(),
-		requireManagement: jest.fn(),
+		requireAccess: jest.fn(),
 		requireWritable: jest.fn(),
 	};
 	const users = { findById: jest.fn() };
@@ -72,8 +72,8 @@ describe('contract 26 task assignment', () => {
 		expect(manager.save).not.toHaveBeenCalled();
 	});
 
-	test('does not write when the actor cannot manage the task project', async () => {
-		projects.requireManagement.mockRejectedValue(new ForbiddenException());
+	test('does not write when the actor is not in the task project', async () => {
+		projects.requireAccess.mockRejectedValue(new ForbiddenException());
 		await expect(service.assign('task', 'new-member', actor)).rejects.toThrow(ForbiddenException);
 		expect(manager.save).not.toHaveBeenCalled();
 	});

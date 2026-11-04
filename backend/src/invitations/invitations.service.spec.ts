@@ -1,12 +1,12 @@
 import { HttpException } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { Actor, ProjectRole, Role } from '../common/types';
+import { Actor, ProjectRole } from '../common/types';
 import { ProjectsService } from '../projects/projects.service';
 import { UsersService } from '../users/users.service';
 import { InvitationStatus, ProjectInvitation } from './invitation.entity';
 import { InvitationsService } from './invitations.service';
 
-const ACTOR: Actor = { userId: 'u1', email: 'owner@example.com', role: Role.TEAM_MEMBER };
+const ACTOR: Actor = { userId: 'u1', email: 'owner@example.com', isAdmin: false };
 const NOW = Date.UTC(2026, 10, 2, 12);
 
 function pendingInvitation(lastLinkAt: number): ProjectInvitation {

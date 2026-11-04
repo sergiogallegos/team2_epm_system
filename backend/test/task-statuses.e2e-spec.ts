@@ -6,7 +6,7 @@ import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { databaseOptions } from '../db/database.config';
 import { AppModule } from '../src/app.module';
-import { ProjectRole, Role, TaskStatus } from '../src/common/types';
+import { ProjectRole, TaskStatus } from '../src/common/types';
 import { configureApp } from '../src/configure-app';
 import { TaskStatusDefinition } from '../src/projects/task-status.entity';
 import { Task } from '../src/tasks/task.entity';
@@ -32,14 +32,14 @@ let projectId: string;
 let taskId: string;
 let statuses: Record<string, string>;
 
-async function createAccount(email: string, role = Role.TEAM_MEMBER): Promise<Account> {
+async function createAccount(email: string, isAdmin = false): Promise<Account> {
 	const response = await request(app.getHttpServer())
 		.post('/auth/register')
-		.send({ email, fullName: email.split('@')[0], password: PASSWORD })
+		.send({ email, firstName: email.split('@')[0], lastName: 'Test', password: PASSWORD })
 		.expect(201);
 	const id = response.body.id as string;
-	// Test fixture only: public HTTP registration must never set a privileged role.
-	await database.getRepository(User).update(id, { role });
+	// Test fixture only: public HTTP registration must never grant admin access.
+	if (isAdmin) await database.getRepository(User).update(id, { isAdmin });
 	const login = await request(app.getHttpServer())
 		.post('/auth/login')
 		.send({ email, password: PASSWORD })
@@ -93,8 +93,8 @@ beforeAll(async () => {
 		owner: await createAccount('owner@example.com'),
 		manager: await createAccount('manager@example.com'),
 		member: await createAccount('member@example.com'),
-		stranger: await createAccount('stranger@example.com', Role.PROJECT_MANAGER),
-		admin: await createAccount('admin@example.com', Role.ADMIN),
+		stranger: await createAccount('stranger@example.com'),
+		admin: await createAccount('admin@example.com', true),
 	};
 	fixtureUsers = await database
 		.getRepository(User)
@@ -502,7 +502,7 @@ describe('contract 48 cancel and restore', () => {
 		['owner', 200],
 		['manager', 200],
 		['admin', 200],
-		['member', 403],
+		['member', 200],
 		['stranger', 403],
 	])('%s cancelling gets %i', async (actor, status) => {
 		await cancel(actor).expect(status);
@@ -540,9 +540,10 @@ describe('contract 48 cancel and restore', () => {
 		expect(result.body).toMatchObject({ status: TaskStatus.DONE, progress: 100 });
 	});
 
-	test.each<ActorName>(['member', 'stranger'])('%s cannot restore', async (actor) => {
+	test('a Member can restore, and someone outside the project cannot', async () => {
 		await cancel().expect(200);
-		await restore(actor).expect(403);
+		await restore('stranger').expect(403);
+		await restore('member').expect(200);
 	});
 
 	test('cancelling twice keeps the original status to restore', async () => {
@@ -565,17 +566,20 @@ describe('contract 48 cancel and restore', () => {
 	});
 
 	test.each([[{ status: TaskStatus.CANCELLED }], [{ statusId: 'cancelled' }]])(
-		'the assignee cannot cancel through an update with %j',
+		'a Member can cancel through an update with %j',
 		async (body) => {
 			const sent = 'statusId' in body ? { statusId: statuses.CANCELLED } : body;
-			await api('patch', `/tasks/${taskId}`, 'member').send(sent).expect(403);
+			const result = await api('patch', `/tasks/${taskId}`, 'member').send(sent).expect(200);
+			expect(result.body.status).toBe(TaskStatus.CANCELLED);
 		},
 	);
 
-	test('the assignee cannot edit a cancelled task', async () => {
+	test('a Member can restore a cancelled task by choosing another status', async () => {
 		await cancel().expect(200);
-		await api('patch', `/tasks/${taskId}`, 'member').send({ progress: 50 }).expect(403);
-		await api('patch', `/tasks/${taskId}`, 'member').send({ status: TaskStatus.TODO }).expect(403);
+		const result = await api('patch', `/tasks/${taskId}`, 'member')
+			.send({ status: TaskStatus.TODO })
+			.expect(200);
+		expect(result.body.status).toBe(TaskStatus.TODO);
 	});
 });
 

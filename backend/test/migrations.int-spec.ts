@@ -7,6 +7,9 @@ import { AddProjectMemberRole1793491200000 } from '../db/1793491200000-add-proje
 import { AddTaskFields1793577600000 } from '../db/1793577600000-add-task-fields';
 import { AddTaskStatuses1793664000000 } from '../db/1793664000000-add-task-statuses';
 import { ActivateOpenStatuses1793750400000 } from '../db/1793750400000-activate-open-statuses';
+import { ReplaceGlobalRoleWithAdminFlag1794009600000 } from '../db/1794009600000-replace-global-role-with-admin-flag';
+import { SplitFullName1794096000000 } from '../db/1794096000000-split-full-name';
+import { AddUserTheme1794182400000 } from '../db/1794182400000-add-user-theme';
 
 const SCHEMA = 'migration_test';
 
@@ -388,5 +391,65 @@ describe('activate open statuses', () => {
 		await runner.query("UPDATE task_statuses SET is_active = FALSE WHERE category = 'CANCELLED'");
 		await new ActivateOpenStatuses1793750400000().up(runner);
 		expect(await activeNames()).not.toContain('Cancelled');
+	});
+});
+
+describe('replace global role with admin flag', () => {
+	test.each([
+		['ADMIN', true],
+		['PROJECT_MANAGER', false],
+		['TEAM_MEMBER', false],
+	])('maps %s to is_admin %s', async (role, expected) => {
+		await insertOldUser('user@example.com', role);
+		await new ReplaceGlobalRoleWithAdminFlag1794009600000().up(runner);
+		const rows: { is_admin: boolean }[] = await runner.query('SELECT is_admin FROM users');
+		expect(rows).toEqual([{ is_admin: expected }]);
+	});
+
+	test('removes the role column', async () => {
+		await new ReplaceGlobalRoleWithAdminFlag1794009600000().up(runner);
+		const rows: unknown[] = await runner.query(
+			`SELECT 1 FROM information_schema.columns
+			 WHERE table_schema = current_schema() AND table_name = 'users' AND column_name = 'role'`,
+		);
+		expect(rows).toEqual([]);
+	});
+});
+
+describe('split full name', () => {
+	async function namesAfterSplit(fullName: string): Promise<unknown> {
+		await insertOldUser('user@example.com');
+		await new AddUserFullName1793404800000().up(runner);
+		await runner.query('UPDATE users SET full_name = $1', [fullName]);
+		await new SplitFullName1794096000000().up(runner);
+		const rows: unknown[] = await runner.query('SELECT first_name, last_name FROM users');
+
+		return rows[0];
+	}
+
+	test.each([
+		['Juan Reynosa', 'Juan', 'Reynosa'],
+		['  Juan   Reynosa García ', 'Juan', 'Reynosa García'],
+		['Doe', 'Doe', ''],
+	])('splits %j at the first space', async (fullName, first, last) => {
+		expect(await namesAfterSplit(fullName)).toEqual({ first_name: first, last_name: last });
+	});
+
+	test('removes the full name column', async () => {
+		await namesAfterSplit('Juan Reynosa');
+		const rows: unknown[] = await runner.query(
+			`SELECT 1 FROM information_schema.columns
+			 WHERE table_schema = current_schema() AND table_name = 'users' AND column_name = 'full_name'`,
+		);
+		expect(rows).toEqual([]);
+	});
+});
+
+describe('add user theme', () => {
+	test('existing accounts keep the White theme and an unknown one is rejected', async () => {
+		await insertOldUser('user@example.com');
+		await new AddUserTheme1794182400000().up(runner);
+		expect(await runner.query('SELECT theme FROM users')).toEqual([{ theme: 'WHITE' }]);
+		await expect(runner.query(`UPDATE users SET theme = 'BLUE'`)).rejects.toThrow('ck_users_theme');
 	});
 });

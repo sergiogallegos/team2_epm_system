@@ -1,9 +1,7 @@
 import { TaskStatus } from '../common/types';
-import { UpdateTaskDto } from './task.dto';
 
 const IN_PROGRESS_MINIMUM = 25;
 const REWORK_PROGRESS = 75;
-const MEMBER_EDITABLE_FIELDS = ['status', 'statusId', 'progress'];
 
 /** Contract 49. Pure rule for the progress a task takes when its status category changes. */
 export function nextProgress(progress: number, previous: TaskStatus, next: TaskStatus): number {
@@ -56,13 +54,6 @@ export function parseTaskNumberSearch(search: string): number | null {
 	const match = /^#?(\d{1,9})$/.exec(search.trim());
 
 	return match ? Number(match[1]) : null;
-}
-
-/** Decision 22: an update touching anything but status and progress needs project management. */
-export function requiresProjectManagement(dto: UpdateTaskDto): boolean {
-	return Object.entries(dto).some(
-		([field, value]) => value !== undefined && !MEMBER_EDITABLE_FIELDS.includes(field),
-	);
 }
 
 /** Calendar dates compare correctly as YYYY-MM-DD text. Either date may be empty. */

@@ -1,7 +1,10 @@
 import { Transform } from 'class-transformer';
 import { IsEmail, IsString, MaxLength, MinLength } from 'class-validator';
 
-/** Public registration never accepts a role. */
+const trim = ({ value }: { value: unknown }): unknown =>
+	typeof value === 'string' ? value.trim() : value;
+
+/** Public registration never accepts admin access. */
 export class RegisterDto {
 	@Transform(({ value }: { value: unknown }) =>
 		typeof value === 'string' ? value.trim().toLowerCase() : value,
@@ -10,11 +13,10 @@ export class RegisterDto {
 	@MaxLength(254)
 	email!: string;
 
-	@Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
-	@IsString()
-	@MinLength(1)
-	@MaxLength(120)
-	fullName!: string;
+	/** Decision 44. */
+	@Transform(trim) @IsString() @MinLength(1) @MaxLength(60) firstName!: string;
+
+	@Transform(trim) @IsString() @MinLength(1) @MaxLength(60) lastName!: string;
 
 	@IsString() @MinLength(8) @MaxLength(72) password!: string;
 }

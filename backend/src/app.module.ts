@@ -11,7 +11,7 @@ import { TasksModule } from './tasks/tasks.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { InvitationsModule } from './invitations/invitations.module';
 import { JwtAuthGuard } from './auth/jwt-auth.guard';
-import { RolesGuard } from './auth/roles.guard';
+import { AdminGuard } from './auth/admin.guard';
 
 @Global()
 @Module({ providers: [PolicyService], exports: [PolicyService] })
@@ -31,7 +31,7 @@ class PolicyModule {}
 	],
 	providers: [
 		{ provide: APP_GUARD, useClass: JwtAuthGuard },
-		{ provide: APP_GUARD, useClass: RolesGuard },
+		{ provide: APP_GUARD, useClass: AdminGuard },
 	],
 })
 export class AppModule {}
