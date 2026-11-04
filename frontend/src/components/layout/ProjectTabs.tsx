@@ -12,7 +12,7 @@ const ROUTED_TABS = [
 function getTabClass(isActive: boolean): string {
 	return cx(
 		'flex-none rounded-control px-4.5 py-1.5 whitespace-nowrap max-lg:px-3 max-md:min-h-11 max-md:min-w-11',
-		isActive ? 'bg-white font-medium text-primary shadow-tab' : 'text-ink-secondary hover:text-ink',
+		isActive ? 'bg-card font-medium text-primary shadow-tab' : 'text-ink-secondary hover:text-ink',
 	);
 }
 

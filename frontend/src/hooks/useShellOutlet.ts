@@ -8,6 +8,7 @@ export interface ShellOutlet {
 	currentProject: CurrentProject;
 	taskStatuses: TaskStatuses;
 	onNewProject: () => void;
+	onManageStatuses: () => void;
 }
 
 /** What AppShell shares with the pages it renders. */

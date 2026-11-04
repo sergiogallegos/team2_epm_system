@@ -15,10 +15,12 @@ interface TaskRowProps {
 	assignee: ProjectMember | undefined;
 	statuses: TaskStatusDefinition[];
 	canEditStatus: boolean;
+	canCancel: boolean;
 	barColor: string | null;
 	isOverdue: boolean;
 	onOpen: () => void;
 	onTaskChange: (task: Task) => void;
+	onManageStatuses?: () => void;
 }
 
 /** One List row. The title is a button so the keyboard can open the task too. */
@@ -43,9 +45,11 @@ export function TaskRow(props: TaskRowProps): ReactNode {
 			<TaskStatusControl
 				{...task}
 				statuses={props.statuses}
-				canEdit={props.canEditStatus && !isCancelled}
+				canEdit={props.canEditStatus && (props.canCancel || !isCancelled)}
+				canCancel={props.canCancel}
 				label={`Status of task ${task.taskNumber}`}
 				onChange={(statusId) => onSave({ statusId })}
+				onManageStatuses={props.onManageStatuses}
 			/>
 			<span className="text-ink-secondary">{formatShortDate(task.startDate)}</span>
 			<TaskDueDate dueDate={task.dueDate} isOverdue={props.isOverdue} />

@@ -6,7 +6,7 @@ interface TaskListEmptyProps {
 	projectName: string;
 	search: string;
 	hasFilters: boolean;
-	canManage: boolean;
+	canEditTasks: boolean;
 	onNewTask: () => void;
 	onClearFilters: () => void;
 }
@@ -31,12 +31,12 @@ export function TaskListEmpty(props: TaskListEmptyProps): ReactNode {
 		<EmptyState
 			title="No tasks yet"
 			text={
-				props.canManage
+				props.canEditTasks
 					? `Add the first task for ${props.projectName}. You can set dates, assignee and priority after.`
 					: `${props.projectName} has no tasks yet.`
 			}
 		>
-			{props.canManage && <Button onClick={props.onNewTask}>+ New task</Button>}
+			{props.canEditTasks && <Button onClick={props.onNewTask}>+ New task</Button>}
 		</EmptyState>
 	);
 }

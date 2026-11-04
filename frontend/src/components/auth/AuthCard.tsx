@@ -11,7 +11,7 @@ interface AuthCardProps {
 export function AuthCard({ title, subtitle, children }: AuthCardProps): ReactNode {
 	return (
 		<div className="grid min-h-screen grid-rows-shell bg-canvas">
-			<div className="flex items-center gap-2.5 border-b border-line bg-white px-5">
+			<div className="flex items-center gap-2.5 border-b border-line bg-card px-5">
 				<span className="rounded-control bg-primary px-2.5 py-1 text-caption font-bold tracking-wide text-white">
 					EPMS
 				</span>

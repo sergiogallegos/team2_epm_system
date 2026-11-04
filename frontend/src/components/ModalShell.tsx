@@ -36,7 +36,7 @@ export function ModalShell({ label, className, children, onClose }: ModalShellPr
 			<div
 				ref={dialog}
 				className={cx(
-					'max-h-full w-full overflow-auto bg-white shadow-dialog outline-none max-md:h-full max-md:max-w-none max-md:rounded-none',
+					'max-h-full w-full overflow-auto bg-card shadow-dialog outline-none max-md:h-full max-md:max-w-none max-md:rounded-none',
 					className,
 				)}
 				role="dialog"

@@ -6,7 +6,7 @@ import { ErrorMessage } from './ui/ErrorMessage';
 import { PageContent } from './ui/PageContent';
 import { StatusMessage } from './ui/StatusMessage';
 
-/** A refresh returns to the same URL after sign-in; choosing Sign out does not. */
+/** A refresh returns to the same URL after sign-in; choosing Log out does not. */
 export function RequireSession(): ReactNode {
 	const { token, actor, profileError, hasSignedOut, onSignOut } = useSession();
 	const location = useLocation();
@@ -22,7 +22,7 @@ export function RequireSession(): ReactNode {
 			<PageContent>
 				<ErrorMessage>{profileError}</ErrorMessage>
 				<Button variant="secondary" onClick={onSignOut}>
-					Sign out
+					Log out
 				</Button>
 			</PageContent>
 		);

@@ -35,7 +35,7 @@ describe('useProjectMetrics', () => {
 	});
 
 	test.each([
-		['creating', () => createTask('token', 'p1', 'New')],
+		['creating', () => createTask('token', 'p1', { title: 'New' })],
 		['updating', () => updateTask('token', 't1', { progress: 50 })],
 		['cancelling', () => cancelTask('token', 't1')],
 		['restoring', () => restoreTask('token', 't1')],

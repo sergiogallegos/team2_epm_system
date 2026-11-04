@@ -1,14 +1,17 @@
 import { useCallback, useState } from 'react';
+import { SettingsSection } from '../components/settings/SettingsNav';
 
 export interface ShellPanels {
 	isCollapsed: boolean;
 	isDrawerOpen: boolean;
 	isSettingsOpen: boolean;
+	settingsSection: SettingsSection | undefined;
 	isCreatingProject: boolean;
 	onToggleCollapsed: () => void;
 	onToggleDrawer: () => void;
 	onCloseDrawer: () => void;
 	onOpenSettings: () => void;
+	onManageStatuses: () => void;
 	onCloseSettings: () => void;
 	onNewProject: () => void;
 	onCloseNewProject: () => void;
@@ -19,17 +22,26 @@ export function useShellPanels(): ShellPanels {
 	const [isCollapsed, setIsCollapsed] = useState(false);
 	const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 	const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+	const [settingsSection, setSettingsSection] = useState<SettingsSection>();
 	const [isCreatingProject, setIsCreatingProject] = useState(false);
 
 	return {
 		isCollapsed,
 		isDrawerOpen,
 		isSettingsOpen,
+		settingsSection,
 		isCreatingProject,
 		onToggleCollapsed: () => setIsCollapsed(!isCollapsed),
 		onToggleDrawer: () => setIsDrawerOpen(!isDrawerOpen),
 		onCloseDrawer: () => setIsDrawerOpen(false),
-		onOpenSettings: () => setIsSettingsOpen(true),
+		onOpenSettings: () => {
+			setSettingsSection(undefined);
+			setIsSettingsOpen(true);
+		},
+		onManageStatuses: () => {
+			setSettingsSection('statuses');
+			setIsSettingsOpen(true);
+		},
 		onCloseSettings: useCallback(() => setIsSettingsOpen(false), []),
 		onNewProject: () => {
 			setIsDrawerOpen(false);

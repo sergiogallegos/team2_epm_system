@@ -9,14 +9,13 @@ interface TaskFieldRowProps {
 	members: ProjectMember[];
 	statuses: TaskStatusDefinition[];
 	currentUserId: string;
-	canManage: boolean;
-	canEditStatus: boolean;
+	canEdit: boolean;
 	onSave: (changes: TaskChanges) => void;
 }
 
 /** Assignee, status, and priority. Locked fields show a lock icon and plain text. */
 export function TaskFieldRow(props: TaskFieldRowProps): ReactNode {
-	const { task, canManage, onSave } = props;
+	const { task, canEdit, onSave } = props;
 
 	return (
 		<div className="flex flex-wrap items-center gap-5 pb-4">
@@ -24,23 +23,26 @@ export function TaskFieldRow(props: TaskFieldRowProps): ReactNode {
 				assigneeId={task.assigneeId}
 				members={props.members}
 				currentUserId={props.currentUserId}
-				canEdit={canManage}
+				canEdit={canEdit}
 				onChange={(assigneeId) => onSave({ assigneeId })}
 			/>
-			<label className="flex items-center gap-2">
-				<span className="text-caption text-ink-secondary">Status</span>
+			<div className="flex items-center gap-2">
+				<span className="text-caption text-ink-secondary" aria-hidden="true">
+					Status
+				</span>
 				<TaskStatusControl
 					status={task.status}
 					statusId={task.statusId}
 					statuses={props.statuses}
-					canEdit={props.canEditStatus}
+					canEdit={canEdit}
+					canCancel={canEdit}
 					label="Status"
 					onChange={(statusId) => onSave({ statusId })}
 				/>
-			</label>
+			</div>
 			<PriorityField
 				priority={task.priority}
-				canEdit={canManage}
+				canEdit={canEdit}
 				onChange={(priority) => onSave({ priority })}
 			/>
 		</div>

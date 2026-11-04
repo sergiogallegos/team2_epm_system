@@ -12,7 +12,7 @@ import { BoardCreateCard } from './BoardCreateCard';
 interface BoardColumnViewProps {
 	column: BoardColumn;
 	members: ProjectMember[];
-	canManage: boolean;
+	canEditTasks: boolean;
 	canMove: (task: Task) => boolean;
 	drag: BoardDrag;
 	isCreating: boolean;
@@ -54,7 +54,7 @@ function BoardColumnCards(props: BoardColumnViewProps): ReactNode {
 export function BoardColumnView(props: BoardColumnViewProps): ReactNode {
 	const { column, drag, isCreating, onToggleCreating } = props;
 	const { status, tasks } = column;
-	const canCreate = props.canManage && status.isActive;
+	const canCreate = props.canEditTasks && status.isActive;
 
 	return (
 		<section

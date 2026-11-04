@@ -17,32 +17,19 @@ interface TaskDetailsModalProps {
 	onPrevious: (() => void) | null;
 	onNext: (() => void) | null;
 	onTaskChange: (task: Task) => void;
-	onMove: (statusId: string) => void;
 	onToggleCancel: () => Promise<void>;
 	onDelete: () => Promise<void>;
 	onClose: () => void;
 }
 
-function getRoleChip(
-	canManage: boolean,
-	canEditOwnWork: boolean,
-	isReadOnly: boolean,
-): string | null {
-	if (isReadOnly) return 'Read-only';
-
-	if (canManage) return null;
-
-	return canEditOwnWork ? 'Member · can update' : 'Member · view only';
-}
-
-/** The same modal opens from List and Board. Controls follow the viewer's project role. */
+/** The same modal opens from List and Board. Any member edits; only management deletes. */
 export function TaskDetailsModal(props: TaskDetailsModalProps): ReactNode {
 	const { task, onPrevious, onNext, onClose } = props;
 	const { actor, token } = useSignedInSession();
 	const { myRole, status } = props.project;
-	const { canManage, canEditTaskStatus, isReadOnly } = getProjectPermissions(actor, myRole, status);
+	const permissions = getProjectPermissions(actor, myRole, status);
+	const { canManage, canEditTasks: canEdit, isReadOnly } = permissions;
 	const isCancelled = task.status === 'CANCELLED';
-	const canEditOwnWork = canManage || (canEditTaskStatus(task.assigneeId) && !isCancelled);
 	const autosave = useTaskAutosave(task, token, props.onTaskChange);
 
 	return (
@@ -56,23 +43,18 @@ export function TaskDetailsModal(props: TaskDetailsModalProps): ReactNode {
 					projectName={props.project.name}
 					taskNumber={task.taskNumber}
 					saveState={autosave.saveState}
-					roleChip={getRoleChip(canManage, canEditOwnWork, isReadOnly)}
+					roleChip={isReadOnly ? 'Read-only' : null}
 					{...{ onPrevious, onNext, onClose }}
 				/>
 				<TaskModalTop
-					{...{ task, canManage, canEditOwnWork, isReadOnly, autosave }}
+					{...{ task, canEdit, isReadOnly, autosave }}
 					members={props.members}
 					statuses={props.statuses}
 					currentUserId={actor.userId}
 				/>
 			</div>
-			<TaskModalBody {...{ task, canManage, autosave }} canEditProgress={canEditOwnWork} />
-			<TaskModalFooter
-				{...props}
-				{...{ canManage, isCancelled, isReadOnly }}
-				statusId={task.statusId}
-				canMove={canEditOwnWork && !isCancelled}
-			/>
+			<TaskModalBody {...{ task, canEdit, autosave }} />
+			<TaskModalFooter {...props} {...{ canManage, canEdit, isCancelled, isReadOnly }} />
 		</ModalShell>
 	);
 }

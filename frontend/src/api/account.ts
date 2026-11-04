@@ -1,14 +1,18 @@
-import { Account, Role } from '../types/models';
+import { Account, Theme } from '../types/models';
+
+export interface AccountChanges {
+	firstName?: string;
+	lastName?: string;
+	showEmail?: boolean;
+	theme?: Theme;
+}
 import { request } from './client';
 
 export function getAccount(token: string): Promise<Account> {
 	return request<Account>('/auth/me', token);
 }
 
-export function updateAccount(
-	token: string,
-	changes: { fullName?: string; showEmail?: boolean },
-): Promise<void> {
+export function updateAccount(token: string, changes: AccountChanges): Promise<void> {
 	return request<void>('/users/me', token, 'PATCH', changes);
 }
 
@@ -20,6 +24,6 @@ export function changePassword(
 	return request<void>('/auth/change-password', token, 'POST', { currentPassword, newPassword });
 }
 
-export function updateUserRole(token: string, userId: string, role: Role): Promise<void> {
-	return request<void>(`/users/${userId}/role`, token, 'PATCH', { role });
+export function updateUserAdmin(token: string, userId: string, isAdmin: boolean): Promise<void> {
+	return request<void>(`/users/${userId}/admin`, token, 'PATCH', { isAdmin });
 }

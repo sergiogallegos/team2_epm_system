@@ -38,15 +38,14 @@ export async function listAllTasks(
 	}
 }
 
-export function createTask(
-	token: string,
-	projectId: string,
-	title: string,
-	statusId?: string,
-): Promise<Task> {
-	return announceWrite(
-		request<Task>(`/projects/${projectId}/tasks`, token, 'POST', { title, statusId }),
-	);
+export interface NewTask {
+	title: string;
+	statusId?: string;
+	assigneeId?: string;
+}
+
+export function createTask(token: string, projectId: string, task: NewTask): Promise<Task> {
+	return announceWrite(request<Task>(`/projects/${projectId}/tasks`, token, 'POST', task));
 }
 
 export function updateTask(token: string, taskId: string, changes: TaskChanges): Promise<Task> {
@@ -67,4 +66,15 @@ export function deleteTask(token: string, taskId: string): Promise<void> {
 
 export function getOpenTaskCounts(token: string, projectId: string): Promise<OpenTaskCount[]> {
 	return request<OpenTaskCount[]>(`/projects/${projectId}/open-task-counts`, token);
+}
+
+/** Every task per assignee, as the List shows them; cancelled ones only when it shows those. */
+export function getTaskCounts(
+	token: string,
+	projectId: string,
+	includeCancelled: boolean,
+): Promise<OpenTaskCount[]> {
+	const query = includeCancelled ? '?includeCancelled=true' : '';
+
+	return request<OpenTaskCount[]>(`/projects/${projectId}/task-counts${query}`, token);
 }

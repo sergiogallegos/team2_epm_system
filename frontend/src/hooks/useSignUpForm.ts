@@ -4,7 +4,8 @@ const MIN_PASSWORD_LENGTH = 8;
 
 export interface SignUpFormValues {
 	email: string;
-	fullName: string;
+	firstName: string;
+	lastName: string;
 	password: string;
 	confirmation: string;
 }
@@ -16,7 +17,13 @@ export interface SignUpFormState {
 	onChange: (field: keyof SignUpFormValues, value: string) => void;
 }
 
-const EMPTY_VALUES: SignUpFormValues = { email: '', fullName: '', password: '', confirmation: '' };
+const EMPTY_VALUES: SignUpFormValues = {
+	email: '',
+	firstName: '',
+	lastName: '',
+	password: '',
+	confirmation: '',
+};
 
 export function isValidEmail(email: string): boolean {
 	return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
@@ -40,7 +47,8 @@ export function isSignUpComplete(values: SignUpFormValues): boolean {
 	return (
 		getSignUpError(values) === '' &&
 		values.email.trim() !== '' &&
-		values.fullName.trim() !== '' &&
+		values.firstName.trim() !== '' &&
+		values.lastName.trim() !== '' &&
 		values.password !== '' &&
 		values.confirmation !== ''
 	);

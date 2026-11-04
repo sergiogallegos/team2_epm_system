@@ -11,8 +11,8 @@ const TASK: Task = {
 	description: '',
 	assigneeId: null,
 	priority: 'MEDIUM',
-	startDate: null,
-	dueDate: null,
+	startDate: '2026-11-02',
+	dueDate: '2026-11-06',
 	progress: 60,
 	estimatedHours: 6,
 	status: 'IN_PROGRESS',
@@ -51,9 +51,13 @@ describe('BoardCard', () => {
 		expect(screen.queryByText('Medium')).toBeNull();
 	});
 
-	test('shows hours', () => {
+	test('shows the duration in working days instead of hours or days left', () => {
 		renderCard();
-		expect(screen.getByText('6h')).toBeTruthy();
+		expect(screen.getByText('5d').closest('[title]')?.getAttribute('title')).toBe(
+			'Duration (working days)',
+		);
+		expect(screen.queryByText('6h')).toBeNull();
+		expect(screen.queryByText(/left|overdue/)).toBeNull();
 	});
 
 	test('the progress border has the status color and length', () => {

@@ -5,7 +5,6 @@ import { Brand } from './Brand';
 import { Icon } from './Icon';
 import { ProjectAvatar } from './ProjectAvatar';
 import { ProjectTabs } from './ProjectTabs';
-import { UserMenu } from './UserMenu';
 
 interface TopBarProps {
 	project: Project | undefined;
@@ -14,12 +13,12 @@ interface TopBarProps {
 	onToggleDrawer: () => void;
 }
 
-/** Brand and account are always shown; the project name and tabs need an open project. */
+/** The brand is always shown; the project name and tabs need an open project. */
 export function TopBar(props: TopBarProps): ReactNode {
 	const { project } = props;
 
 	return (
-		<header className="grid grid-cols-topbar items-center border-b border-line bg-white pr-5 pl-4 max-lg:grid-cols-topbar-compact max-lg:gap-3 max-md:px-2">
+		<header className="grid grid-cols-topbar items-center border-b border-line bg-card pr-5 pl-4 max-lg:grid-cols-topbar-compact max-lg:gap-3 max-md:px-2">
 			<div className="flex items-center gap-2.5">
 				<IconButton
 					className="lg:hidden"
@@ -45,9 +44,8 @@ export function TopBar(props: TopBarProps): ReactNode {
 					</>
 				)}
 			</div>
-			<div className="flex items-center justify-end gap-4">
-				<UserMenu onOpenSettings={props.onOpenSettings} />
-			</div>
+			{/* Keeps the tabs centered; the account menu is at the bottom of the sidebar. */}
+			<div />
 		</header>
 	);
 }

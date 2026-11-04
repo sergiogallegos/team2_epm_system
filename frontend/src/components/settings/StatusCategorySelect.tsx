@@ -14,7 +14,7 @@ export function StatusCategorySelect(props: StatusCategorySelectProps): ReactNod
 		<Select
 			aria-label={`Category of ${props.statusName}`}
 			variant="inline"
-			className="rounded-control border border-line-strong bg-white py-1.75 pl-2.5 text-caption"
+			className="rounded-control border border-line-strong bg-card py-1.75 pl-2.5 text-caption"
 			value={props.category}
 			onChange={(event) => props.onChange(event.target.value as TaskStatus)}
 		>

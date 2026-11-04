@@ -15,27 +15,28 @@ import { useTaskMove } from '../hooks/useTaskMove';
 import { useTaskQuery } from '../hooks/useTaskQuery';
 import { useUsers } from '../hooks/useUsers';
 import { ProjectMember } from '../types/models';
+import { PagePadding } from '../components/ui/PagePadding';
 
 /** The Board tab. Shares its data, toolbar, and Task modal with the List tab. */
 export function ProjectBoardPage(): ReactNode {
 	const { project, taskStatuses } = useProjectOutlet();
 	const { statuses, revision } = taskStatuses;
 	const { token } = useSignedInSession();
-	const { canManage, canEditTaskStatus } = useProjectPermissions(project.myRole, project.status);
+	const { canEditTasks } = useProjectPermissions(project.myRole, project.status);
 	const query = useTaskQuery();
 	const data = useProjectTasks(project.id, token, { query: query.queryString, revision });
 	const { users: members } = useUsers<ProjectMember>(`/projects/${project.id}/members`, token);
 	const openTask = useOpenTask(data.tasks);
-	const actions = useTaskListActions(project.id, token, data, openTask);
+	const actions = useTaskListActions(project.id, token, data, { openTask, ...query });
 	const move = useTaskMove(token, statuses, data);
 	const [creatingIn, setCreatingIn] = useState<string | null>(null);
 	const defaultStatus = statuses.find((status) => status.isDefault);
 
 	return (
-		<div className="flex h-full min-h-105 flex-col gap-4 px-8 py-6 max-md:px-4 max-md:py-4">
+		<PagePadding className="flex h-full min-h-105 flex-col gap-4">
 			<TaskToolbar
-				{...{ canManage, query, members }}
-				openCounts={data.openCounts}
+				{...{ canEditTasks, query, members }}
+				taskCounts={data.taskCounts}
 				onNewTask={() => setCreatingIn(defaultStatus?.id ?? null)}
 			>
 				<BoardHint />
@@ -44,15 +45,15 @@ export function ProjectBoardPage(): ReactNode {
 			{data.error && <ErrorMessage>{data.error}</ErrorMessage>}
 			{!data.isLoading && !data.error && (
 				<BoardColumns
-					{...{ statuses, members, canManage, move, creatingIn }}
+					{...{ statuses, members, canEditTasks, move, creatingIn }}
 					tasks={data.tasks}
-					canMove={(task) => canEditTaskStatus(task.assigneeId)}
+					canMove={() => canEditTasks}
 					onCreatingIn={setCreatingIn}
 					onCreate={actions.onCreate}
 					onOpenTask={openTask.onOpen}
 				/>
 			)}
 			<OpenTaskModal {...data} {...{ openTask, actions, project, members, statuses, move }} />
-		</div>
+		</PagePadding>
 	);
 }

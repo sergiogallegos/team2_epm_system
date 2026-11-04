@@ -6,7 +6,7 @@ import { cx } from '../../ui/cx';
 
 const PRIORITY_COLORS: Record<TaskPriority, string> = {
 	HIGH: 'text-danger',
-	MEDIUM: 'text-warning',
+	MEDIUM: 'text-ink',
 	LOW: 'text-success',
 };
 
@@ -24,15 +24,21 @@ export function PriorityField({ priority, canEdit, onChange }: PriorityFieldProp
 				<Select
 					variant="inline"
 					className={cx(
-						'rounded-input border border-line-strong bg-white py-1.75 pl-3 font-medium',
+						'rounded-input border border-line-strong bg-card py-1.75 pl-3 font-medium',
 						PRIORITY_COLORS[priority],
 					)}
 					value={priority}
 					onChange={(event) => onChange(event.target.value as TaskPriority)}
 				>
-					<option value="HIGH">High</option>
-					<option value="MEDIUM">Medium (normal)</option>
-					<option value="LOW">Low</option>
+					<option className={cx('bg-card', PRIORITY_COLORS.HIGH)} value="HIGH">
+						High
+					</option>
+					<option className={cx('bg-card', PRIORITY_COLORS.MEDIUM)} value="MEDIUM">
+						Medium (normal)
+					</option>
+					<option className={cx('bg-card', PRIORITY_COLORS.LOW)} value="LOW">
+						Low
+					</option>
 				</Select>
 			) : (
 				<span className={cx('flex items-center gap-2 font-semibold', PRIORITY_COLORS[priority])}>

@@ -8,7 +8,14 @@ import { ProjectMembershipRow } from './ProjectMembershipRow';
 
 vi.mock('../../api/projects', () => ({ leaveProject: vi.fn() }));
 
-const ACTOR: Actor = { userId: 'me', email: 'me@example.com', fullName: 'Me', role: 'TEAM_MEMBER' };
+const ACTOR: Actor = {
+	userId: 'me',
+	email: 'me@example.com',
+	firstName: 'Me',
+	lastName: 'Test',
+	fullName: 'Me Test',
+	isAdmin: false,
+};
 const onLeft = vi.fn().mockResolvedValue(undefined);
 const onClose = vi.fn();
 

@@ -31,8 +31,10 @@ const SIGNED_OUT: Session = {
 const actor = (email: string): Actor => ({
 	userId: 'u1',
 	email,
-	fullName: 'Someone',
-	role: 'TEAM_MEMBER',
+	firstName: 'Someone',
+	lastName: 'Test',
+	fullName: 'Someone Test',
+	isAdmin: false,
 });
 
 function renderPage(session: Session = SIGNED_OUT): void {
@@ -86,7 +88,8 @@ describe('AcceptInvitePage', () => {
 	test('signing up registers with the invited email, joins, and confirms', async () => {
 		renderPage();
 		await screen.findByText('Bridge');
-		type('Full name', ' Paula W ');
+		type('First name', ' Paula ');
+		type('Last name', ' Witherspoon ');
 		type('Password', 'long-password');
 		type('Confirm password', 'long-password');
 		fireEvent.click(screen.getByRole('button', { name: 'Create account and join' }));
@@ -94,7 +97,8 @@ describe('AcceptInvitePage', () => {
 		screen.getByText('You joined Bridge as a Manager.');
 		expect(registerUser).toHaveBeenCalledWith({
 			email: 'new@example.com',
-			fullName: 'Paula W',
+			firstName: 'Paula',
+			lastName: 'Witherspoon',
 			password: 'long-password',
 		});
 		expect(acceptInvitation).toHaveBeenCalledWith('access', 'secret');
@@ -137,10 +141,10 @@ describe('AcceptInvitePage', () => {
 		expect(acceptInvitation).toHaveBeenCalledWith('current', 'secret');
 	});
 
-	test('a signed-in user with another email cannot join and can sign out', async () => {
+	test('a signed-in user with another email cannot join and can log out', async () => {
 		const session = { ...SIGNED_OUT, token: 'current', actor: actor('other@example.com') };
 		renderPage(session);
-		fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
+		fireEvent.click(await screen.findByRole('button', { name: 'Log out' }));
 		expect(session.onSignOut).toHaveBeenCalled();
 		expect(screen.queryByRole('button', { name: 'Join project' })).toBeNull();
 		expect(acceptInvitation).not.toHaveBeenCalled();

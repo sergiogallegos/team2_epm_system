@@ -4,14 +4,11 @@ import { Button } from '../../ui/Button';
 import { ErrorMessage } from '../../ui/ErrorMessage';
 
 interface TaskCancelActionProps {
-	isCancelled: boolean;
 	onToggleCancel: () => Promise<void>;
 }
 
-export function TaskCancelAction({
-	isCancelled,
-	onToggleCancel,
-}: TaskCancelActionProps): ReactNode {
+/** Restores a cancelled task to the status it had before. */
+export function TaskCancelAction({ onToggleCancel }: TaskCancelActionProps): ReactNode {
 	const action = useAction();
 
 	return (
@@ -22,7 +19,7 @@ export function TaskCancelAction({
 				disabled={action.busy}
 				onClick={() => void action.run(onToggleCancel)}
 			>
-				{isCancelled ? 'Restore task' : 'Cancel task'}
+				Restore task
 			</Button>
 			{action.error && <ErrorMessage>{action.error}</ErrorMessage>}
 		</>

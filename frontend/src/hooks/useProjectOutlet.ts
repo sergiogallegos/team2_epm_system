@@ -7,6 +7,7 @@ export interface ProjectOutlet {
 	taskStatuses: TaskStatuses;
 	onProjectChange: () => Promise<void>;
 	metrics: DashboardMetrics | null;
+	onManageStatuses: () => void;
 }
 
 /** The project resolved from the URL by ProjectLayoutPage. */

@@ -1,10 +1,15 @@
-import { useCallback, useEffect, useState } from 'react';
-import { getOpenTaskCounts, listAllTasks } from '../api/tasks';
+import { useCallback, useState } from 'react';
+import { listAllTasks } from '../api/tasks';
 import { OpenTaskCount, Task } from '../types/models';
+import { useLoad } from './useLoad';
+import { useProfileName } from './useSession';
+import { useTaskCounts } from './useTaskCounts';
+
+const NO_TASKS: Task[] = [];
 
 export interface ProjectTasks {
 	tasks: Task[];
-	openCounts: OpenTaskCount[];
+	taskCounts: OpenTaskCount[];
 	isLoading: boolean;
 	error: string;
 	onRefresh: () => Promise<void>;
@@ -14,50 +19,46 @@ export interface ProjectTasks {
 export interface ProjectTaskRequest {
 	query: string;
 	revision: number;
+	includeCancelled?: boolean;
 }
 
-/** A project's tasks. A new status revision reloads them, because status changes can move tasks. */
+/**
+ * A project's tasks. A new status revision reloads them, because status changes can move tasks, and so
+ * does renaming yourself, because each task carries its assignee's name.
+ */
 export function useProjectTasks(
 	projectId: string,
 	token: string,
-	{ query, revision }: ProjectTaskRequest,
+	{ query, revision, includeCancelled = false }: ProjectTaskRequest,
 ): ProjectTasks {
-	const [tasks, setTasks] = useState<Task[]>([]);
-	const [openCounts, setOpenCounts] = useState<OpenTaskCount[]>([]);
-	const [isLoading, setIsLoading] = useState(true);
-	const [error, setError] = useState('');
-	const load = useCallback(
-		() => Promise.all([listAllTasks(token, projectId, query), getOpenTaskCounts(token, projectId)]),
-		// eslint-disable-next-line react-hooks/exhaustive-deps -- the revision forces a reload.
-		[token, projectId, query, revision],
-	);
-
-	useEffect(() => {
-		let isActive = true;
-		load()
-			.then(([loadedTasks, counts]) => {
-				if (isActive) {
-					setTasks(loadedTasks);
-					setOpenCounts(counts);
-				}
-			})
-			.catch((failure: Error) => isActive && setError(failure.message))
-			.finally(() => isActive && setIsLoading(false));
-
-		return () => {
-			isActive = false;
-		};
-	}, [load]);
+	// A task change can move the counts, which only the server knows exactly. Both numbers only
+	// grow, so their sum changes whenever either does.
+	const [countsVersion, setCountsVersion] = useState(0);
+	const taskCounts = useTaskCounts(projectId, token, includeCancelled, revision + countsVersion);
+	const profileName = useProfileName();
+	const load = useCallback(() => listAllTasks(token, projectId, query), [token, projectId, query]);
+	// Each task carries its assignee's name, so renaming yourself reloads them too.
+	const refreshKey = `${revision}:${profileName ?? ''}`;
+	const { data, error, isLoading, reload, setData } = useLoad(load, refreshKey);
 
 	const onRefresh = useCallback(async (): Promise<void> => {
-		const [loadedTasks, counts] = await load();
-		setTasks(loadedTasks);
-		setOpenCounts(counts);
-		setError('');
-	}, [load]);
-	const onTaskChange = useCallback((task: Task): void => {
-		setTasks((current) => current.map((item) => (item.id === task.id ? task : item)));
-	}, []);
+		await reload();
+		setCountsVersion((version) => version + 1);
+	}, [reload]);
+	const onTaskChange = useCallback(
+		(task: Task): void => {
+			setData((current) => current?.map((item) => (item.id === task.id ? task : item)));
+			setCountsVersion((version) => version + 1);
+		},
+		[setData],
+	);
 
-	return { tasks, openCounts, isLoading, error, onRefresh, onTaskChange };
+	return {
+		tasks: data ?? NO_TASKS,
+		taskCounts,
+		isLoading,
+		error: error?.message ?? '',
+		onRefresh,
+		onTaskChange,
+	};
 }

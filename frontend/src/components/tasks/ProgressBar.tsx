@@ -18,8 +18,8 @@ export function ProgressBar({ progress, isCancelled = false, color }: ProgressBa
 	const projectColor = color && !isCancelled ? { backgroundColor: color } : undefined;
 
 	return (
-		<span className="flex items-center gap-2.5 max-md:w-full">
-			<span className="h-1.5 flex-1 overflow-hidden rounded-full bg-progress-track">
+		<span className="flex items-center gap-2 max-md:w-full">
+			<span className="h-1.5 max-w-15 flex-1 overflow-hidden rounded-full bg-progress-track">
 				<span
 					className={cx('block h-full rounded-full', getFillClass(progress, isCancelled))}
 					style={{ width: `${progress}%`, ...projectColor }}

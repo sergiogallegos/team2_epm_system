@@ -70,7 +70,7 @@ export function PreferencesSection({ project, onSaved }: PreferencesSectionProps
 	return (
 		<div className="flex flex-col gap-5">
 			<SettingsHeading title="Preferences" text="How this project looks for everyone on it." />
-			<section className="rounded-card border border-line bg-white px-6 py-4">
+			<section className="rounded-card border border-line bg-card px-6 py-4">
 				<h3 className="mb-2.5 font-bold">Task progress bar color</h3>
 				<ColorChoices
 					selected={project.progressColor ?? null}

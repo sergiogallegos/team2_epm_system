@@ -24,7 +24,7 @@ export function BoardCard(props: BoardCardProps): ReactNode {
 			tabIndex={0}
 			aria-label={`Task ${task.taskNumber}: ${task.title}`}
 			className={cx(
-				'relative flex flex-none flex-col gap-2.5 overflow-hidden rounded-input border border-line bg-white px-3 pt-3 pb-3.5 select-none hover:border-primary-border hover:shadow-tab',
+				'relative flex flex-none flex-col gap-2.5 overflow-hidden rounded-input border border-line bg-card px-3 pt-3 pb-3.5 select-none hover:border-primary-border hover:shadow-tab',
 				canMove ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer',
 			)}
 			onPointerDown={canMove ? props.onPointerDown : undefined}

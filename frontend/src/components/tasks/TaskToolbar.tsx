@@ -6,10 +6,10 @@ import { Button } from '../ui/Button';
 import { MemberFilter } from './MemberFilter';
 
 interface TaskToolbarProps {
-	canManage: boolean;
+	canEditTasks: boolean;
 	query: TaskQuery;
 	members: ProjectMember[];
-	openCounts: OpenTaskCount[];
+	taskCounts: OpenTaskCount[];
 	children: ReactNode;
 	onNewTask: () => void;
 }
@@ -21,7 +21,7 @@ export function TaskToolbar(props: TaskToolbarProps): ReactNode {
 	return (
 		<div className="flex flex-wrap items-center justify-between gap-4">
 			<div className="flex flex-wrap items-center gap-2.5">
-				{props.canManage && (
+				{props.canEditTasks && (
 					<Button size="small" onClick={props.onNewTask}>
 						<Icon name="plus" size={16} />
 						New task
@@ -39,7 +39,7 @@ export function TaskToolbar(props: TaskToolbarProps): ReactNode {
 				</label>
 				<MemberFilter
 					members={props.members}
-					openCounts={props.openCounts}
+					taskCounts={props.taskCounts}
 					selected={query.assignees}
 					onToggle={query.onToggleAssignee}
 					onClear={query.onClearAssignees}

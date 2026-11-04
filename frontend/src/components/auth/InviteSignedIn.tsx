@@ -27,7 +27,7 @@ export function InviteSignedIn(props: InviteSignedInProps): ReactNode {
 					you&apos;re signed in as <strong className="wrap-anywhere">{actorEmail}</strong>.
 				</p>
 				<Button variant="secondary" onClick={onSignOut}>
-					Sign out
+					Log out
 				</Button>
 			</>
 		);

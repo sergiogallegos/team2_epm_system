@@ -7,7 +7,7 @@ import { AuthSwitch } from '../components/auth/AuthSwitch';
 import { SignUpFields } from '../components/auth/SignUpFields';
 import { ErrorMessage } from '../components/ui/ErrorMessage';
 import { useAction } from '../hooks/useAction';
-import { useReturnPath } from '../hooks/useReturnPath';
+import { AFTER_SIGN_IN, useReturnPath } from '../hooks/useReturnPath';
 import { useSession } from '../hooks/useSession';
 import { useSignUpForm } from '../hooks/useSignUpForm';
 
@@ -18,14 +18,19 @@ export function SignUpPage(): ReactNode {
 	const action = useAction();
 	const form = useSignUpForm();
 
-	if (token) return <Navigate to={returnPath} replace />;
+	if (token) return <Navigate to={returnPath} replace state={AFTER_SIGN_IN} />;
 
 	function submit(event: FormEvent): void {
 		event.preventDefault();
 		const email = form.values.email.trim();
 		const { password } = form.values;
 		void action.run(async () => {
-			await registerUser({ email, fullName: form.values.fullName.trim(), password });
+			await registerUser({
+				email,
+				firstName: form.values.firstName.trim(),
+				lastName: form.values.lastName.trim(),
+				password,
+			});
 			onSignIn(await signIn(email, password));
 		});
 	}

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { Task, TaskStatus, TaskStatusDefinition } from './models';
-import { getBoardColumns, getDueLabel, getMoveMessage } from './taskBoard';
+import { getBoardColumns, getMoveMessage } from './taskBoard';
 
 const TASK: Task = {
 	id: 't1',
@@ -29,13 +29,6 @@ const status = (id: string, category: TaskStatus, isActive = true): TaskStatusDe
 	position: 0,
 	taskCount: 0,
 });
-const due = (dueDate: string, category: TaskStatus = 'IN_PROGRESS'): Task => ({
-	...TASK,
-	dueDate,
-	status: category,
-});
-const TODAY = '2026-11-10';
-
 describe('getBoardColumns', () => {
 	const ids = (statuses: TaskStatusDefinition[], tasks: Task[]): string[] =>
 		getBoardColumns(statuses, tasks).map((column) => column.status.id);
@@ -58,29 +51,6 @@ describe('getBoardColumns', () => {
 			[{ ...TASK, status: 'CANCELLED' }],
 		);
 		expect(column.tasks).toEqual([]);
-	});
-});
-
-describe('getDueLabel', () => {
-	test.each([
-		['2026-11-07', '3 days overdue', 'overdue'],
-		['2026-11-09', '1 day overdue', 'overdue'],
-		['2026-11-10', 'Due today', 'soon'],
-		['2026-11-11', '1 day left', 'soon'],
-		['2026-11-13', '3 days left', 'soon'],
-		['2026-11-14', '4 days left', 'normal'],
-	])('due %s reads %s', (dueDate, text, tone) => {
-		expect(getDueLabel(due(dueDate), TODAY)).toEqual({ text, tone });
-	});
-
-	test('counts across a month and a daylight saving change', () => {
-		expect(getDueLabel(due('2026-11-02'), '2026-10-30')?.text).toBe('3 days left');
-	});
-
-	test('has nothing to say without a date or once finished', () => {
-		expect(getDueLabel(TASK, TODAY)).toBeNull();
-		expect(getDueLabel(due('2026-11-01', 'DONE'), TODAY)).toBeNull();
-		expect(getDueLabel(due('2026-11-01', 'CANCELLED'), TODAY)).toBeNull();
 	});
 });
 

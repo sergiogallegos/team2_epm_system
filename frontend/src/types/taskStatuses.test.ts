@@ -35,6 +35,11 @@ describe('getStatusOptions', () => {
 		expect(getStatusOptions(ALL, 'off').map((item) => item.id)).toContain('off');
 	});
 
+	test('offers active cancelled statuses last to those who may cancel', () => {
+		const options = getStatusOptions([VOID, ...ALL.slice(0, -1)], 'todo', true);
+		expect(options.map((item) => item.id)).toEqual(['todo', 'doing', 'done', 'void']);
+	});
+
 	test('keeps a cancelled current status', () => {
 		expect(getStatusOptions(ALL, 'void').map((item) => item.id)).toContain('void');
 	});

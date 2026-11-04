@@ -1,8 +1,8 @@
 import { ReactNode } from 'react';
 import { Outlet } from 'react-router-dom';
-import { useShellData } from '../../hooks/useShellData';
+import { ShellData, useShellData } from '../../hooks/useShellData';
 import { ShellOutlet } from '../../hooks/useShellOutlet';
-import { useShellPanels } from '../../hooks/useShellPanels';
+import { ShellPanels, useShellPanels } from '../../hooks/useShellPanels';
 import { SettingsModal } from '../settings/SettingsModal';
 import { cx } from '../ui/cx';
 import { NewProjectModal } from './NewProjectModal';
@@ -16,12 +16,33 @@ function getBodyClass(isCollapsed: boolean): string {
 	);
 }
 
+/** Settings and New project, which open over the whole shell. */
+function ShellModals({ data, panels }: { data: ShellData; panels: ShellPanels }): ReactNode {
+	const { projectsState, currentProject, taskStatuses } = data;
+
+	return (
+		<>
+			{panels.isSettingsOpen && (
+				<SettingsModal
+					{...{ projectsState, currentProject, taskStatuses }}
+					initialSection={panels.settingsSection}
+					onClose={panels.onCloseSettings}
+				/>
+			)}
+			{panels.isCreatingProject && (
+				<NewProjectModal onClose={panels.onCloseNewProject} onCreated={projectsState.onRefresh} />
+			)}
+		</>
+	);
+}
+
 /** Layout for every signed-in page. Settings is state here, so it never has a URL. */
 export function AppShell(): ReactNode {
 	const data = useShellData();
-	const { projectsState, currentProject, taskStatuses } = data;
+	const { projectsState, currentProject } = data;
 	const panels = useShellPanels();
-	const outlet: ShellOutlet = { ...data, onNewProject: panels.onNewProject };
+	const { onNewProject, onManageStatuses } = panels;
+	const outlet: ShellOutlet = { ...data, onNewProject, onManageStatuses };
 
 	return (
 		<div className="grid h-screen grid-rows-shell">
@@ -40,20 +61,13 @@ export function AppShell(): ReactNode {
 					onToggleCollapsed={panels.onToggleCollapsed}
 					onCloseDrawer={panels.onCloseDrawer}
 					onNewProject={panels.onNewProject}
+					onOpenSettings={panels.onOpenSettings}
 				/>
 				<div className="min-h-0 min-w-0 overflow-auto">
 					<Outlet context={outlet} />
 				</div>
 			</div>
-			{panels.isSettingsOpen && (
-				<SettingsModal
-					{...{ projectsState, currentProject, taskStatuses }}
-					onClose={panels.onCloseSettings}
-				/>
-			)}
-			{panels.isCreatingProject && (
-				<NewProjectModal onClose={panels.onCloseNewProject} onCreated={projectsState.onRefresh} />
-			)}
+			<ShellModals data={data} panels={panels} />
 		</div>
 	);
 }

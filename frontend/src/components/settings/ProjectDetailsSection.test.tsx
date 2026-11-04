@@ -7,7 +7,14 @@ import { ProjectDetailsSection } from './ProjectDetailsSection';
 
 vi.mock('../../api/projects', () => ({ deleteProject: vi.fn(), updateProject: vi.fn() }));
 
-const ACTOR: Actor = { userId: 'me', email: 'me@example.com', fullName: 'Me', role: 'TEAM_MEMBER' };
+const ACTOR: Actor = {
+	userId: 'me',
+	email: 'me@example.com',
+	firstName: 'Me',
+	lastName: 'Test',
+	fullName: 'Me Test',
+	isAdmin: false,
+};
 const onSaved = vi.fn().mockResolvedValue(undefined);
 const onDeleted = vi.fn().mockResolvedValue(undefined);
 

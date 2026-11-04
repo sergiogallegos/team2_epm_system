@@ -1,16 +1,15 @@
 import { ReactNode } from 'react';
 import { formatShortDate } from '../../types/display';
 import { PRIORITY_LABELS, Task } from '../../types/models';
-import { DueLabel, getDueLabel } from '../../types/taskBoard';
-import { getLocalToday } from '../../types/workingDays';
+import { countWorkingDays, getLocalToday } from '../../types/workingDays';
 import { Icon } from '../layout/Icon';
 import { cx } from '../ui/cx';
 
-const DUE_TONES: Record<DueLabel['tone'], string> = {
-	overdue: 'font-medium text-overdue',
-	soon: 'font-medium text-warning',
-	normal: 'text-muted',
-};
+function isOverdue(task: Task): boolean {
+	return Boolean(
+		task.dueDate && task.dueDate < getLocalToday() && !['DONE', 'CANCELLED'].includes(task.status),
+	);
+}
 
 interface BoardCardMetaProps {
 	task: Task;
@@ -18,7 +17,7 @@ interface BoardCardMetaProps {
 
 /** Cards show only Low and High, since Medium is the normal case. */
 export function BoardCardMeta({ task }: BoardCardMetaProps): ReactNode {
-	const dueLabel = getDueLabel(task, getLocalToday());
+	const duration = countWorkingDays(task.startDate, task.dueDate);
 	const isHigh = task.priority === 'HIGH';
 
 	return (
@@ -37,16 +36,21 @@ export function BoardCardMeta({ task }: BoardCardMetaProps): ReactNode {
 				</span>
 			)}
 			{task.dueDate && (
-				<span className="flex items-center gap-1.25 whitespace-nowrap">
+				<span
+					title={isOverdue(task) ? 'Overdue' : 'Due date'}
+					className={cx(
+						'flex items-center gap-1.25 whitespace-nowrap',
+						isOverdue(task) && 'font-medium text-overdue',
+					)}
+				>
 					<Icon name="calendar" size={13} />
 					{formatShortDate(task.dueDate)}
-					{dueLabel && <span className={DUE_TONES[dueLabel.tone]}>· {dueLabel.text}</span>}
 				</span>
 			)}
-			{task.estimatedHours !== null && (
-				<span title="Estimation (hours)" className="flex items-center gap-1 whitespace-nowrap">
+			{duration !== null && (
+				<span title="Duration (working days)" className="flex items-center gap-1 whitespace-nowrap">
 					<Icon name="clock" size={13} />
-					{task.estimatedHours}h
+					{duration}d
 				</span>
 			)}
 		</span>

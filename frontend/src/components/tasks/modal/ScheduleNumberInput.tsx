@@ -24,7 +24,7 @@ export function ScheduleNumberInput(props: ScheduleNumberInputProps): ReactNode 
 		<span className="flex items-center gap-2">
 			<input
 				aria-label={props.label}
-				className="w-16 rounded-control border border-line-strong bg-white px-2 py-1.25 text-right text-caption font-medium"
+				className="w-16 rounded-control border border-line-strong bg-card px-2 py-1.25 text-right text-caption font-medium"
 				type="number"
 				min="0"
 				value={draft}

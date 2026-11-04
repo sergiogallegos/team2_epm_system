@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { getReturnPath } from './useReturnPath';
+import { AFTER_SIGN_IN, getReturnPath, isAfterSignIn } from './useReturnPath';
 
 describe('return path after sign-in', () => {
 	test('returns to the recorded path', () => {
@@ -13,4 +13,17 @@ describe('return path after sign-in', () => {
 	test.each(['https://example.com', '//example.com', 42])('ignores the unsafe value %s', (from) => {
 		expect(getReturnPath({ from })).toBe('/');
 	});
+});
+
+describe('the redirect after signing in', () => {
+	test('is marked, so a project the new user cannot open can be skipped', () => {
+		expect(isAfterSignIn(AFTER_SIGN_IN)).toBe(true);
+	});
+
+	test.each([null, undefined, { from: '/projects/1/list' }, 'isAfterSignIn'])(
+		'is not confused with other navigation: %j',
+		(state) => {
+			expect(isAfterSignIn(state)).toBe(false);
+		},
+	);
 });

@@ -10,7 +10,7 @@ const COLUMNS: { field: TaskSortField; label: string; title?: string }[] = [
 	{ field: 'status', label: 'STATUS' },
 	{ field: 'startDate', label: 'START' },
 	{ field: 'dueDate', label: 'DUE' },
-	{ field: 'duration', label: 'DUR.', title: 'Duration (working days)' },
+	{ field: 'duration', label: 'DURATION', title: 'Duration (working days)' },
 	{ field: 'progress', label: 'PROGRESS' },
 ];
 
@@ -21,7 +21,7 @@ interface TaskTableHeaderProps {
 
 export function TaskTableHeader({ sort, onSort }: TaskTableHeaderProps): ReactNode {
 	return (
-		<div className="grid h-9.5 grid-cols-task-list items-center pr-3 pl-2 text-tiny font-bold tracking-widest max-md:hidden">
+		<div className="sticky top-0 z-10 grid h-9.5 grid-cols-task-list items-center bg-card pr-3 pl-2 text-tiny font-bold tracking-widest max-md:hidden">
 			{COLUMNS.map((column) => {
 				const isSorted = sort.field === column.field;
 

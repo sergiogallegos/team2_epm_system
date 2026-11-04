@@ -52,12 +52,13 @@ export function getNextSort(current: TaskSort, field: TaskSortField): TaskSort {
 	return { field, direction: current.direction === 'asc' ? 'desc' : 'asc' };
 }
 
-export function useTaskQuery(): TaskQuery {
+/** The List shows cancelled tasks from the start; the Board never shows them. */
+export function useTaskQuery({ isShowingCancelled: initial = false } = {}): TaskQuery {
 	const [search, setSearch] = useState('');
 	const [appliedSearch, setAppliedSearch] = useState('');
 	const [sort, setSort] = useState<TaskSort>({ field: 'number', direction: 'asc' });
 	const [assignees, setAssignees] = useState<string[]>([]);
-	const [isShowingCancelled, setIsShowingCancelled] = useState(false);
+	const [isShowingCancelled, setIsShowingCancelled] = useState(initial);
 
 	useEffect(() => {
 		const timer = setTimeout(() => setAppliedSearch(search), SEARCH_DELAY_MS);

@@ -3,6 +3,7 @@ import { getProjectMetrics } from '../api/metrics';
 import { subscribeToTaskWrites } from '../api/tasks';
 import { DashboardMetrics } from '../types/models';
 import { getLocalToday } from '../types/workingDays';
+import { useProfileName } from './useSession';
 
 interface LoadedMetrics {
 	projectId: string;
@@ -19,6 +20,8 @@ export function useProjectMetrics(
 	statusRevision: number,
 ): DashboardMetrics | null {
 	const [loaded, setLoaded] = useState<LoadedMetrics | null>(null);
+	// Workload and Needs attention show names, so renaming yourself reloads them.
+	const profileName = useProfileName();
 
 	useEffect(() => {
 		let latestRequest = 0;
@@ -39,7 +42,7 @@ export function useProjectMetrics(
 			latestRequest = -1;
 			unsubscribe();
 		};
-	}, [projectId, token, statusRevision]);
+	}, [projectId, token, statusRevision, profileName]);
 
 	return loaded?.projectId === projectId ? loaded.metrics : null;
 }

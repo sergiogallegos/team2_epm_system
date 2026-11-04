@@ -1,12 +1,18 @@
-export type Role = 'ADMIN' | 'PROJECT_MANAGER' | 'TEAM_MEMBER';
-
 export type TaskStatus = 'TODO' | 'IN_PROGRESS' | 'DONE' | 'CANCELLED';
+
+/** Decision 45: the canvas colors a user picks in Settings > Preferences. */
+export type Theme = 'WHITE' | 'BONE' | 'DARK' | 'DEEP_FOCUS' | 'SAGE';
 
 export interface Actor {
 	userId: string;
 	email: string;
+	firstName: string;
+	lastName: string;
+	/** Decision 44: built by the server from the first and last name, for display only. */
 	fullName: string;
-	role: Role;
+	isAdmin: boolean;
+	/** From your own profile; absent only in test fixtures, which then use White. */
+	theme?: Theme;
 }
 
 export interface Project {
@@ -66,9 +72,12 @@ export const PROGRESS_COLORS = ['#0070C9', '#00733A', '#6941C6', '#C4320A', '#33
 export interface Account {
 	userId: string;
 	email: string;
+	firstName: string;
+	lastName: string;
 	fullName: string;
-	role: Role;
+	isAdmin: boolean;
 	showEmail: boolean;
+	theme: Theme;
 	createdAt: string;
 }
 
@@ -179,7 +188,7 @@ export interface UserOption {
 	/** Null when a teammate hid it and the viewer may not see it anyway. */
 	email: string | null;
 	fullName: string;
-	role: Role;
+	isAdmin: boolean;
 }
 
 export interface ProjectMember extends UserOption {

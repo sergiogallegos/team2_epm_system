@@ -10,7 +10,7 @@ interface KpiProps {
 	valueClass?: string;
 }
 
-function Kpi({ label, value, note, valueClass = 'text-ink' }: KpiProps): ReactNode {
+export function Kpi({ label, value, note, valueClass = 'text-ink' }: KpiProps): ReactNode {
 	return (
 		<div className="min-w-0 px-5 py-4">
 			<h3 className="text-tiny font-semibold tracking-wider text-ink-secondary uppercase">
@@ -42,7 +42,7 @@ export function KpiRow({ metrics }: { metrics: DashboardMetrics }): ReactNode {
 	return (
 		<section
 			aria-label="Key figures"
-			className="grid grid-cols-6 divide-x divide-line rounded-card border border-line bg-white max-lg:grid-cols-3 max-lg:divide-x-0 max-md:grid-cols-2"
+			className="grid grid-cols-6 divide-x divide-line rounded-card border border-line bg-card max-lg:grid-cols-3 max-lg:divide-x-0 max-md:grid-cols-2"
 		>
 			<PlannedFinish endDate={endDate} />
 			<Kpi

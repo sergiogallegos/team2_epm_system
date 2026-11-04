@@ -155,7 +155,7 @@ export function ProjectDetailsSection(props: ProjectDetailsSectionProps): ReactN
 					Only Owners and Managers can change project details.
 				</p>
 			)}
-			<section className="rounded-card border border-line bg-white px-6 py-3">
+			<section className="rounded-card border border-line bg-card px-6 py-3">
 				<NameField {...fieldProps} />
 				<DescriptionField {...fieldProps} />
 				<StatusField {...fieldProps} isLocked={!canReopen} />

@@ -16,11 +16,10 @@ interface WelcomePanelProps {
 export function WelcomePanel({ onNewProject }: WelcomePanelProps): ReactNode {
 	const { actor } = useSignedInSession();
 	const copy = useAction();
-	const [firstName] = actor.fullName.trim().split(/\s+/);
 
 	return (
 		<>
-			<PageTitle>Welcome to EPMS, {firstName}</PageTitle>
+			<PageTitle>Welcome to EPMS, {actor.firstName}</PageTitle>
 			<p className="my-3 text-muted">
 				You&apos;re not part of any project yet. Choose how to start.
 			</p>

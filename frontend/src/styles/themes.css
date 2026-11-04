@@ -1,0 +1,200 @@
+/*
+ * Decision 45: themes redefine the color tokens from tokens.css. A theme applies to the element
+ * with data-theme and everything inside it: the app sets it on <html>, and each preview in
+ * Settings > Preferences sets its own so it shows that theme's real colors.
+ *
+ * White repeats the defaults, so a White preview stays white inside a dark app.
+ */
+
+[data-theme='white'] {
+	color-scheme: light;
+	--color-card: #ffffff;
+	--color-surface: #f5f7f9;
+	--color-canvas: #f3f5f7;
+	--color-panel: #f7f9fb;
+	--color-hover: #f1f4f7;
+	--color-disabled: #e6eaee;
+	--color-input-tint: #f7fafd;
+	--color-line: #e6e6e6;
+	--color-line-soft: #e8ebee;
+	--color-line-strong: #d9d9d9;
+	--color-line-dashed: #dddddd;
+	--color-line-row: #eeeeee;
+	--color-control-border: #c5ccd3;
+	--color-progress-track: #edf0f3;
+	--color-role-member-bg: #f5f5f5;
+	--color-auth-card: #fcfcfd;
+	--color-auth-card-border: #dde1e6;
+	--color-auth-input: #e9f1f8;
+	--color-auth-input-border: #d3dee8;
+	--color-ink: #333333;
+	--color-ink-secondary: #4d5560;
+	--color-muted: #737373;
+	--color-subtle: #8a939c;
+	--color-faint: #a6adb4;
+	--color-primary: #0070c9;
+	--color-primary-hover: #005da8;
+	--color-primary-tint: #eef5fb;
+	--color-primary-border: #b9d3ea;
+	--color-avatar-bg: #e3ecf5;
+	--color-success: #00733a;
+	--color-success-bg: #e5f6ec;
+	--color-success-border: #b5e2c6;
+	--color-warning: #b54708;
+	--color-warning-bg: #fff4e5;
+	--color-danger: #b42318;
+	--color-danger-bg: #fdf0f1;
+	--color-danger-border: #f6c9ce;
+	--color-overdue: #d92d3f;
+	--color-role-owner: #5b32a8;
+	--color-role-owner-bg: #f3eefc;
+	--color-role-owner-border: #d9cbf2;
+	--color-priority-high: #c4320a;
+	--color-priority-medium: #b54708;
+	--color-priority-low: #00733a;
+	--color-project-3: #333333;
+	--color-scrim: rgb(15 23 42 / 0.35);
+}
+
+/* Warm off-white that softens glare. Only the neutrals change. */
+[data-theme='bone'] {
+	color-scheme: light;
+	--color-card: #fbfaf7;
+	--color-surface: #f4f2ed;
+	--color-canvas: #f1eee8;
+	--color-panel: #f6f4ef;
+	--color-hover: #eeebe4;
+	--color-disabled: #e6e2da;
+	--color-input-tint: #f8f6f1;
+	--color-line: #e4dfd6;
+	--color-line-soft: #e7e3db;
+	--color-line-strong: #d6d0c5;
+	--color-line-dashed: #dad4c9;
+	--color-line-row: #ebe7df;
+	--color-control-border: #c9c2b6;
+	--color-progress-track: #ebe7df;
+	--color-role-member-bg: #f1eee8;
+	--color-auth-card: #fbfaf7;
+	--color-auth-card-border: #ddd7cc;
+	--color-auth-input: #f1ede5;
+	--color-auth-input-border: #ddd6ca;
+	--color-ink: #34312c;
+	--color-ink-secondary: #514c44;
+	--color-muted: #746e64;
+}
+
+/* Calm green neutrals for relaxed daytime focus. Only the neutrals change. */
+[data-theme='sage'] {
+	color-scheme: light;
+	--color-card: #fafcf9;
+	--color-surface: #f1f5ef;
+	--color-canvas: #ecf2e9;
+	--color-panel: #f4f7f2;
+	--color-hover: #e8efe5;
+	--color-disabled: #e0e8dd;
+	--color-input-tint: #f5f9f3;
+	--color-line: #dde6da;
+	--color-line-soft: #e1e9de;
+	--color-line-strong: #cdd9c9;
+	--color-line-dashed: #d1dccd;
+	--color-line-row: #e5ece2;
+	--color-control-border: #b9c8b4;
+	--color-progress-track: #e3eadf;
+	--color-role-member-bg: #edf2ea;
+	--color-auth-card: #fafcf9;
+	--color-auth-card-border: #d4dfd0;
+	--color-auth-input: #e9f1e6;
+	--color-auth-input-border: #ccdac7;
+	--color-ink: #2e3a2f;
+	--color-ink-secondary: #485648;
+	--color-muted: #687668;
+}
+
+/*
+ * Both dark themes share the lighter accents and status colors, which keep text readable on a
+ * dark canvas; only the neutrals differ.
+ */
+[data-theme='dark'],
+[data-theme='deep-focus'] {
+	color-scheme: dark;
+	--color-ink: #e6e9ed;
+	--color-ink-secondary: #c3c9d1;
+	--color-muted: #9aa3ad;
+	--color-subtle: #8a939c;
+	--color-faint: #6b7480;
+	--color-primary: #2f86d6;
+	--color-primary-hover: #4a9be3;
+	--color-success: #4cc38a;
+	--color-success-border: #23533f;
+	--color-warning: #f0a24a;
+	--color-danger: #f2707d;
+	--color-danger-border: #5c2a32;
+	--color-overdue: #f2707d;
+	--color-role-owner: #b79cf0;
+	--color-role-owner-border: #4a3d70;
+	--color-priority-high: #f07a52;
+	--color-priority-medium: #f0a24a;
+	--color-priority-low: #4cc38a;
+	--color-project-3: #5b6573;
+	--color-scrim: rgb(0 0 0 / 0.55);
+}
+
+/* Soft charcoal for low-light work. */
+[data-theme='dark'] {
+	--color-card: #1f2630;
+	--color-surface: #252d38;
+	--color-canvas: #171c23;
+	--color-panel: #1a2029;
+	--color-hover: #29323e;
+	--color-disabled: #2b333d;
+	--color-input-tint: #1c232c;
+	--color-line: #323b47;
+	--color-line-soft: #2c343f;
+	--color-line-strong: #3b4552;
+	--color-line-dashed: #3e4855;
+	--color-line-row: #2a323c;
+	--color-control-border: #4a5563;
+	--color-progress-track: #2e3743;
+	--color-role-member-bg: #29313b;
+	--color-auth-card: #1f2630;
+	--color-auth-card-border: #323b47;
+	--color-auth-input: #1b2530;
+	--color-auth-input-border: #34414f;
+	--color-primary-tint: #1b2d40;
+	--color-primary-border: #2d4b68;
+	--color-avatar-bg: #24364a;
+	--color-success-bg: #16302a;
+	--color-warning-bg: #3a2a16;
+	--color-danger-bg: #3a1d22;
+	--color-role-owner-bg: #2a2340;
+}
+
+/* Quiet navy built for sustained concentration. */
+[data-theme='deep-focus'] {
+	--color-card: #111c2e;
+	--color-surface: #172338;
+	--color-canvas: #0b1424;
+	--color-panel: #0e1829;
+	--color-hover: #1a2840;
+	--color-disabled: #1c2a40;
+	--color-input-tint: #0f1a2c;
+	--color-line: #233350;
+	--color-line-soft: #1e2d47;
+	--color-line-strong: #2c3e5e;
+	--color-line-dashed: #304363;
+	--color-line-row: #1c2a42;
+	--color-control-border: #3d5170;
+	--color-progress-track: #1d2c45;
+	--color-role-member-bg: #18253a;
+	--color-auth-card: #111c2e;
+	--color-auth-card-border: #233350;
+	--color-auth-input: #13223a;
+	--color-auth-input-border: #26385a;
+	--color-primary-tint: #142a45;
+	--color-primary-border: #27476c;
+	--color-avatar-bg: #1b3352;
+	--color-success-bg: #10302a;
+	--color-warning-bg: #33280f;
+	--color-danger-bg: #331a26;
+	--color-role-owner-bg: #241f40;
+}

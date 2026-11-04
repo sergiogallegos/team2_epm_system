@@ -35,7 +35,7 @@ export function InlineCreateTask({ onClose, onCreate }: InlineCreateTaskProps): 
 				<input
 					autoFocus
 					aria-label="New task title"
-					className="min-w-0 flex-1 rounded-control border-[1.5px] border-primary bg-white px-3 py-1.75"
+					className="min-w-0 flex-1 rounded-control border-[1.5px] border-primary bg-card px-3 py-1.75"
 					maxLength={120}
 					placeholder="What needs to be done?"
 					value={title}

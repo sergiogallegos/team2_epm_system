@@ -5,7 +5,7 @@ import { MemberFilterOptions } from './MemberFilterOptions';
 
 interface MemberFilterPanelProps {
 	members: ProjectMember[];
-	openCounts: OpenTaskCount[];
+	taskCounts: OpenTaskCount[];
 	selected: string[];
 	currentUserId: string;
 	onToggle: (assignee: string) => void;
@@ -21,7 +21,7 @@ export function MemberFilterPanel(props: MemberFilterPanelProps): ReactNode {
 	const showsUnassigned = 'unassigned'.includes(query);
 
 	return (
-		<div className="absolute top-full left-0 z-21 mt-1.5 flex w-75 flex-col overflow-hidden rounded-button border border-line bg-white shadow-menu">
+		<div className="absolute top-full left-0 z-21 mt-1.5 flex w-75 flex-col overflow-hidden rounded-button border border-line bg-card shadow-menu">
 			<div className="px-2.5 pt-2.5 pb-1.5">
 				<input
 					autoFocus

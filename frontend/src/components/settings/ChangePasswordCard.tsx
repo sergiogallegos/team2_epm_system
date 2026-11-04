@@ -65,7 +65,7 @@ export function ChangePasswordCard(): ReactNode {
 	}
 
 	return (
-		<form className="rounded-card border border-line bg-white px-6 py-3" onSubmit={submit}>
+		<form className="rounded-card border border-line bg-card px-6 py-3" onSubmit={submit}>
 			<h3 className="mt-1 font-bold">Change password</h3>
 			<PasswordFields fields={fields} />
 			{(problem || action.error) && <ErrorMessage>{problem || action.error}</ErrorMessage>}

@@ -3,14 +3,18 @@ import { getBarWidth } from '../../types/dashboard';
 import { DashboardMetrics } from '../../types/models';
 import { AssigneeAvatar } from '../tasks/AssigneeAvatar';
 import { cx } from '../ui/cx';
-import { DashboardCard } from './DashboardCard';
+import { DASHBOARD_LIST_SCROLL, DashboardCard } from './DashboardCard';
 
 export function WorkloadCard({ metrics }: { metrics: DashboardMetrics }): ReactNode {
 	const { workload } = metrics;
 	const largest = Math.max(0, ...workload.map((entry) => entry.hoursLeft));
 
 	return (
-		<DashboardCard title="Workload" note="Open tasks · estimated hours left">
+		<DashboardCard
+			title="Workload"
+			note="Open tasks · estimated hours left"
+			scrollClass={DASHBOARD_LIST_SCROLL}
+		>
 			<ul className="flex flex-col gap-3.5 px-5 py-4">
 				{workload.map((entry) => (
 					<li key={entry.userId ?? 'unassigned'}>

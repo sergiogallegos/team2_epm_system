@@ -41,12 +41,22 @@ function StatusDonut({ segments, total }: { segments: DonutSegment[]; total: num
 	);
 }
 
-export function StatusCard({ metrics }: { metrics: DashboardMetrics }): ReactNode {
+interface StatusCardProps {
+	metrics: Pick<DashboardMetrics, 'statusCounts'>;
+	note?: string;
+	scrollClass?: string;
+}
+
+export function StatusCard({
+	metrics,
+	note = 'Cancelled tasks not counted',
+	scrollClass,
+}: StatusCardProps): ReactNode {
 	const segments = getDonutSegments(metrics);
 	const total = segments.reduce((sum, segment) => sum + segment.count, 0);
 
 	return (
-		<DashboardCard title="Status" note="Cancelled tasks not counted">
+		<DashboardCard title="Status" note={note} scrollClass={scrollClass}>
 			<div className="flex flex-wrap items-center gap-6 px-5 py-5">
 				<StatusDonut segments={segments} total={total} />
 				<ul className="min-w-44 flex-1">

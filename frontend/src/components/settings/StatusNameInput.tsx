@@ -24,7 +24,7 @@ export function StatusNameInput({ name, isActive, onSave }: StatusNameInputProps
 		<input
 			aria-label={`Name of ${name}`}
 			className={cx(
-				'w-full min-w-0 rounded-control border border-line-strong bg-white px-3 py-2 focus:border-primary',
+				'w-full min-w-0 rounded-control border border-line-strong bg-card px-3 py-2 focus:border-primary',
 				!isActive && 'text-faint',
 			)}
 			maxLength={40}

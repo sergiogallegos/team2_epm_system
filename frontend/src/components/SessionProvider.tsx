@@ -2,6 +2,7 @@ import { ReactNode, useEffect, useMemo, useState } from 'react';
 import { getProfile } from '../api/auth';
 import { SessionContext, Session } from '../hooks/useSession';
 import { Actor } from '../types/models';
+import { applyTheme } from '../types/theme';
 
 interface SessionProviderProps {
 	children: ReactNode;
@@ -39,6 +40,8 @@ export function SessionProvider({ children }: SessionProviderProps): ReactNode {
 	const [hasSignedOut, setHasSignedOut] = useState(false);
 
 	useProfileLoader(token, setActor, setProfileError);
+	// Decision 45: the theme follows the account, so it applies as soon as the profile loads.
+	useEffect(() => applyTheme(actor?.theme), [actor?.theme]);
 
 	const session = useMemo<Session>(
 		() => ({

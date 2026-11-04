@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ApiError } from '../api/client';
 import { getProject } from '../api/projects';
 import { ProjectSummary } from '../types/models';
+import { useLoad } from './useLoad';
 import { ProjectsState } from './useProjects';
 
 export interface CurrentProject {
@@ -32,26 +33,18 @@ export function useCurrentProject(
 ): CurrentProject {
 	const { projects, isLoading: isListLoading, onRefresh: onRefreshList } = projectsState;
 	const listed = projects.find((candidate) => candidate.id === projectId);
-	const [directRead, setDirectRead] = useState<DirectRead | null>(null);
 	const [revision, setRevision] = useState(0);
 	const needsDirectRead = Boolean(projectId) && !isListLoading && !listed;
-
-	useEffect(() => {
-		if (!projectId || !needsDirectRead) return;
-
-		let isActive = true;
-		getProject(token, projectId)
-			.then((project) => {
-				if (isActive) setDirectRead({ projectId, project, error: '' });
-			})
-			.catch((failure: unknown) => {
-				if (isActive) setDirectRead({ projectId, error: describeFailure(failure) });
-			});
-
-		return () => {
-			isActive = false;
-		};
-	}, [projectId, needsDirectRead, token, revision]);
+	// Never rejects: the result names its project, so one project's answer never shows for another.
+	const load = useCallback(
+		(): Promise<DirectRead> =>
+			getProject(token, projectId ?? '').then(
+				(project) => ({ projectId: projectId ?? '', project, error: '' }),
+				(failure: unknown) => ({ projectId: projectId ?? '', error: describeFailure(failure) }),
+			),
+		[token, projectId],
+	);
+	const directRead = useLoad(needsDirectRead ? load : null, revision).data;
 
 	const onRefresh = useCallback(async (): Promise<void> => {
 		await onRefreshList();

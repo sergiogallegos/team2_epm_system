@@ -8,7 +8,7 @@ import { MemberFilterPanel } from './MemberFilterPanel';
 
 interface MemberFilterProps {
 	members: ProjectMember[];
-	openCounts: OpenTaskCount[];
+	taskCounts: OpenTaskCount[];
 	selected: string[];
 	onToggle: (assignee: string) => void;
 	onClear: () => void;
@@ -37,7 +37,7 @@ export function MemberFilter(props: MemberFilterProps): ReactNode {
 				aria-expanded={isOpen}
 				className={cx(
 					'flex items-center gap-2 rounded-control border py-1.5 pr-2.5 pl-3 whitespace-nowrap',
-					selected.length ? 'border-primary-border bg-primary-tint' : 'border-line-strong bg-white',
+					selected.length ? 'border-primary-border bg-primary-tint' : 'border-line-strong bg-card',
 				)}
 				onClick={() => setIsOpen(!isOpen)}
 			>

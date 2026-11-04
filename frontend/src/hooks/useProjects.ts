@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
 import { listAllProjects } from '../api/projects';
 import { ProjectSummary } from '../types/models';
+import { useLoad } from './useLoad';
 
 export interface ProjectsState {
 	projects: ProjectSummary[];
@@ -9,34 +10,19 @@ export interface ProjectsState {
 	onRefresh: () => Promise<void>;
 }
 
+/** Stable, so hooks that depend on the list don't reload while it is still loading. */
+const NO_PROJECTS: ProjectSummary[] = [];
+
 /** The signed-in user's projects, shared by the sidebar and project routes. */
 export function useProjects(token: string): ProjectsState {
-	const [projects, setProjects] = useState<ProjectSummary[]>([]);
-	const [isLoading, setIsLoading] = useState(true);
-	const [error, setError] = useState('');
+	const { data, error, isLoading, reload } = useLoad(
+		useCallback(() => listAllProjects(token), [token]),
+	);
 
-	useEffect(() => {
-		let isActive = true;
-		listAllProjects(token)
-			.then((loaded) => {
-				if (isActive) setProjects(loaded);
-			})
-			.catch((failure: Error) => {
-				if (isActive) setError(failure.message);
-			})
-			.finally(() => {
-				if (isActive) setIsLoading(false);
-			});
-
-		return () => {
-			isActive = false;
-		};
-	}, [token]);
-
-	const onRefresh = useCallback(async (): Promise<void> => {
-		setProjects(await listAllProjects(token));
-		setError('');
-	}, [token]);
-
-	return { projects, isLoading, error, onRefresh };
+	return {
+		projects: data ?? NO_PROJECTS,
+		isLoading,
+		error: error?.message ?? '',
+		onRefresh: reload,
+	};
 }

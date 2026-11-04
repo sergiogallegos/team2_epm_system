@@ -6,7 +6,7 @@ const VARIANTS = {
 	field: {
 		wrapper: cx('relative mt-1 block w-full'),
 		select: cx(
-			'block w-full rounded-input border border-line-strong bg-white py-2.5 pl-2.5 font-normal',
+			'block w-full rounded-input border border-line-strong bg-card py-2.5 pl-2.5 font-normal',
 		),
 	},
 	inline: { wrapper: cx('relative inline-flex w-fit'), select: '' },

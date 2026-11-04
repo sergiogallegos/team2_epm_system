@@ -1,39 +1,28 @@
-import { useCallback, useEffect, useState } from 'react';
-import { getAccount, updateAccount } from '../api/account';
+import { useCallback } from 'react';
+import { AccountChanges, getAccount, updateAccount } from '../api/account';
 import { Account } from '../types/models';
+import { useLoad } from './useLoad';
 import { useSignedInSession } from './useSession';
 
 export interface AccountState {
 	account: Account | null;
 	error: string;
-	onSave: (changes: { fullName?: string; showEmail?: boolean }) => Promise<void>;
+	onSave: (changes: AccountChanges) => Promise<void>;
 }
 
 /** The signed-in user's own details, which only the account sections of Settings need. */
 export function useAccount(): AccountState {
 	const { token, onProfileChange } = useSignedInSession();
-	const [account, setAccount] = useState<Account | null>(null);
-	const [error, setError] = useState('');
-
-	useEffect(() => {
-		let isActive = true;
-		getAccount(token)
-			.then((loaded) => isActive && setAccount(loaded))
-			.catch((failure: Error) => isActive && setError(failure.message));
-
-		return () => {
-			isActive = false;
-		};
-	}, [token]);
+	const { data, error, reload } = useLoad(useCallback(() => getAccount(token), [token]));
 
 	const onSave = useCallback(
-		async (changes: { fullName?: string; showEmail?: boolean }): Promise<void> => {
+		async (changes: AccountChanges): Promise<void> => {
 			await updateAccount(token, changes);
-			setAccount(await getAccount(token));
+			await reload();
 			await onProfileChange();
 		},
-		[token, onProfileChange],
+		[token, reload, onProfileChange],
 	);
 
-	return { account, error, onSave };
+	return { account: data ?? null, error: error?.message ?? '', onSave };
 }

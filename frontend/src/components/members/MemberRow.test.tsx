@@ -10,7 +10,14 @@ vi.mock('../../api/projects', () => ({
 	updateProjectMemberRole: vi.fn(),
 }));
 
-const ACTOR: Actor = { userId: 'me', email: 'me@example.com', fullName: 'Me', role: 'TEAM_MEMBER' };
+const ACTOR: Actor = {
+	userId: 'me',
+	email: 'me@example.com',
+	firstName: 'Me',
+	lastName: 'Test',
+	fullName: 'Me Test',
+	isAdmin: false,
+};
 const onChange = vi.fn().mockResolvedValue(undefined);
 
 function renderRow(projectRole: ProjectRole, id = 'u2', canManage = true): void {
@@ -18,7 +25,7 @@ function renderRow(projectRole: ProjectRole, id = 'u2', canManage = true): void 
 		id,
 		email: 'marco@example.com',
 		fullName: 'Marco G',
-		role: 'TEAM_MEMBER',
+		isAdmin: false,
 		projectRole,
 	};
 	render(

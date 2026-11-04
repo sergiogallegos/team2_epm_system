@@ -3,7 +3,8 @@ import { getSignUpError, isSignUpComplete, SignUpFormValues } from './useSignUpF
 
 const VALID: SignUpFormValues = {
 	email: 'paula@example.com',
-	fullName: 'Paula Witherspoon',
+	firstName: 'Paula',
+	lastName: 'Witherspoon',
 	password: 'long-enough',
 	confirmation: 'long-enough',
 };
@@ -14,7 +15,9 @@ describe('sign-up validation', () => {
 	});
 
 	test('shows no error before anything is typed', () => {
-		expect(getSignUpError({ email: '', fullName: '', password: '', confirmation: '' })).toBe('');
+		expect(
+			getSignUpError({ email: '', firstName: '', lastName: '', password: '', confirmation: '' }),
+		).toBe('');
 	});
 
 	test('rejects an invalid email', () => {
@@ -34,6 +37,7 @@ describe('sign-up validation', () => {
 	});
 
 	test('requires a non-blank full name', () => {
-		expect(isSignUpComplete({ ...VALID, fullName: '   ' })).toBe(false);
+		expect(isSignUpComplete({ ...VALID, firstName: '   ' })).toBe(false);
+		expect(isSignUpComplete({ ...VALID, lastName: '' })).toBe(false);
 	});
 });

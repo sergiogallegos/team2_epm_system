@@ -10,6 +10,7 @@ import { useTaskListActions } from '../hooks/useTaskListActions';
 import { useTaskMove } from '../hooks/useTaskMove';
 import { useUsers } from '../hooks/useUsers';
 import { ProjectMember } from '../types/models';
+import { PagePadding } from '../components/ui/PagePadding';
 
 /** The Dashboard tab. Metrics come from the layout, which already loads them for the bottom bar. */
 export function ProjectDashboardPage(): ReactNode {
@@ -19,17 +20,17 @@ export function ProjectDashboardPage(): ReactNode {
 	const data = useProjectTasks(project.id, token, { query: '', revision });
 	const { users: members } = useUsers<ProjectMember>(`/projects/${project.id}/members`, token);
 	const openTask = useOpenTask(data.tasks);
-	const actions = useTaskListActions(project.id, token, data, openTask);
+	const actions = useTaskListActions(project.id, token, data, { openTask });
 	const move = useTaskMove(token, statuses, data);
 
 	return (
-		<div className="px-8 py-6 max-md:px-4 max-md:py-4">
+		<PagePadding>
 			{metrics ? (
 				<DashboardView projectName={project.name} metrics={metrics} onOpenTask={openTask.onOpen} />
 			) : (
 				<StatusMessage>Loading dashboard…</StatusMessage>
 			)}
 			<OpenTaskModal {...data} {...{ openTask, actions, project, members, statuses, move }} />
-		</div>
+		</PagePadding>
 	);
 }

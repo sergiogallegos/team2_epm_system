@@ -73,7 +73,8 @@ async function createAccountAndJoin(
 	const { password } = form.values;
 	await registerUser({
 		email: props.preview.email,
-		fullName: form.values.fullName.trim(),
+		firstName: form.values.firstName.trim(),
+		lastName: form.values.lastName.trim(),
 		password,
 	});
 	await joinWithPassword(props, password);

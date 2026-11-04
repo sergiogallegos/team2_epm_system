@@ -1,6 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useCallback } from 'react';
 import { getOpenTaskCounts } from '../api/tasks';
 import { OpenTaskCount } from '../types/models';
+import { useLoad } from './useLoad';
+
+const NO_COUNTS: OpenTaskCount[] = [];
 
 /** Counts are secondary on the Team tab, so a failure shows 0 rather than hiding the table. */
 export function useOpenTaskCounts(
@@ -8,18 +11,7 @@ export function useOpenTaskCounts(
 	token: string,
 	revision: number,
 ): OpenTaskCount[] {
-	const [counts, setCounts] = useState<OpenTaskCount[]>([]);
+	const load = useCallback(() => getOpenTaskCounts(token, projectId), [token, projectId]);
 
-	useEffect(() => {
-		let isActive = true;
-		getOpenTaskCounts(token, projectId)
-			.then((loaded) => isActive && setCounts(loaded))
-			.catch(() => undefined);
-
-		return () => {
-			isActive = false;
-		};
-	}, [projectId, token, revision]);
-
-	return counts;
+	return useLoad(load, revision).data ?? NO_COUNTS;
 }

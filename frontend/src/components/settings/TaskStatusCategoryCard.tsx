@@ -21,7 +21,7 @@ export function TaskStatusCategoryCard({
 	const activeCount = rows.filter((status) => status.isActive).length;
 
 	return (
-		<section className="overflow-hidden rounded-card border border-line bg-white">
+		<section className="overflow-hidden rounded-card border border-line bg-card">
 			<div className="flex items-start justify-between gap-4 border-b border-line-row px-4.5 py-3.5">
 				<div className="flex flex-col gap-0.75">
 					<h3 className="flex items-center gap-2 font-semibold">

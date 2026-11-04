@@ -1,5 +1,6 @@
 import { CSSProperties } from 'react';
 import { TaskStatus, TaskStatusDefinition } from './models';
+import { countOf } from './display';
 
 const TINT_ALPHA = '1F';
 const BORDER_ALPHA = '80';
@@ -43,15 +44,22 @@ export function getStatusTint(color: string): CSSProperties {
 
 /**
  * What a picker offers: active statuses, plus the current one even if turned off. Cancelled
- * statuses are left out because Cancel task and Restore task are the way in and out.
+ * statuses are offered, last, only to those who may cancel: Owners, Managers, and administrators.
  */
 export function getStatusOptions(
 	statuses: TaskStatusDefinition[],
 	currentId: string,
+	canCancel = false,
 ): TaskStatusDefinition[] {
-	return statuses.filter(
-		(status) => status.id === currentId || (status.isActive && status.category !== 'CANCELLED'),
+	const options = statuses.filter(
+		(status) =>
+			status.id === currentId ||
+			(status.isActive && (canCancel || status.category !== 'CANCELLED')),
 	);
+	const isCancelled = (status: TaskStatusDefinition): number =>
+		status.category === 'CANCELLED' ? 1 : 0;
+
+	return options.sort((a, b) => isCancelled(a) - isCancelled(b));
 }
 
 /**
@@ -71,7 +79,7 @@ export function getDeleteWarning(
 
 	if (!status.taskCount || status.isDefault || !target || isLastActive) return null;
 
-	const tasks = status.taskCount === 1 ? '1 task' : `${status.taskCount} tasks`;
+	const tasks = countOf(status.taskCount, 'task');
 
 	return `${tasks} will move to ${target.name}.`;
 }

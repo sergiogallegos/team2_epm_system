@@ -18,7 +18,7 @@ export function ScheduleDateInput({ label, value, onCommit }: ScheduleDateInputP
 	return (
 		<input
 			aria-label={label}
-			className="rounded-control border border-line-strong bg-white px-2 py-1.25 text-caption"
+			className="rounded-control border border-line-strong bg-card px-2 py-1.25 text-caption"
 			type="date"
 			value={draft}
 			onChange={(event) => {

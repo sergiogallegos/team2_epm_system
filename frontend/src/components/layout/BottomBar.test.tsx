@@ -28,14 +28,29 @@ describe('BottomBar', () => {
 		render(<BottomBar project={PROJECT} metrics={METRICS} />);
 		expect(screen.getByText('Oct 19 – Nov 20')).toBeTruthy();
 		expect(screen.getByText('47%')).toBeTruthy();
-		expect(screen.getByText('+1').className).toContain('text-success');
+		expect(screen.getByText('+1%').className).toContain('text-success');
 		expect(screen.getByText('1.02').className).toContain('text-success');
 		expect(screen.getByText('Nov 18, 2026')).toBeTruthy();
 	});
 
+	test('shows the date range with its full dates in the tooltip and no status or due date', () => {
+		render(<BottomBar project={PROJECT} metrics={METRICS} />);
+		const range = screen.getByText('Oct 19 – Nov 20').parentElement;
+		expect(range?.className).toContain('cursor-help');
+		expect(range?.querySelector('[role="tooltip"]')?.textContent).toContain('Project duration');
+		expect(range?.textContent).toContain('Oct 19, 2026 – Nov 20, 2026');
+		expect(screen.queryByText('ACTIVE')).toBeNull();
+		expect(screen.queryByText('DUE')).toBeNull();
+	});
+
+	test('marks the late projection badge in red', () => {
+		render(<BottomBar project={PROJECT} metrics={{ ...METRICS, proy: '2026-12-01' }} />);
+		expect(screen.getByText('Dec 1, 2026').className).toContain('bg-danger-bg');
+	});
+
 	test('shows behind-plan values in red with a real minus sign', () => {
 		render(<BottomBar project={PROJECT} metrics={{ ...METRICS, dg: -4, spi: 0.9 }} />);
-		expect(screen.getByText('−4').className).toContain('text-danger');
+		expect(screen.getByText('−4%').className).toContain('text-danger');
 		expect(screen.getByText('0.90').className).toContain('text-danger');
 	});
 

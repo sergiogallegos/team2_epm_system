@@ -1,4 +1,5 @@
 import { OpenTaskCount, ProjectMember, ProjectRole } from './models';
+import { countOf } from './display';
 
 const COOLDOWN_SECONDS = 60;
 
@@ -37,7 +38,7 @@ export function formatCooldown(seconds: number): string {
 }
 
 export function formatRemovalWarning(projectName: string, memberCount: number): string {
-	const tasks = memberCount === 1 ? '1 open task' : `${memberCount} open tasks`;
+	const tasks = countOf(memberCount, 'open task');
 
 	return `They'll lose access to ${projectName}. ${tasks} assigned to them will become unassigned. Their account stays active.`;
 }

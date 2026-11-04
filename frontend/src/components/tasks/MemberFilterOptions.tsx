@@ -6,7 +6,7 @@ import { MemberFilterOption } from './MemberFilterOption';
 interface MemberFilterOptionsProps {
 	matches: ProjectMember[];
 	showsUnassigned: boolean;
-	openCounts: OpenTaskCount[];
+	taskCounts: OpenTaskCount[];
 	selected: string[];
 	currentUserId: string;
 	onToggle: (assignee: string) => void;
@@ -15,7 +15,7 @@ interface MemberFilterOptionsProps {
 export function MemberFilterOptions(props: MemberFilterOptionsProps): ReactNode {
 	const { selected, onToggle } = props;
 	const countFor = (assigneeId: string | null): number =>
-		props.openCounts.find((row) => row.assigneeId === assigneeId)?.count ?? 0;
+		props.taskCounts.find((row) => row.assigneeId === assigneeId)?.count ?? 0;
 
 	return (
 		<>

@@ -35,7 +35,7 @@ export function DeleteProjectCard(props: DeleteProjectCardProps): ReactNode {
 	};
 
 	return (
-		<section className="rounded-card border border-danger-border bg-white px-6 py-4">
+		<section className="rounded-card border border-danger-border bg-card px-6 py-4">
 			<h3 className="font-bold text-danger">Delete project</h3>
 			<p className="my-1.5 text-caption text-ink-secondary">
 				Permanently deletes {project.name} with all its tasks and history. This can&apos;t be

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { Session, SessionContext } from '../../../hooks/useSession';
 import {
@@ -50,28 +50,33 @@ const MEMBERS: ProjectMember[] = [
 		id: ME,
 		email: 'me@x.com',
 		fullName: 'Javier Aguilar',
-		role: 'TEAM_MEMBER',
+		isAdmin: false,
 		projectRole: 'MEMBER',
 	},
 	{
 		id: 'other',
 		email: 'o@x.com',
 		fullName: 'Marco Gutiérrez',
-		role: 'TEAM_MEMBER',
+		isAdmin: false,
 		projectRole: 'MANAGER',
 	},
 ];
 const SESSION: Session = {
 	token: 'token',
-	actor: { userId: ME, email: 'me@x.com', fullName: 'Javier Aguilar', role: 'TEAM_MEMBER' },
+	actor: {
+		userId: ME,
+		email: 'me@x.com',
+		firstName: 'Javier',
+		lastName: 'Aguilar',
+		fullName: 'Javier Aguilar',
+		isAdmin: false,
+	},
 	profileError: '',
 	hasSignedOut: false,
 	onSignIn: vi.fn(),
 	onSignOut: vi.fn(),
 	onProfileChange: vi.fn(),
 };
-
-const onMove = vi.fn();
 
 function renderModal(myRole: ProjectRole, task = TASK): void {
 	const project: ProjectSummary = {
@@ -91,7 +96,6 @@ function renderModal(myRole: ProjectRole, task = TASK): void {
 				members={MEMBERS}
 				statuses={STATUSES}
 				onToggleCancel={vi.fn()}
-				onMove={onMove}
 				onPrevious={null}
 				onNext={null}
 				onTaskChange={vi.fn()}
@@ -104,41 +108,24 @@ function renderModal(myRole: ProjectRole, task = TASK): void {
 
 afterEach(cleanup);
 
-describe('TaskDetailsModal for a Member on their own task', () => {
-	test('can change status and progress', () => {
-		renderModal('MEMBER');
-		expect(screen.getByRole('combobox', { name: 'Status' })).toBeTruthy();
+describe('TaskDetailsModal for a Member', () => {
+	test.each([
+		['their own task', TASK],
+		['someone else’s task', { ...TASK, assigneeId: 'other' }],
+	])('can edit every field on %s', (_case, task) => {
+		renderModal('MEMBER', task);
+		for (const label of ['Task title', 'Start date', 'Due date', 'Duration', 'Estimation'])
+			expect(screen.getByLabelText(label)).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'Status' })).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'Edit' })).toBeTruthy();
 		expect((screen.getByLabelText('Progress') as HTMLInputElement).disabled).toBe(false);
 	});
 
-	test('explains what they can change', () => {
+	test('cannot delete, and sees no Member notice or role chip', () => {
 		renderModal('MEMBER');
-		expect(screen.getByText(/you can change the status and progress/)).toBeTruthy();
-		expect(screen.getByText('Member · can update')).toBeTruthy();
-	});
-
-	test.each(['Task title', 'Start date', 'Due date', 'Duration', 'Estimation'])(
-		'cannot edit %s',
-		(label) => {
-			renderModal('MEMBER');
-			expect(screen.queryByLabelText(label)).toBeNull();
-		},
-	);
-
-	test('cannot edit the description or delete', () => {
-		renderModal('MEMBER');
-		expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
 		expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();
-	});
-});
-
-describe('TaskDetailsModal for a Member on someone else’s task', () => {
-	test('is view only', () => {
-		renderModal('MEMBER', { ...TASK, assigneeId: 'other' });
-		expect(screen.getByText('Member · view only')).toBeTruthy();
-		expect(screen.getByText(/assigned to Marco Gutiérrez/)).toBeTruthy();
-		expect(screen.queryByRole('combobox', { name: 'Status' })).toBeNull();
-		expect((screen.getByLabelText('Progress') as HTMLInputElement).disabled).toBe(true);
+		expect(screen.getByText('Delete is available to Owners and Managers only')).toBeTruthy();
+		expect(screen.queryByText(/Member ·|As a Member|You're a Member/)).toBeNull();
 	});
 });
 
@@ -167,57 +154,53 @@ describe('TaskDetailsModal for a Manager', () => {
 describe('TaskDetailsModal for a cancelled task', () => {
 	const CANCELLED: Task = { ...TASK, status: 'CANCELLED', statusId: 'void', prevStatusId: 'doing' };
 
-	test('a Manager can restore it and cannot use the status picker', () => {
+	test('a Manager can restore it with the button or by choosing another status', () => {
 		renderModal('MANAGER', CANCELLED);
 		expect(screen.getByRole('button', { name: 'Restore task' })).toBeTruthy();
-		expect(screen.queryByRole('combobox', { name: 'Status' })).toBeNull();
-		expect(screen.getByText('Dropped')).toBeTruthy();
+		fireEvent.click(screen.getByRole('button', { name: 'Status' }));
+		expect(screen.getByRole('option', { name: 'In Review' })).toBeTruthy();
+		expect(screen.getByRole('option', { name: 'Dropped' }).getAttribute('aria-selected')).toBe(
+			'true',
+		);
 	});
 
-	test('a Member assigned to it can no longer change anything', () => {
+	test('a Member can restore it too', () => {
 		renderModal('MEMBER', CANCELLED);
-		expect(screen.getByText('Member · view only')).toBeTruthy();
-		expect((screen.getByLabelText('Progress') as HTMLInputElement).disabled).toBe(true);
-		expect(screen.queryByRole('button', { name: 'Restore task' })).toBeNull();
+		expect(screen.getByRole('button', { name: 'Restore task' })).toBeTruthy();
+		fireEvent.click(screen.getByRole('button', { name: 'Status' }));
+		expect(screen.getByRole('option', { name: 'In Review' })).toBeTruthy();
 	});
 });
 
 describe('TaskDetailsModal status names', () => {
 	test('shows the project status name', () => {
 		renderModal('MANAGER');
+		fireEvent.click(screen.getByRole('button', { name: 'Status' }));
 		expect(screen.getByRole('option', { name: 'In Review' })).toBeTruthy();
 	});
 
-	test('offers Cancel task to a Manager, not cancelled statuses in the picker', () => {
+	test('a Manager cancels from the status picker; there is no Cancel task button', () => {
 		renderModal('MANAGER');
-		expect(screen.getByRole('button', { name: 'Cancel task' })).toBeTruthy();
-		expect(screen.queryByRole('option', { name: 'Dropped' })).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Cancel task' })).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Restore task' })).toBeNull();
+		fireEvent.click(screen.getByRole('button', { name: 'Status' }));
+		const listbox = screen.getByRole('listbox', { name: 'Status' });
+		const options = within(listbox)
+			.getAllByRole('option')
+			.map((option) => option.textContent);
+		expect(options).toEqual(['In Review', 'Shipped', 'Dropped']);
+	});
+
+	test('a Member can cancel from the status picker too', () => {
+		renderModal('MEMBER');
+		fireEvent.click(screen.getByRole('button', { name: 'Status' }));
+		expect(screen.getByRole('option', { name: 'Dropped' })).toBeTruthy();
 	});
 });
 
-describe('TaskDetailsModal Move to', () => {
-	test('offers other statuses and reports the choice', () => {
+describe('TaskDetailsModal footer', () => {
+	test('has no Move to picker', () => {
 		renderModal('MANAGER');
-		const select = screen.getByRole('combobox', { name: 'Move to' });
-		expect(select.textContent).toContain('Shipped');
-		expect(select.textContent).not.toContain('In Review');
-		expect(select.textContent).not.toContain('Dropped');
-		fireEvent.change(select, { target: { value: 'done' } });
-		expect(onMove).toHaveBeenCalledWith('done');
-	});
-
-	test('a Member has it on their own task', () => {
-		renderModal('MEMBER');
-		expect(screen.getByRole('combobox', { name: 'Move to' })).toBeTruthy();
-	});
-
-	test('a Member does not have it on another task', () => {
-		renderModal('MEMBER', { ...TASK, assigneeId: 'other' });
-		expect(screen.queryByRole('combobox', { name: 'Move to' })).toBeNull();
-	});
-
-	test('a cancelled task cannot be moved', () => {
-		renderModal('MANAGER', { ...TASK, status: 'CANCELLED', statusId: 'void' });
 		expect(screen.queryByRole('combobox', { name: 'Move to' })).toBeNull();
 	});
 });

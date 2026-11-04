@@ -2,7 +2,6 @@ import { ReactNode } from 'react';
 
 interface TaskListSummaryProps {
 	isShowingCancelled: boolean;
-	taskCount: number;
 	onToggleCancelled: (isShowing: boolean) => void;
 }
 
@@ -18,9 +17,6 @@ export function TaskListSummary(props: TaskListSummaryProps): ReactNode {
 				/>
 				Show cancelled
 			</label>
-			<span className="text-muted">
-				{props.taskCount} {props.taskCount === 1 ? 'task' : 'tasks'}
-			</span>
 		</div>
 	);
 }

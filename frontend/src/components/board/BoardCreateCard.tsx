@@ -30,7 +30,7 @@ export function BoardCreateCard({ onClose, onCreate }: BoardCreateCardProps): Re
 	}
 
 	return (
-		<div className="flex flex-none flex-col gap-2 rounded-input border-[1.5px] border-primary bg-white px-3 py-2.5">
+		<div className="flex flex-none flex-col gap-2 rounded-input border-[1.5px] border-primary bg-card px-3 py-2.5">
 			<input
 				autoFocus
 				aria-label="New task title"

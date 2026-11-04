@@ -15,8 +15,10 @@ const NOW = Date.UTC(2026, 10, 2, 12);
 const ACTOR: Actor = {
 	userId: 'u1',
 	email: 'o@example.com',
-	fullName: 'Owner',
-	role: 'TEAM_MEMBER',
+	firstName: 'Owner',
+	lastName: 'Test',
+	fullName: 'Owner Test',
+	isAdmin: false,
 };
 const INVITATION: Invitation = {
 	id: 'i1',

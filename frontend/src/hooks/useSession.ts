@@ -28,6 +28,14 @@ export function useSession(): Session {
 	return session;
 }
 
+/**
+ * The signed-in user's name, or undefined outside a session. Lists that show names use it as a
+ * dependency, so renaming yourself in Settings reloads them.
+ */
+export function useProfileName(): string | undefined {
+	return useContext(SessionContext)?.actor?.fullName;
+}
+
 /** For screens behind RequireSession, which guarantees a token and a loaded profile. */
 export function useSignedInSession(): SignedInSession {
 	const { token, actor, onSignOut, onProfileChange } = useSession();

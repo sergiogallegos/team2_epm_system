@@ -3,7 +3,7 @@ import { getDashboardSummary } from '../../types/dashboard';
 import { DashboardMetrics, HealthLabel } from '../../types/models';
 import { cx } from '../ui/cx';
 
-const HEALTH_CLASSES: Record<HealthLabel, { score: string; badge: string }> = {
+export const HEALTH_CLASSES: Record<HealthLabel, { score: string; badge: string }> = {
 	HEALTHY: { score: 'text-success', badge: 'bg-success-bg text-success' },
 	'AT RISK': { score: 'text-warning', badge: 'bg-warning-bg text-warning' },
 	CRITICAL: { score: 'text-danger', badge: 'bg-danger-bg text-danger' },
@@ -44,7 +44,7 @@ export function HealthCard({ metrics }: { metrics: DashboardMetrics }): ReactNod
 	const look = HEALTH_CLASSES[healthLabel];
 
 	return (
-		<section className="rounded-card border border-line bg-white px-6 py-5">
+		<section className="rounded-card border border-line bg-card px-6 py-5">
 			<div className="flex flex-wrap items-center gap-x-7 gap-y-3">
 				<div>
 					<h2 className="text-tiny font-semibold tracking-wider text-ink-secondary uppercase">

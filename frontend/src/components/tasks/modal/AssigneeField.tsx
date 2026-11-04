@@ -22,7 +22,7 @@ export function AssigneeField(props: AssigneeFieldProps): ReactNode {
 			{props.canEdit ? (
 				<Select
 					variant="inline"
-					className="rounded-input border border-line-strong bg-white py-1.75 pl-3 font-medium"
+					className="rounded-input border border-line-strong bg-card py-1.75 pl-3 font-medium"
 					value={assigneeId ?? ''}
 					onChange={(event) => props.onChange(event.target.value || null)}
 				>

@@ -3,7 +3,7 @@ import { cx } from './cx';
 
 const VARIANT_CLASSES = {
 	primary: cx('border-primary bg-primary text-white enabled:hover:bg-primary-hover'),
-	secondary: cx('border-line bg-white text-ink enabled:hover:bg-surface'),
+	secondary: cx('border-line bg-card text-ink enabled:hover:bg-surface'),
 	danger: cx('border-danger bg-danger text-white'),
 };
 

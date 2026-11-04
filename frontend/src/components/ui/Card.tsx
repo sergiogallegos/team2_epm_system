@@ -8,7 +8,7 @@ interface CardProps {
 
 export function Card({ children, className }: CardProps): ReactNode {
 	return (
-		<section className={cx('my-3.5 rounded-card border border-line bg-white p-4.5', className)}>
+		<section className={cx('my-3.5 rounded-card border border-line bg-card p-4.5', className)}>
 			{children}
 		</section>
 	);

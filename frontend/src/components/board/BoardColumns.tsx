@@ -10,7 +10,7 @@ interface BoardColumnsProps {
 	tasks: Task[];
 	statuses: TaskStatusDefinition[];
 	members: ProjectMember[];
-	canManage: boolean;
+	canEditTasks: boolean;
 	canMove: (task: Task) => boolean;
 	move: TaskMove;
 	creatingIn: string | null;
@@ -21,7 +21,7 @@ interface BoardColumnsProps {
 
 /** Scrolls sideways when needed. On a phone each column fills the view and snaps into place. */
 export function BoardColumns(props: BoardColumnsProps): ReactNode {
-	const { tasks, members, canManage, canMove, move, onCreatingIn } = props;
+	const { tasks, members, canEditTasks, canMove, move, onCreatingIn } = props;
 	const drag = useBoardDrag((taskId, columnId) => {
 		const task = tasks.find((item) => item.id === taskId);
 
@@ -39,7 +39,7 @@ export function BoardColumns(props: BoardColumnsProps): ReactNode {
 			{getBoardColumns(props.statuses, tasks).map((column) => (
 				<BoardColumnView
 					key={column.status.id}
-					{...{ column, members, canManage, canMove, drag }}
+					{...{ column, members, canEditTasks, canMove, drag }}
 					isCreating={props.creatingIn === column.status.id}
 					onToggleCreating={(isOn) => onCreatingIn(isOn ? column.status.id : null)}
 					onCreate={(title) => props.onCreate(title, column.status.id)}

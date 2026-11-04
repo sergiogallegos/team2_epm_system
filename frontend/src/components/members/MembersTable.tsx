@@ -18,7 +18,7 @@ export function MembersTable(props: MembersTableProps): ReactNode {
 	const { projectId, projectName, members, counts, canManage, onChange } = props;
 
 	return (
-		<div className="rounded-card border border-line bg-white">
+		<div className="rounded-card border border-line bg-card">
 			<div className="grid grid-cols-team-members gap-3 px-4 py-3 max-md:hidden">
 				<span className={HEADER_CLASS}>User</span>
 				<span className={HEADER_CLASS}>Project role</span>

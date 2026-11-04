@@ -16,7 +16,7 @@ export function PrivacySection(): ReactNode {
 	return (
 		<div className="flex flex-col gap-5">
 			<SettingsHeading title="Privacy" text="What your teammates can see." />
-			<section className="flex items-start justify-between gap-4 rounded-card border border-line bg-white px-6 py-4">
+			<section className="flex items-start justify-between gap-4 rounded-card border border-line bg-card px-6 py-4">
 				<div>
 					<p className="font-medium">Show my email to project members.</p>
 					<p className="text-caption text-muted">

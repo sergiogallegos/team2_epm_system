@@ -31,7 +31,7 @@ export function MemberMenu(props: MemberMenuProps): ReactNode {
 			{isOpen && (
 				<>
 					<div className="fixed inset-0 z-20" onClick={() => setIsOpen(false)} />
-					<div className="absolute top-full right-0 z-21 mt-1 w-52 rounded-button border border-line bg-white p-1.5 shadow-menu">
+					<div className="absolute top-full right-0 z-21 mt-1 w-52 rounded-button border border-line bg-card p-1.5 shadow-menu">
 						<button className={ITEM_CLASS} onClick={choose(props.onChangeRole)}>
 							Change project role
 						</button>

@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useCallback } from 'react';
 import { ApiError } from '../api/client';
 import { getInvitationPreview } from '../api/invitations';
 import { InvitationPreview } from '../types/models';
+import { useLoad } from './useLoad';
 
 export type PreviewState =
 	| { kind: 'loading' }
@@ -11,26 +12,14 @@ export type PreviewState =
 
 /** A 404 is an invalid link; anything else may be temporary and must not be reported as one. */
 export function useInvitationPreview(inviteToken: string): PreviewState {
-	const [state, setState] = useState<PreviewState>({ kind: 'loading' });
+	const { data, error } = useLoad(
+		useCallback(() => getInvitationPreview(inviteToken), [inviteToken]),
+	);
 
-	useEffect(() => {
-		let isActive = true;
-		getInvitationPreview(inviteToken)
-			.then((preview) => isActive && setState({ kind: 'ready', preview }))
-			.catch((failure: Error) => {
-				if (!isActive) return;
+	if (error)
+		return error instanceof ApiError && error.status === 404
+			? { kind: 'invalid' }
+			: { kind: 'failed', message: error.message };
 
-				setState(
-					failure instanceof ApiError && failure.status === 404
-						? { kind: 'invalid' }
-						: { kind: 'failed', message: failure.message },
-				);
-			});
-
-		return () => {
-			isActive = false;
-		};
-	}, [inviteToken]);
-
-	return state;
+	return data ? { kind: 'ready', preview: data } : { kind: 'loading' };
 }

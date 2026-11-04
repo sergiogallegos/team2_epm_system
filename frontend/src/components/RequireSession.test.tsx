@@ -10,8 +10,10 @@ import { RequireSession } from './RequireSession';
 const ACTOR: Actor = {
 	userId: 'user-id',
 	email: 'paula@example.com',
+	firstName: 'Paula',
+	lastName: 'Witherspoon',
 	fullName: 'Paula Witherspoon',
-	role: 'TEAM_MEMBER',
+	isAdmin: false,
 };
 
 const SIGNED_OUT: Session = {
@@ -51,7 +53,7 @@ describe('RequireSession', () => {
 		expect(screen.getByText('state:{"from":"/projects/1/board"}')).toBeTruthy();
 	});
 
-	test('does not remember the URL after choosing Sign out', () => {
+	test('does not remember the URL after choosing Log out', () => {
 		renderAt('/projects/1/board', { ...SIGNED_OUT, hasSignedOut: true });
 		expect(screen.getByText('state:null')).toBeTruthy();
 	});

@@ -1,6 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
 import { listAllInvitations } from '../api/invitations';
 import { Invitation } from '../types/models';
+import { useLoad } from './useLoad';
+
+const NO_INVITATIONS: Invitation[] = [];
 
 export interface InvitationsState {
 	invitations: Invitation[];
@@ -14,26 +17,12 @@ export function useInvitations(
 	token: string,
 	canManage: boolean,
 ): InvitationsState {
-	const [invitations, setInvitations] = useState<Invitation[]>([]);
-	const [error, setError] = useState('');
+	const load = useCallback(() => listAllInvitations(token, projectId), [token, projectId]);
+	const { data, error, reload } = useLoad(canManage ? load : null);
 
-	useEffect(() => {
-		if (!canManage) return;
-
-		let isActive = true;
-		listAllInvitations(token, projectId)
-			.then((loaded) => isActive && setInvitations(loaded))
-			.catch((failure: Error) => isActive && setError(failure.message));
-
-		return () => {
-			isActive = false;
-		};
-	}, [projectId, token, canManage]);
-
-	const onRefresh = useCallback(async (): Promise<void> => {
-		setInvitations(await listAllInvitations(token, projectId));
-		setError('');
-	}, [projectId, token]);
-
-	return { invitations: canManage ? invitations : [], error, onRefresh };
+	return {
+		invitations: canManage ? (data ?? NO_INVITATIONS) : NO_INVITATIONS,
+		error: error?.message ?? '',
+		onRefresh: reload,
+	};
 }

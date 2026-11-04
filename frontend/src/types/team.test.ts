@@ -13,7 +13,7 @@ const member = (fullName: string, email: string): ProjectMember => ({
 	id: email,
 	fullName,
 	email,
-	role: 'TEAM_MEMBER',
+	isAdmin: false,
 	projectRole: 'MEMBER',
 });
 const MEMBERS = [member('Areli Chacón', 'a.chacon@example.com'), member('Marco G', 'mg@test.org')];

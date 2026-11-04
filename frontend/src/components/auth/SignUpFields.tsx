@@ -8,6 +8,32 @@ interface SignUpFieldsProps {
 	isEmailFixed?: boolean;
 }
 
+/** Decision 44: a first and a last name, both required. */
+function NameFields({ form }: { form: SignUpFormState }): ReactNode {
+	const { values, onChange } = form;
+
+	return (
+		<>
+			<AuthTextField
+				label="First name"
+				type="text"
+				autoComplete="given-name"
+				maxLength={60}
+				value={values.firstName}
+				onChange={(value) => onChange('firstName', value)}
+			/>
+			<AuthTextField
+				label="Last name"
+				type="text"
+				autoComplete="family-name"
+				maxLength={60}
+				value={values.lastName}
+				onChange={(value) => onChange('lastName', value)}
+			/>
+		</>
+	);
+}
+
 export function SignUpFields({ form, isEmailFixed = false }: SignUpFieldsProps): ReactNode {
 	const { values, error, onChange } = form;
 
@@ -22,14 +48,7 @@ export function SignUpFields({ form, isEmailFixed = false }: SignUpFieldsProps):
 				readOnly={isEmailFixed}
 				onChange={(value) => onChange('email', value)}
 			/>
-			<AuthTextField
-				label="Full name"
-				type="text"
-				autoComplete="name"
-				maxLength={120}
-				value={values.fullName}
-				onChange={(value) => onChange('fullName', value)}
-			/>
+			<NameFields form={form} />
 			<PasswordField
 				label="Password"
 				autoComplete="new-password"

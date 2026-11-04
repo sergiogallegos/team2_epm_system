@@ -24,7 +24,7 @@ export function MemberFilterOption(props: MemberFilterOptionProps): ReactNode {
 			<span
 				className={cx(
 					'grid size-4 flex-none place-items-center rounded-badge border-[1.5px] text-white',
-					isSelected ? 'border-primary bg-primary' : 'border-control-border bg-white',
+					isSelected ? 'border-primary bg-primary' : 'border-control-border bg-card',
 				)}
 			>
 				{isSelected && <Icon name="check" size={11} />}
@@ -41,7 +41,7 @@ export function MemberFilterOption(props: MemberFilterOptionProps): ReactNode {
 				)}
 			</span>
 			{props.count > 0 && (
-				<span title="Open tasks" className="text-xs text-subtle tabular-nums">
+				<span title="Tasks" className="text-xs text-subtle tabular-nums">
 					{props.count}
 				</span>
 			)}

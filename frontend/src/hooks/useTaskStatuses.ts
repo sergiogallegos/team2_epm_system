@@ -1,6 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { listTaskStatuses } from '../api/taskStatuses';
 import { TaskStatusDefinition } from '../types/models';
+import { useLoad } from './useLoad';
+
+const NO_STATUSES: TaskStatusDefinition[] = [];
 
 export interface TaskStatuses {
 	statuses: TaskStatusDefinition[];
@@ -11,36 +14,14 @@ export interface TaskStatuses {
 
 /** The open project's statuses. The revision tells task lists that a change may have moved tasks. */
 export function useTaskStatuses(projectId: string | undefined, token: string): TaskStatuses {
-	const [statuses, setStatuses] = useState<TaskStatusDefinition[]>([]);
-	const [error, setError] = useState('');
 	const [revision, setRevision] = useState(0);
-
-	useEffect(() => {
-		if (!projectId) return;
-
-		let isActive = true;
-		listTaskStatuses(token, projectId)
-			.then((loaded) => {
-				if (!isActive) return;
-
-				setStatuses(loaded);
-				setError('');
-			})
-			.catch((failure: Error) => {
-				if (isActive) setError(failure.message);
-			});
-
-		return () => {
-			isActive = false;
-		};
-	}, [projectId, token]);
+	const load = useCallback(() => listTaskStatuses(token, projectId ?? ''), [token, projectId]);
+	const { data, error, reload } = useLoad(projectId ? load : null);
 
 	const onRefresh = useCallback(async (): Promise<void> => {
-		if (!projectId) return;
-
-		setStatuses(await listTaskStatuses(token, projectId));
+		await reload();
 		setRevision((value) => value + 1);
-	}, [projectId, token]);
+	}, [reload]);
 
-	return { statuses, error, revision, onRefresh };
+	return { statuses: data ?? NO_STATUSES, error: error?.message ?? '', revision, onRefresh };
 }

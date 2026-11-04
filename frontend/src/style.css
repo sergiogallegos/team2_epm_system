@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './styles/tokens.css';
+@import './styles/themes.css';
 @import '@fontsource/ibm-plex-sans/400.css';
 @import '@fontsource/ibm-plex-sans/500.css';
 @import '@fontsource/ibm-plex-sans/600.css';
@@ -14,7 +15,7 @@
 		font-synthesis: none;
 	}
 	body {
-		background: var(--color-white);
+		background: var(--color-card);
 		color: var(--color-ink);
 		font-size: var(--text-sm);
 		line-height: 1.5;

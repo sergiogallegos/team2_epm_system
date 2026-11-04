@@ -9,11 +9,10 @@ interface ActionFormProps {
 	children: ReactNode;
 	label: string;
 	onSave: (values: Record<string, string>) => Promise<void>;
-	reset?: boolean;
 }
 
 /** Shared form behavior keeps feature screens focused on their fields. */
-export function ActionForm({ children, label, onSave, reset = false }: ActionFormProps): ReactNode {
+export function ActionForm({ children, label, onSave }: ActionFormProps): ReactNode {
 	const action = useAction();
 
 	return (
@@ -21,12 +20,8 @@ export function ActionForm({ children, label, onSave, reset = false }: ActionFor
 			className="mt-2"
 			onSubmit={(event) => {
 				event.preventDefault();
-				const form = event.currentTarget;
-				void action.run(async () => {
-					await onSave(formValues(form));
-
-					if (reset) form.reset();
-				});
+				const values = formValues(event.currentTarget);
+				void action.run(() => onSave(values));
 			}}
 		>
 			<fieldset disabled={action.busy}>

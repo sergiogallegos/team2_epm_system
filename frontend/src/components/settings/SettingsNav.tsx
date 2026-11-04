@@ -3,7 +3,14 @@ import { Icon } from '../layout/Icon';
 import { cx } from '../ui/cx';
 
 export type SettingsSection =
-	'details' | 'preferences' | 'statuses' | 'account' | 'projects' | 'privacy' | 'users';
+	| 'details'
+	| 'preferences'
+	| 'statuses'
+	| 'account'
+	| 'projects'
+	| 'appearance'
+	| 'privacy'
+	| 'users';
 
 const PROJECT_SECTIONS: { id: SettingsSection; label: string }[] = [
 	{ id: 'details', label: 'Project details' },
@@ -13,11 +20,10 @@ const PROJECT_SECTIONS: { id: SettingsSection; label: string }[] = [
 const ACCOUNT_SECTIONS: { id: SettingsSection; label: string }[] = [
 	{ id: 'account', label: 'Account' },
 	{ id: 'projects', label: 'Projects & members' },
+	{ id: 'appearance', label: 'Preferences' },
 	{ id: 'privacy', label: 'Privacy' },
 ];
-const ADMIN_SECTIONS: { id: SettingsSection; label: string }[] = [
-	{ id: 'users', label: 'Users & roles' },
-];
+const ADMIN_SECTIONS: { id: SettingsSection; label: string }[] = [{ id: 'users', label: 'Users' }];
 const HEADING_CLASS = 'px-3 py-1.5 text-tiny font-bold tracking-widest text-muted';
 
 interface SettingsNavProps {

@@ -30,7 +30,6 @@ export function OpenTaskModal(props: OpenTaskModalProps): ReactNode {
 					onPrevious={openTask.onPrevious}
 					onNext={openTask.onNext}
 					onTaskChange={props.onTaskChange}
-					onMove={(statusId) => move.onMove(task, statusId)}
 					onToggleCancel={() => actions.onToggleCancel(task)}
 					onDelete={() => actions.onDelete(task.id)}
 					onClose={actions.onCloseTask}

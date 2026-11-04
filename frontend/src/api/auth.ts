@@ -3,7 +3,8 @@ import { request } from './client';
 
 export interface SignUpValues {
 	email: string;
-	fullName: string;
+	firstName: string;
+	lastName: string;
 	password: string;
 }
 

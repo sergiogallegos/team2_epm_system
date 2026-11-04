@@ -72,6 +72,19 @@ function NewOwnerSelect({
 	);
 }
 
+/** Says why the controls are locked, or that an administrator is acting without being the Owner. */
+function OwnerNote({ canOwn, isOwner }: { canOwn: boolean; isOwner: boolean }): ReactNode {
+	if (isOwner) return null;
+
+	return (
+		<p className="text-caption text-muted">
+			{canOwn
+				? "You aren't the Owner. Your administrator role lets you transfer it."
+				: 'Only the Owner can do this.'}
+		</p>
+	);
+}
+
 interface TransferOwnershipCardProps {
 	project: ProjectSummary;
 	onSaved: () => Promise<void>;
@@ -81,7 +94,7 @@ interface TransferOwnershipCardProps {
 export function TransferOwnershipCard({ project, onSaved }: TransferOwnershipCardProps): ReactNode {
 	const { token } = useSignedInSession();
 	const { canOwn, isReadOnly } = useProjectPermissions(project.myRole, project.status);
-	const { users } = useUsers<ProjectMember>(`/projects/${project.id}/members`, token);
+	const { users } = useUsers<ProjectMember>(`/projects/${project.id}/members`, token, project);
 	const action = useAction();
 	const [userId, setUserId] = useState('');
 	const candidates = users.filter((member) => member.projectRole !== 'OWNER');
@@ -94,12 +107,12 @@ export function TransferOwnershipCard({ project, onSaved }: TransferOwnershipCar
 		});
 
 	return (
-		<section className="rounded-card border border-line bg-white px-6 py-4">
+		<section className="rounded-card border border-line bg-card px-6 py-4">
 			<h3 className="font-bold">Transfer ownership</h3>
 			<p className="my-1.5 text-caption text-ink-secondary">
 				You&apos;ll become a Manager. Only the new Owner can transfer it back.
 			</p>
-			{!canOwn && <p className="text-caption text-muted">Only the Owner can do this.</p>}
+			<OwnerNote canOwn={canOwn} isOwner={project.myRole === 'OWNER'} />
 			<NewOwnerSelect
 				candidates={candidates}
 				userId={userId}

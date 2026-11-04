@@ -26,7 +26,7 @@ export function ProjectTeamPage(): ReactNode {
 	const { token } = useSignedInSession();
 	const { canManage } = useProjectPermissions(project.myRole, project.status);
 	const [search, setSearch] = useState('');
-	const team = useTeam({ projectId: project.id, token, canManage, onProjectChange });
+	const team = useTeam({ project, token, canManage, onProjectChange });
 	const { members, invitations } = team;
 	const isAlone = !members.loading && members.users.length === 1 && canManage;
 	const inviteButton = <InviteButton onClick={team.onInvite} />;

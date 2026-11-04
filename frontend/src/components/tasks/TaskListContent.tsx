@@ -9,7 +9,7 @@ import { TaskTable } from './TaskTable';
 
 interface TaskListContentProps {
 	project: ProjectSummary;
-	canManage: boolean;
+	canEditTasks: boolean;
 	query: TaskQuery;
 	data: ProjectTasks;
 	members: ProjectMember[];
@@ -35,7 +35,7 @@ export function TaskListContent(props: TaskListContentProps): ReactNode {
 				projectName={project.name}
 				search={query.search}
 				hasFilters={query.hasFilters}
-				canManage={props.canManage}
+				canEditTasks={props.canEditTasks}
 				onNewTask={() => onToggleCreating(true)}
 				onClearFilters={query.onClearFilters}
 			/>

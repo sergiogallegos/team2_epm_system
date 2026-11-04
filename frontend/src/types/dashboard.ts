@@ -1,13 +1,12 @@
 import { DashboardMetrics, NeedsAttentionItem } from './models';
-
-const plural = (count: number, noun: string): string => `${count} ${noun}${count === 1 ? '' : 's'}`;
+import { countOf } from './display';
 
 /** The sentence beside the health score, for example "1% ahead of plan". */
 export function getDashboardSummary(metrics: DashboardMetrics): string {
 	const { pp, dg, overdue, unassigned } = metrics;
 	const plan = dg === 0 ? 'on plan' : `${Math.abs(dg)}% ${dg > 0 ? 'ahead of' : 'behind'} plan`;
 
-	return `The project is ${pp}% complete and ${plan}, with ${plural(overdue, 'overdue task')} and ${plural(unassigned, 'unassigned task')}.`;
+	return `The project is ${pp}% complete and ${plan}, with ${countOf(overdue, 'overdue task')} and ${countOf(unassigned, 'unassigned task')}.`;
 }
 
 export function formatPercent(count: number, total: number): string {
@@ -19,14 +18,17 @@ export function getBarWidth(value: number, largest: number): string {
 	return largest === 0 ? '0%' : `${(value / largest) * 100}%`;
 }
 
-export function getAttentionLabel({ reason, daysUntilDue }: NeedsAttentionItem): string {
+export function getAttentionLabel({
+	reason,
+	daysUntilDue,
+}: Pick<NeedsAttentionItem, 'reason' | 'daysUntilDue'>): string {
 	if (reason === 'UNASSIGNED') return 'Unassigned';
 
 	const days = Math.abs(daysUntilDue ?? 0);
 
-	if (reason === 'OVERDUE') return `${plural(days, 'day')} overdue`;
+	if (reason === 'OVERDUE') return `${countOf(days, 'day')} overdue`;
 
-	return days === 0 ? 'Due today' : `Due in ${plural(days, 'day')}`;
+	return days === 0 ? 'Due today' : `Due in ${countOf(days, 'day')}`;
 }
 
 export interface DonutSegment {
@@ -41,7 +43,9 @@ export interface DonutSegment {
 }
 
 /** The three categories in the order they read; cancelled tasks are never counted. */
-export function getDonutSegments({ statusCounts }: DashboardMetrics): DonutSegment[] {
+export function getDonutSegments({
+	statusCounts,
+}: Pick<DashboardMetrics, 'statusCounts'>): DonutSegment[] {
 	const total = statusCounts.todo + statusCounts.inProgress + statusCounts.done;
 	const rows = [
 		{

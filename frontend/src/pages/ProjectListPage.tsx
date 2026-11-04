@@ -12,37 +12,45 @@ import { useTaskListActions } from '../hooks/useTaskListActions';
 import { useTaskMove } from '../hooks/useTaskMove';
 import { useTaskQuery } from '../hooks/useTaskQuery';
 import { useUsers } from '../hooks/useUsers';
-import { ProjectMember } from '../types/models';
+import { ProjectMember, Task } from '../types/models';
+import { PagePadding } from '../components/ui/PagePadding';
+
+/** A task cancelled just now stays loaded so its open modal can restore it. */
+function getVisibleTasks(tasks: Task[], isShowingCancelled: boolean): Task[] {
+	return isShowingCancelled ? tasks : tasks.filter((task) => task.status !== 'CANCELLED');
+}
 
 /** The List tab: searchable, sortable tasks that open in the Task modal. */
 export function ProjectListPage(): ReactNode {
 	const { project, taskStatuses } = useProjectOutlet();
 	const { statuses, revision } = taskStatuses;
 	const { token } = useSignedInSession();
-	const { canManage } = useProjectPermissions(project.myRole, project.status);
-	const query = useTaskQuery();
-	const data = useProjectTasks(project.id, token, { query: query.queryString, revision });
+	const { canEditTasks } = useProjectPermissions(project.myRole, project.status);
+	const query = useTaskQuery({ isShowingCancelled: true });
+	const { queryString, isShowingCancelled: includeCancelled, assignees } = query;
+	const data = useProjectTasks(project.id, token, {
+		query: queryString,
+		revision,
+		includeCancelled,
+	});
 	const { users: members } = useUsers<ProjectMember>(`/projects/${project.id}/members`, token);
 	const openTask = useOpenTask(data.tasks);
 	const [isCreating, setIsCreating] = useState(false);
-	const actions = useTaskListActions(project.id, token, data, openTask);
+	const actions = useTaskListActions(project.id, token, data, { openTask, assignees });
 	const move = useTaskMove(token, statuses, data);
-	// A task cancelled just now stays loaded so its open modal can restore it.
-	const visibleTasks = query.isShowingCancelled
-		? data.tasks
-		: data.tasks.filter((task) => task.status !== 'CANCELLED');
+	const visibleTasks = getVisibleTasks(data.tasks, query.isShowingCancelled);
 
 	return (
-		<div className="flex flex-col gap-4 px-8 py-6 max-md:px-4">
+		<PagePadding className="flex h-full min-h-0 flex-col gap-4">
 			<TaskToolbar
-				{...{ canManage, query, members }}
-				openCounts={data.openCounts}
+				{...{ canEditTasks, query, members }}
+				taskCounts={data.taskCounts}
 				onNewTask={() => setIsCreating(true)}
 			>
-				<TaskListSummary {...query} taskCount={visibleTasks.length} />
+				<TaskListSummary {...query} />
 			</TaskToolbar>
 			<TaskListContent
-				{...{ project, canManage, query, data, members, statuses, visibleTasks, isCreating }}
+				{...{ project, canEditTasks, query, data, members, statuses, visibleTasks, isCreating }}
 				onToggleCreating={setIsCreating}
 				onOpenTask={openTask.onOpen}
 				onCreate={actions.onCreate}
@@ -51,6 +59,6 @@ export function ProjectListPage(): ReactNode {
 				{...{ openTask, actions, project, members, statuses, move }}
 				onTaskChange={data.onTaskChange}
 			/>
-		</div>
+		</PagePadding>
 	);
 }
