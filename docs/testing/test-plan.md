@@ -1025,7 +1025,7 @@ Notes: Running local frontend, backend, and database; accounts and memberships a
 
 Test No.: SYS02
 
-Current Status: Pending
+Current Status: Passed
 
 Test title: Browser membership and assignee selection
 
@@ -1042,9 +1042,9 @@ Concluding remarks: API membership and picker cases pass; the complete browser t
 
 Testing Team: Team 2; individual testing members and lead not recorded.
 
-Date Completed: Not recorded
+Date Completed: 2026-11-03
 
-Completion classification: Incomplete
+Completion classification: Pass
 
 ### SYS03: macOS and Windows local setup
 
