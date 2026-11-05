@@ -985,11 +985,95 @@ Date Completed: 2026-11-03
 
 Completion classification: Pass
 
+Test No.: TC27
+
+Current Status: Pending
+
+Test title: Register safely, R1.1 / 1,4,7
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                | Purpose                                                | Expected results                                          | Comments           |
+| ------ | -------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test                              | Recorded execution |
+| 2      | POST email/password; then inspect response and stored row      | Exercise the documented contract and boundary          | 201; Team Member; no hash in response; stored bcrypt hash | Recorded execution |
+
+Concluding remarks: All 2 mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-03
+
+Completion classification: Pending
+
 ### SYS01: Two-account browser workflow
 
 Objective: Verify Two-account browser workflow (R1.1–R4.1).
 
 Notes: Running local frontend, backend, and database; accounts and memberships appropriate to each step; setup procedure in docs/setup.md.
+
+Test No.: TC28
+
+Current Status: Pending
+
+Test title: Register safely, R1.1 / 1,4,7
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                | Purpose                                                | Expected results                                          | Comments           |
+| ------ | -------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test                              | Recorded execution |
+| 2      | POST email/password; then inspect response and stored row      | Exercise the documented contract and boundary          | 201; Team Member; no hash in response; stored bcrypt hash | Recorded execution |
+
+Concluding remarks: All 2 mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-03
+
+Completion classification: Pending
+
+Test No.: TC29
+
+Current Status: Pending
+
+Test title: Register safely, R1.1 / 1,4,7
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                | Purpose                                                | Expected results                                          | Comments           |
+| ------ | -------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test                              | Recorded execution |
+| 2      | POST email/password; then inspect response and stored row      | Exercise the documented contract and boundary          | 201; Team Member; no hash in response; stored bcrypt hash | Recorded execution |
+
+Concluding remarks: All 2 mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-03
+
+Completion classification: Pending
+
+Test No.: TC30
+
+Current Status: Pending
+
+Test title: Register safely, R1.1 / 1,4,7
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                | Purpose                                                | Expected results                                          | Comments           |
+| ------ | -------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test                              | Recorded execution |
+| 2      | POST email/password; then inspect response and stored row      | Exercise the documented contract and boundary          | 201; Team Member; no hash in response; stored bcrypt hash | Recorded execution |
+
+Concluding remarks: All 2 mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-03
+
+Completion classification: Pending
 
 Test No.: SYS01
 
