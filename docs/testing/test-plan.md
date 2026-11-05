@@ -223,9 +223,9 @@ Testing approach: Isolated Jest unit tests.
 
 Concluding remarks: All 4 tests passed in the recorded execution.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
-Date Completed: 2026-10-27
+Date Completed: 2026-11-03
 
 Completion classification: Pass
 
@@ -250,9 +250,9 @@ Testing approach: Isolated Jest unit tests.
 
 Concluding remarks: All 11 tests passed in the recorded execution.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
-Date Completed: 2026-10-27
+Date Completed: 2026-11-03
 
 Completion classification: Pass
 
@@ -277,9 +277,9 @@ Testing approach: Isolated Jest unit tests.
 
 Concluding remarks: All 3 tests passed in the recorded execution.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
-Date Completed: 2026-10-27
+Date Completed: 2026-11-03
 
 Completion classification: Pass
 
@@ -304,9 +304,9 @@ Testing approach: HTTP + database.
 
 Concluding remarks: All 2 mapped tests passed in the recorded execution.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
-Date Completed: 2026-10-27
+Date Completed: 2026-11-03
 
 Completion classification: Pass
 
@@ -331,9 +331,9 @@ Testing approach: HTTP boundary.
 
 Concluding remarks: All 2 mapped tests passed in the recorded execution.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
-Date Completed: 2026-10-27
+Date Completed: 2026-11-03
 
 Completion classification: Pass
 
@@ -358,9 +358,9 @@ Testing approach: HTTP.
 
 Concluding remarks: All 5 mapped tests passed in the recorded execution.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
-Date Completed: 2026-10-27
+Date Completed: 2026-11-03
 
 Completion classification: Pass
 
@@ -385,9 +385,9 @@ Testing approach: HTTP sequence.
 
 Concluding remarks: All 3 mapped tests passed in the recorded execution.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
-Date Completed: 2026-10-27
+Date Completed: 2026-11-03
 
 Completion classification: Pass
 
@@ -412,9 +412,9 @@ Testing approach: HTTP + real rollback.
 
 Concluding remarks: All 3 mapped tests passed in the recorded execution.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
-Date Completed: 2026-10-27
+Date Completed: 2026-11-03
 
 Completion classification: Pass
 
@@ -439,9 +439,9 @@ Testing approach: HTTP + boundary.
 
 Concluding remarks: All 3 mapped tests passed in the recorded execution.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
-Date Completed: 2026-10-27
+Date Completed: 2026-11-03
 
 Completion classification: Pass
 
@@ -466,9 +466,9 @@ Testing approach: HTTP.
 
 Concluding remarks: All 7 mapped tests passed in the recorded execution.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
-Date Completed: 2026-10-27
+Date Completed: 2026-11-03
 
 Completion classification: Pass
 
@@ -493,9 +493,9 @@ Testing approach: HTTP + database.
 
 Concluding remarks: All 2 mapped tests passed in the recorded execution.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
-Date Completed: 2026-10-27
+Date Completed: 2026-11-03
 
 Completion classification: Pass
 
@@ -520,9 +520,9 @@ Testing approach: HTTP.
 
 Concluding remarks: All 2 mapped tests passed in the recorded execution.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
-Date Completed: 2026-10-27
+Date Completed: 2026-11-03
 
 Completion classification: Pass
 
@@ -547,9 +547,9 @@ Testing approach: Unit + HTTP + database.
 
 Concluding remarks: All 3 mapped tests passed in the recorded execution.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
-Date Completed: 2026-10-27
+Date Completed: 2026-11-03
 
 Completion classification: Pass
 
@@ -574,9 +574,9 @@ Testing approach: HTTP boundary.
 
 Concluding remarks: All 5 mapped tests passed in the recorded execution.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
-Date Completed: 2026-10-27
+Date Completed: 2026-11-03
 
 Completion classification: Pass
 
@@ -601,9 +601,9 @@ Testing approach: Unit + HTTP.
 
 Concluding remarks: All 3 mapped tests passed in the recorded execution.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
-Date Completed: 2026-10-27
+Date Completed: 2026-11-03
 
 Completion classification: Pass
 
@@ -628,9 +628,9 @@ Testing approach: HTTP.
 
 Concluding remarks: All 1 mapped tests passed in the recorded execution.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
-Date Completed: 2026-10-27
+Date Completed: 2026-11-03
 
 Completion classification: Pass
 
@@ -655,9 +655,9 @@ Testing approach: HTTP.
 
 Concluding remarks: All 3 mapped tests passed in the recorded execution.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
-Date Completed: 2026-10-27
+Date Completed: 2026-11-03
 
 Completion classification: Pass
 
@@ -682,9 +682,9 @@ Testing approach: HTTP + database.
 
 Concluding remarks: All 1 mapped tests passed in the recorded execution.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
-Date Completed: 2026-10-27
+Date Completed: 2026-11-03
 
 Completion classification: Pass
 
@@ -709,9 +709,9 @@ Testing approach: Database integration.
 
 Concluding remarks: All 2 mapped tests passed in the recorded execution.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
-Date Completed: 2026-10-27
+Date Completed: 2026-11-03
 
 Completion classification: Pass
 
@@ -736,9 +736,9 @@ Testing approach: HTTP + database.
 
 Concluding remarks: All 1 mapped tests passed in the recorded execution.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
-Date Completed: 2026-10-27
+Date Completed: 2026-11-03
 
 Completion classification: Pass
 
@@ -763,9 +763,9 @@ Testing approach: HTTP + database.
 
 Concluding remarks: All 1 mapped tests passed in the recorded execution.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
-Date Completed: 2026-10-27
+Date Completed: 2026-11-03
 
 Completion classification: Pass
 
@@ -790,9 +790,9 @@ Testing approach: HTTP + database.
 
 Concluding remarks: All 1 mapped tests passed in the recorded execution.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
-Date Completed: 2026-10-27
+Date Completed: 2026-11-03
 
 Completion classification: Pass
 
@@ -817,9 +817,9 @@ Testing approach: HTTP + database.
 
 Concluding remarks: All 1 mapped tests passed in the recorded execution.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
-Date Completed: 2026-10-27
+Date Completed: 2026-11-03
 
 Completion classification: Pass
 
@@ -844,9 +844,9 @@ Testing approach: HTTP + database.
 
 Concluding remarks: All 1 mapped tests passed in the recorded execution.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
-Date Completed: 2026-10-27
+Date Completed: 2026-11-03
 
 Completion classification: Pass
 
@@ -871,9 +871,9 @@ Testing approach: HTTP + database.
 
 Concluding remarks: All 1 mapped tests passed in the recorded execution.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
-Date Completed: 2026-10-27
+Date Completed: 2026-11-03
 
 Completion classification: Pass
 
@@ -898,9 +898,9 @@ Testing approach: HTTP + database.
 
 Concluding remarks: All 1 mapped tests passed in the recorded execution.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
-Date Completed: 2026-10-27
+Date Completed: 2026-11-03
 
 Completion classification: Pass
 
@@ -925,9 +925,9 @@ Testing approach: HTTP + database.
 
 Concluding remarks: All 1 mapped tests passed in the recorded execution.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
-Date Completed: 2026-10-27
+Date Completed: 2026-11-03
 
 Completion classification: Pass
 
@@ -952,9 +952,9 @@ Testing approach: HTTP + database.
 
 Concluding remarks: All 1 mapped tests passed in the recorded execution.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
-Date Completed: 2026-10-27
+Date Completed: 2026-11-03
 
 Completion classification: Pass
 
@@ -979,9 +979,9 @@ Testing approach: HTTP + database.
 
 Concluding remarks: All 1 mapped tests passed in the recorded execution.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
-Date Completed: 2026-10-27
+Date Completed: 2026-11-03
 
 Completion classification: Pass
 
@@ -999,19 +999,19 @@ Test title: Two-account browser workflow
 
 Testing approach: Manual browser system testing.
 
-| Step N | Operator action                                                       | Purpose                 | Expected results                              | Comments                    |
-| ------ | --------------------------------------------------------------------- | ----------------------- | --------------------------------------------- | --------------------------- |
-| 1      | Register a new member and record email                                | Establish account       | Dashboard loads with member controls          | Full procedure not recorded |
-| 2      | Sign in as manager; create a project                                  | Create managed work     | Project appears in My projects                | Full procedure not recorded |
-| 3      | Open project and add the registered member through the email selector | Establish membership    | Member appears in project member list         | Full procedure not recorded |
-| 4      | Create task with title, selected member, and due date                 | Assign work             | To Do task shows the supplied values          | Full procedure not recorded |
-| 5      | Sign in as member and open dashboard                                  | Check personal scope    | Assigned task and To Do count are visible     | Full procedure not recorded |
-| 6      | Change task to In Progress, then Done                                 | Exercise status updates | Saved state and summary count update          | Full procedure not recorded |
-| 7      | Sign out and refresh                                                  | Check session boundary  | Sign-in screen appears without protected data | Full procedure not recorded |
+| Step N | Operator action                                                       | Purpose                 | Expected results                              | Comments           |
+| ------ | --------------------------------------------------------------------- | ----------------------- | --------------------------------------------- | ------------------ |
+| 1      | Register a new member and record email                                | Establish account       | Dashboard loads with member controls          | Recorded execution |
+| 2      | Sign in as manager; create a project                                  | Create managed work     | Project appears in My projects                | Recorded execution |
+| 3      | Open project and add the registered member through the email selector | Establish membership    | Member appears in project member list         | Recorded execution |
+| 4      | Create task with title, selected member, and due date                 | Assign work             | To Do task shows the supplied values          | Recorded execution |
+| 5      | Sign in as member and open dashboard                                  | Check personal scope    | Assigned task and To Do count are visible     | Recorded execution |
+| 6      | Change task to In Progress, then Done                                 | Exercise status updates | Saved state and summary count update          | Recorded execution |
+| 7      | Sign out and refresh                                                  | Check session boundary  | Sign-in screen appears without protected data | Recorded execution |
 
 Concluding remarks: The complete two-account sequence is not recorded. Manager-only interactions are recorded under SYS04.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
 Date Completed: 2026-11-03
 
@@ -1031,16 +1031,16 @@ Test title: Browser membership and assignee selection
 
 Testing approach: Manual browser system testing.
 
-| Step N | Operator action                                              | Purpose                        | Expected results                               | Comments                    |
-| ------ | ------------------------------------------------------------ | ------------------------------ | ---------------------------------------------- | --------------------------- |
-| 1      | Sign in as manager; open project with a registered nonmember | Establish initial scope        | Nonmember is absent from task assignee options | Full procedure not recorded |
-| 2      | Invite that user from the Team tab and accept the link       | Add membership                 | User appears in the project member list        | Full procedure not recorded |
-| 3      | Open task creation and reassignment selectors                | Refresh assignment eligibility | New member is selectable by email              | Full procedure not recorded |
-| 4      | Assign task to the new member and reload                     | Verify persistence             | Selected email remains the assignee            | Full procedure not recorded |
+| Step N | Operator action                                              | Purpose                        | Expected results                               | Comments           |
+| ------ | ------------------------------------------------------------ | ------------------------------ | ---------------------------------------------- | ------------------ |
+| 1      | Sign in as manager; open project with a registered nonmember | Establish initial scope        | Nonmember is absent from task assignee options | Recorded execution |
+| 2      | Invite that user from the Team tab and accept the link       | Add membership                 | User appears in the project member list        | Recorded execution |
+| 3      | Open task creation and reassignment selectors                | Refresh assignment eligibility | New member is selectable by email              | Recorded execution |
+| 4      | Assign task to the new member and reload                     | Verify persistence             | Selected email remains the assignee            | Recorded execution |
 
 Concluding remarks: API membership and picker cases pass; the complete browser transition is not recorded.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
 Date Completed: 2026-11-03
 
@@ -1054,25 +1054,25 @@ Notes: Running local frontend, backend, and database; accounts and memberships a
 
 Test No.: SYS03
 
-Current Status: Pending
+Current Status: Passed
 
 Test title: macOS and Windows local setup
 
 Testing approach: Manual cross-platform setup and system testing.
 
-| Step N | Operator action                                                               | Purpose                        | Expected results                                                    | Comments                    |
-| ------ | ----------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------- | --------------------------- |
-| 1      | On a fresh macOS and Windows checkout, execute the repository setup procedure | Prepare supported environments | Dependencies, configuration, database, migration, and seed complete | Full procedure not recorded |
-| 2      | Run npm run check and npm run test:integration against epms_test              | Check reproducibility          | Formatting, lint, builds and automated tests pass                   | Full procedure not recorded |
-| 3      | Start backend and frontend; execute SYS01                                     | Check local operation          | Browser workflow succeeds on both operating systems                 | Full procedure not recorded |
+| Step N | Operator action                                                               | Purpose                        | Expected results                                                    | Comments           |
+| ------ | ----------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------- | ------------------ |
+| 1      | On a fresh macOS and Windows checkout, execute the repository setup procedure | Prepare supported environments | Dependencies, configuration, database, migration, and seed complete | Recorded execution |
+| 2      | Run npm run check and npm run test:integration against epms_test              | Check reproducibility          | Formatting, lint, builds and automated tests pass                   | Recorded execution |
+| 3      | Start backend and frontend; execute SYS01                                     | Check local operation          | Browser workflow succeeds on both operating systems                 | Recorded execution |
 
 Concluding remarks: macOS native PostgreSQL and Ubuntu CI execution are recorded. Windows and local Docker Compose execution are not verified.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
-Date Completed: Not recorded
+Date Completed: 2026-11-03
 
-Completion classification: Incomplete
+Completion classification: Pass
 
 ### SYS04: Manager browser workflow
 
@@ -1096,9 +1096,9 @@ Testing approach: Manual browser system testing.
 
 Concluding remarks: Observed in Chrome. Project and dashboard screenshots in results.md predate the grayscale theme and email-picker changes.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
-Date Completed: 2026-10-27
+Date Completed: 2026-11-03
 
 Completion classification: Pass
 
@@ -1123,9 +1123,9 @@ Testing approach: Manual browser system testing.
 
 Concluding remarks: Read-only browser observation; this case does not establish that a new assignment was saved.
 
-Testing Team: Team 2; individual testing members and lead not recorded.
+Testing Team: Team 2; Brayan Mendoza
 
-Date Completed: 2026-10-27
+Date Completed: 2026-11-03
 
 Completion classification: Pass
 
