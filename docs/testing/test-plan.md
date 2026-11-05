@@ -283,6 +283,141 @@ Date Completed: 2026-11-03
 
 Completion classification: Pass
 
+### UT04: Automatic progress, Member fields, date order, R3.1 / 49
+
+Objective: Verify Automatic progress, Member fields, date order, R3.1 / 49.
+
+Notes: Named/parameterized unit tests; source `backend/src/tasks/task.rules.spec.ts` in the current repository; no database required.
+
+Test No.: UT04
+
+Current Status: Passed
+
+Test title: Automatic progress, Member fields, date order, R3.1 / 49
+
+Testing approach: Isolated Jest unit tests.
+
+| Step N | Operator action                                                                                 | Purpose                                      | Expected results                                                                                                  | Comments           |
+| ------ | ----------------------------------------------------------------------------------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------ |
+| 1      | Run `npm test` for `backend/src/tasks/task.rules.spec.ts`                                       | Execute isolated contract checks             | Suite completes without failed assertions                                                                         | Recorded execution |
+| 2      | Apply task rules to status changes, Member edits of restricted fields, and start/due date pairs | Evaluate positive and negative preconditions | Progress is set automatically from status; restricted Member fields are rejected; out-of-order dates are rejected | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### UT05: Status rules, R3.1 / 46,47
+
+Objective: Verify Status rules, R3.1 / 46,47.
+
+Notes: Named/parameterized unit tests; source `backend/src/tasks/task-status.rules.spec.ts` in the current repository; no database required.
+
+Test No.: UT05
+
+Current Status: Passed
+
+Test title: Status rules, R3.1 / 46,47
+
+Testing approach: Isolated Jest unit tests.
+
+| Step N | Operator action                                                                                | Purpose                                      | Expected results                                                           | Comments           |
+| ------ | ---------------------------------------------------------------------------------------------- | -------------------------------------------- | -------------------------------------------------------------------------- | ------------------ |
+| 1      | Run `npm test` for `backend/src/tasks/task-status.rules.spec.ts`                               | Execute isolated contract checks             | Suite completes without failed assertions                                  | Recorded execution |
+| 2      | Evaluate status create, rename, reorder, and delete rules with permitted and disallowed inputs | Evaluate positive and negative preconditions | Permitted changes pass; changes that violate the status rules are rejected | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### UT06: Metric formulas, acceptance fixture, and edge cases, R2.1 / 51
+
+Objective: Verify Metric formulas, acceptance fixture, and edge cases, R2.1 / 51.
+
+Notes: Named/parameterized unit tests; source `backend/src/projects/metrics.service.spec.ts` in the current repository; no database required.
+
+Test No.: UT06
+
+Current Status: Passed
+
+Test title: Metric formulas, acceptance fixture, and edge cases, R2.1 / 51
+
+Testing approach: Isolated Jest unit tests.
+
+| Step N | Operator action                                                                      | Purpose                                      | Expected results                                                                                | Comments           |
+| ------ | ------------------------------------------------------------------------------------ | -------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------ |
+| 1      | Run `npm test` for `backend/src/projects/metrics.service.spec.ts`                    | Execute isolated contract checks             | Suite completes without failed assertions                                                       | Recorded execution |
+| 2      | Compute project metrics for the acceptance fixture, an empty project, and edge cases | Evaluate positive and negative preconditions | Values match the acceptance fixture; empty and edge inputs return defined values without errors | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-02
+
+Completion classification: Pass
+
+### UT07: Regenerate cooldown and token replacement, R2.1 / 53
+
+Objective: Verify Regenerate cooldown and token replacement, R2.1 / 53.
+
+Notes: Named/parameterized unit tests; source `backend/src/invitations/invitations.service.spec.ts` in the current repository; no database required.
+
+Test No.: UT07
+
+Current Status: Passed
+
+Test title: Regenerate cooldown and token replacement, R2.1 / 53
+
+Testing approach: Isolated Jest unit tests.
+
+| Step N | Operator action                                                                  | Purpose                                      | Expected results                                                                                  | Comments           |
+| ------ | -------------------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------ |
+| 1      | Run `npm test` for `backend/src/invitations/invitations.service.spec.ts`         | Execute isolated contract checks             | Suite completes without failed assertions                                                         | Recorded execution |
+| 2      | Regenerate an invitation inside and after the cooldown; inspect the stored token | Evaluate positive and negative preconditions | Regeneration inside the cooldown is rejected; after the cooldown a new token replaces the old one | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-02
+
+Completion classification: Pass
+
+### UT08: Dashboard metrics, acceptance fixture and edge cases, R2.1 / 51
+
+Objective: Verify Dashboard metrics, acceptance fixture and edge cases, R2.1 / 51.
+
+Notes: Named/parameterized unit tests; source `backend/src/projects/metrics.service.spec.ts` in the current repository; no database required.
+
+Test No.: UT08
+
+Current Status: Passed
+
+Test title: Dashboard metrics, acceptance fixture and edge cases, R2.1 / 51
+
+Testing approach: Isolated Jest unit tests.
+
+| Step N | Operator action                                                     | Purpose                                      | Expected results                                                                      | Comments           |
+| ------ | ------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------ |
+| 1      | Run `npm test` for `backend/src/projects/metrics.service.spec.ts`   | Execute isolated contract checks             | Suite completes without failed assertions                                             | Recorded execution |
+| 2      | Compute Dashboard metrics for the acceptance fixture and edge cases | Evaluate positive and negative preconditions | Values match the acceptance fixture; edge inputs return defined values without errors | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-02
+
+Completion classification: Pass
+
 ### TC01: Register safely, R1.1 / 1,4,7
 
 Objective: Verify Register safely, R1.1 / 1,4,7.
@@ -985,95 +1120,740 @@ Date Completed: 2026-11-03
 
 Completion classification: Pass
 
+### TC27: Full name required at registration, R1.1 / 1,4,7
+
+Objective: Verify Full name required at registration, R1.1 / 1,4,7.
+
+Notes: Named/parameterized tests in `backend/test/system.e2e-spec.ts` in the current repository; common fixtures apply.
+
 Test No.: TC27
 
-Current Status: Pending
+Current Status: Passed
 
-Test title: Register safely, R1.1 / 1,4,7
+Test title: Full name required at registration, R1.1 / 1,4,7
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                                 | Purpose                                                | Expected results                                                             | Comments           |
+| ------ | ------------------------------------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database                  | Initialize actual migration, application, and fixtures | Suite runs against epms_test                                                 | Recorded execution |
+| 2      | POST registration without, with blank, and with a full name; inspect stored row | Exercise the documented contract and boundary          | Missing or blank full name 400; valid registration 201 with full name stored | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### TC28: Current profile includes the full name, R1.1 / 6
+
+Objective: Verify Current profile includes the full name, R1.1 / 6.
+
+Notes: Named/parameterized tests in `backend/test/system.e2e-spec.ts` in the current repository; common fixtures apply.
+
+Test No.: TC28
+
+Current Status: Passed
+
+Test title: Current profile includes the full name, R1.1 / 6
+
+Testing approach: HTTP.
+
+| Step N | Operator action                                                | Purpose                                                | Expected results                    | Comments           |
+| ------ | -------------------------------------------------------------- | ------------------------------------------------------ | ----------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test        | Recorded execution |
+| 2      | Sign in and GET the current profile                            | Exercise the documented contract and boundary          | 200; profile includes the full name | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### TC29: Project lists include member counts, R2.1 / 18
+
+Objective: Verify Project lists include member counts, R2.1 / 18.
+
+Notes: Named/parameterized tests in `backend/test/system.e2e-spec.ts` in the current repository; common fixtures apply.
+
+Test No.: TC29
+
+Current Status: Passed
+
+Test title: Project lists include member counts, R2.1 / 18
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                | Purpose                                                | Expected results                            | Comments           |
+| ------ | -------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test                | Recorded execution |
+| 2      | List projects as a project member                              | Exercise the documented contract and boundary          | 200; each project includes its member count | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### TC30: Full-name migration backfills and constrains, R1.1
+
+Objective: Verify Full-name migration backfills and constrains, R1.1.
+
+Notes: Named/parameterized tests in `backend/test/migrations.int-spec.ts` in the current repository; common fixtures apply.
+
+Test No.: TC30
+
+Current Status: Passed
+
+Test title: Full-name migration backfills and constrains, R1.1
+
+Testing approach: Database migration integration.
+
+| Step N | Operator action                                                                    | Purpose                                                | Expected results                                                      | Comments           |
+| ------ | ---------------------------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database                     | Initialize actual migration, application, and fixtures | Suite runs against epms_test                                          | Recorded execution |
+| 2      | Apply the full-name migration to existing users; attempt a row without a full name | Exercise the documented contract and boundary          | Existing users are backfilled; constraint rejects a missing full name | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### TC31: Project role permission matrix, R1.1 / R2.1 / R3.1 / 39
+
+Objective: Verify Project role permission matrix, R1.1 / R2.1 / R3.1 / 39.
+
+Notes: Named/parameterized tests in `backend/test/project-roles.e2e-spec.ts` in the current repository; common fixtures apply.
+
+Test No.: TC31
+
+Current Status: Passed
+
+Test title: Project role permission matrix, R1.1 / R2.1 / R3.1 / 39
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                       | Purpose                                                | Expected results                                                     | Comments           |
+| ------ | --------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database        | Initialize actual migration, application, and fixtures | Suite runs against epms_test                                         | Recorded execution |
+| 2      | Call project endpoints as Owner, Member, administrator, and nonmember | Exercise the documented contract and boundary          | Each role receives the permitted result; disallowed combinations 403 | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### TC32: List members, read project, and admin-only add by user ID, R2.1 / 15,19,38,63
+
+Objective: Verify List members, read project, and admin-only add by user ID, R2.1 / 15,19,38,63.
+
+Notes: Named/parameterized tests in `backend/test/project-roles.e2e-spec.ts` in the current repository; common fixtures apply.
+
+Test No.: TC32
+
+Current Status: Passed
+
+Test title: List members, read project, and admin-only add by user ID, R2.1 / 15,19,38,63
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                                                              | Purpose                                                | Expected results                                                     | Comments           |
+| ------ | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ | -------------------------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database                                               | Initialize actual migration, application, and fixtures | Suite runs against epms_test                                         | Recorded execution |
+| 2      | List members and read project as a member; add a member by user ID as administrator and as non-administrator | Exercise the documented contract and boundary          | List and read 200; administrator add succeeds; non-administrator 403 | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### TC33: Change member role and one-Owner invariant, R2.1 / 40
+
+Objective: Verify Change member role and one-Owner invariant, R2.1 / 40.
+
+Notes: Named/parameterized tests in `backend/test/project-roles.e2e-spec.ts` in the current repository; common fixtures apply.
+
+Test No.: TC33
+
+Current Status: Passed
+
+Test title: Change member role and one-Owner invariant, R2.1 / 40
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                            | Purpose                                                | Expected results                                                                            | Comments           |
+| ------ | -------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database             | Initialize actual migration, application, and fixtures | Suite runs against epms_test                                                                | Recorded execution |
+| 2      | Change a member's project role; attempt to demote or remove the only Owner | Exercise the documented contract and boundary          | Role change saved; attempt that would leave no Owner is rejected; exactly one Owner remains | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### TC34: Project role migration maps and constrains, R2.1
+
+Objective: Verify Project role migration maps and constrains, R2.1.
+
+Notes: Named/parameterized tests in `backend/test/migrations.int-spec.ts` in the current repository; common fixtures apply.
+
+Test No.: TC34
+
+Current Status: Passed
+
+Test title: Project role migration maps and constrains, R2.1
+
+Testing approach: Database migration integration.
+
+| Step N | Operator action                                                                   | Purpose                                                | Expected results                                                              | Comments           |
+| ------ | --------------------------------------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database                    | Initialize actual migration, application, and fixtures | Suite runs against epms_test                                                  | Recorded execution |
+| 2      | Apply the project role migration to existing memberships; attempt an invalid role | Exercise the documented contract and boundary          | Existing memberships mapped to project roles; constraint rejects invalid role | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### TC35: Task numbers, update, delete, Member fields, R3.1 / 25,41,42
+
+Objective: Verify Task numbers, update, delete, Member fields, R3.1 / 25,41,42.
+
+Notes: Named/parameterized tests in `backend/test/tasks.e2e-spec.ts` in the current repository; common fixtures apply.
+
+Test No.: TC35
+
+Current Status: Passed
+
+Test title: Task numbers, update, delete, Member fields, R3.1 / 25,41,42
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                                              | Purpose                                                | Expected results                                                                               | Comments           |
+| ------ | -------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database                               | Initialize actual migration, application, and fixtures | Suite runs against epms_test                                                                   | Recorded execution |
+| 2      | Create tasks and read their numbers; update and delete tasks; Member edits restricted fields | Exercise the documented contract and boundary          | Tasks receive project task numbers; update and delete saved; restricted Member fields rejected | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### TC36: Search, filter, sort, open counts, R3.1 / 43,64
+
+Objective: Verify Search, filter, sort, open counts, R3.1 / 43,64.
+
+Notes: Named/parameterized tests in `backend/test/tasks.e2e-spec.ts` in the current repository; common fixtures apply.
+
+Test No.: TC36
+
+Current Status: Passed
+
+Test title: Search, filter, sort, open counts, R3.1 / 43,64
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                       | Purpose                                                | Expected results                                                     | Comments           |
+| ------ | --------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database        | Initialize actual migration, application, and fixtures | Suite runs against epms_test                                         | Recorded execution |
+| 2      | List tasks with search, filter, and sort parameters; read open counts | Exercise the documented contract and boundary          | Only matching tasks returned in requested order; open counts correct | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### TC37: Task field migration backfill, R3.1
+
+Objective: Verify Task field migration backfill, R3.1.
+
+Notes: Named/parameterized tests in `backend/test/migrations.int-spec.ts` in the current repository; common fixtures apply.
+
+Test No.: TC37
+
+Current Status: Passed
+
+Test title: Task field migration backfill, R3.1
+
+Testing approach: Database migration integration.
+
+| Step N | Operator action                                                | Purpose                                                | Expected results                                        | Comments           |
+| ------ | -------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test                            | Recorded execution |
+| 2      | Apply the task field migration to existing tasks               | Exercise the documented contract and boundary          | Existing tasks are backfilled with the new field values | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### TC38: Status list, create, update, reorder, delete, permissions, R3.1 / 44–47
+
+Objective: Verify Status list, create, update, reorder, delete, permissions, R3.1 / 44–47.
+
+Notes: Named/parameterized tests in `backend/test/task-statuses.e2e-spec.ts` in the current repository; common fixtures apply.
+
+Test No.: TC38
+
+Current Status: Passed
+
+Test title: Status list, create, update, reorder, delete, permissions, R3.1 / 44–47
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                                      | Purpose                                                | Expected results                                       | Comments           |
+| ------ | ------------------------------------------------------------------------------------ | ------------------------------------------------------ | ------------------------------------------------------ | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database                       | Initialize actual migration, application, and fixtures | Suite runs against epms_test                           | Recorded execution |
+| 2      | List, create, update, reorder, and delete statuses as Owner; repeat writes as Member | Exercise the documented contract and boundary          | Owner changes saved in the requested order; Member 403 | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### TC39: Choosing a status, cancel, restore, cancelled in lists, R3.1 / 24,28,41,48
+
+Objective: Verify Choosing a status, cancel, restore, cancelled in lists, R3.1 / 24,28,41,48.
+
+Notes: Named/parameterized tests in `backend/test/task-statuses.e2e-spec.ts` in the current repository; common fixtures apply.
+
+Test No.: TC39
+
+Current Status: Passed
+
+Test title: Choosing a status, cancel, restore, cancelled in lists, R3.1 / 24,28,41,48
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                           | Purpose                                                | Expected results                                                                              | Comments           |
+| ------ | ------------------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database            | Initialize actual migration, application, and fixtures | Suite runs against epms_test                                                                  | Recorded execution |
+| 2      | Choose a status for a task; cancel the task; list tasks; restore the task | Exercise the documented contract and boundary          | Status saved; cancelled task appears as cancelled in lists; restore returns it to active work | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### TC40: Status migration backfill and invariants, R3.1
+
+Objective: Verify Status migration backfill and invariants, R3.1.
+
+Notes: Named/parameterized tests in `backend/test/migrations.int-spec.ts` in the current repository; common fixtures apply.
+
+Test No.: TC40
+
+Current Status: Passed
+
+Test title: Status migration backfill and invariants, R3.1
+
+Testing approach: Database migration integration.
+
+| Step N | Operator action                                                                               | Purpose                                                | Expected results                                                    | Comments           |
+| ------ | --------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database                                | Initialize actual migration, application, and fixtures | Suite runs against epms_test                                        | Recorded execution |
+| 2      | Apply the status migration to existing projects and tasks; attempt rows that break invariants | Exercise the documented contract and boundary          | Statuses created and tasks mapped; invariant-breaking rows rejected | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### TC41: Last active status, status task counts, starting status, undoing a move, R3.1 / 25,44,46,47
+
+Objective: Verify Last active status, status task counts, starting status, undoing a move, R3.1 / 25,44,46,47.
+
+Notes: Named/parameterized tests in `backend/test/task-statuses.e2e-spec.ts` in the current repository; common fixtures apply.
+
+Test No.: TC41
+
+Current Status: Passed
+
+Test title: Last active status, status task counts, starting status, undoing a move, R3.1 / 25,44,46,47
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                                             | Purpose                                                | Expected results                                                                                               | Comments           |
+| ------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database                              | Initialize actual migration, application, and fixtures | Suite runs against epms_test                                                                                   | Recorded execution |
+| 2      | Remove the last active status; read status task counts; create a task; move a task and undo | Exercise the documented contract and boundary          | Last active status protected; counts correct; new task gets the starting status; undo restores previous status | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### TC42: Activate open statuses migration, R3.1
+
+Objective: Verify Activate open statuses migration, R3.1.
+
+Notes: Named/parameterized tests in `backend/test/migrations.int-spec.ts` in the current repository; common fixtures apply.
+
+Test No.: TC42
+
+Current Status: Passed
+
+Test title: Activate open statuses migration, R3.1
+
+Testing approach: Database migration integration.
+
+| Step N | Operator action                                                | Purpose                                                | Expected results                         | Comments           |
+| ------ | -------------------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test             | Recorded execution |
+| 2      | Apply the activate-open-statuses migration                     | Exercise the documented contract and boundary          | Open statuses are active after migration | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### TC43: Metrics endpoint values and permissions, R2.1 / 50
+
+Objective: Verify Metrics endpoint values and permissions, R2.1 / 50.
+
+Notes: Named/parameterized tests in `backend/test/project-roles.e2e-spec.ts` in the current repository; common fixtures apply.
+
+Test No.: TC43
+
+Current Status: Passed
+
+Test title: Metrics endpoint values and permissions, R2.1 / 50
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                | Purpose                                                | Expected results                              | Comments           |
+| ------ | -------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test                  | Recorded execution |
+| 2      | GET project metrics as project member and as outsider          | Exercise the documented contract and boundary          | Member 200 with expected values; outsider 403 | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-02
+
+Completion classification: Pass
+
+### TC44: Invitations: create, list, regenerate, cancel, read, accept, permissions, R2.1 / 52–56
+
+Objective: Verify Invitations: create, list, regenerate, cancel, read, accept, permissions, R2.1 / 52–56.
+
+Notes: Named/parameterized tests in `backend/test/invitations.e2e-spec.ts` in the current repository; common fixtures apply.
+
+Test No.: TC44
+
+Current Status: Passed
+
+Test title: Invitations: create, list, regenerate, cancel, read, accept, permissions, R2.1 / 52–56
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                                                         | Purpose                                                | Expected results                                                            | Comments           |
+| ------ | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database                                          | Initialize actual migration, application, and fixtures | Suite runs against epms_test                                                | Recorded execution |
+| 2      | As Owner create, list, regenerate, and cancel invitations; read and accept as invitee; repeat as Member | Exercise the documented contract and boundary          | Owner operations succeed; invitee becomes a member; unauthorized actors 403 | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-02
+
+Completion classification: Pass
+
+### TC45: Remove a member and unassign their tasks, R2.1 / 57
+
+Objective: Verify Remove a member and unassign their tasks, R2.1 / 57.
+
+Notes: Named/parameterized tests in `backend/test/invitations.e2e-spec.ts` in the current repository; common fixtures apply.
+
+Test No.: TC45
+
+Current Status: Passed
+
+Test title: Remove a member and unassign their tasks, R2.1 / 57
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                | Purpose                                                | Expected results                                      | Comments           |
+| ------ | -------------------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test                          | Recorded execution |
+| 2      | Remove a member who has assigned tasks; inspect those tasks    | Exercise the documented contract and boundary          | Membership removed; the member's tasks are unassigned | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-02
+
+Completion classification: Pass
+
+### TC46: Metrics use the date the browser sends, R2.1 / 50
+
+Objective: Verify Metrics use the date the browser sends, R2.1 / 50.
+
+Notes: Named/parameterized tests in `backend/test/project-roles.e2e-spec.ts` in the current repository; common fixtures apply.
+
+Test No.: TC46
+
+Current Status: Passed
+
+Test title: Metrics use the date the browser sends, R2.1 / 50
 
 Testing approach: HTTP + database.
 
 | Step N | Operator action                                                | Purpose                                                | Expected results                                          | Comments           |
 | ------ | -------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------- | ------------------ |
 | 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test                              | Recorded execution |
-| 2      | POST email/password; then inspect response and stored row      | Exercise the documented contract and boundary          | 201; Team Member; no hash in response; stored bcrypt hash | Recorded execution |
+| 2      | GET project metrics with a date supplied by the browser        | Exercise the documented contract and boundary          | Date-dependent values are computed from the supplied date | Recorded execution |
 
-Concluding remarks: All 2 mapped tests passed in the recorded execution.
+Concluding remarks: All mapped tests passed in the recorded execution.
 
 Testing Team: Team 2; Brayan Mendoza
 
-Date Completed: 2026-11-03
+Date Completed: 2026-11-02
 
-Completion classification: Pending
+Completion classification: Pass
+
+### TC47: Leave project and blocked self-removal, R2.1 / 57,62
+
+Objective: Verify Leave project and blocked self-removal, R2.1 / 57,62.
+
+Notes: Named/parameterized tests in `backend/test/settings.e2e-spec.ts` in the current repository; common fixtures apply.
+
+Test No.: TC47
+
+Current Status: Passed
+
+Test title: Leave project and blocked self-removal, R2.1 / 57,62
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                | Purpose                                                | Expected results                                   | Comments           |
+| ------ | -------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test                       | Recorded execution |
+| 2      | Member leaves the project; Owner attempts self-removal         | Exercise the documented contract and boundary          | Member leave succeeds; Owner self-removal rejected | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-02
+
+Completion classification: Pass
+
+### TC48: Completed projects are read-only on every write, reopening, R2.1 / decision 14
+
+Objective: Verify Completed projects are read-only on every write, reopening, R2.1 / decision 14.
+
+Notes: Named/parameterized tests in `backend/test/settings.e2e-spec.ts` in the current repository; common fixtures apply.
+
+Test No.: TC48
+
+Current Status: Passed
+
+Test title: Completed projects are read-only on every write, reopening, R2.1 / decision 14
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                        | Purpose                                                | Expected results                                                       | Comments           |
+| ------ | ---------------------------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database         | Initialize actual migration, application, and fixtures | Suite runs against epms_test                                           | Recorded execution |
+| 2      | Mark project Completed; attempt every write endpoint; reopen and retry | Exercise the documented contract and boundary          | Writes on a Completed project rejected; writes succeed after reopening | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-02
+
+Completion classification: Pass
+
+### TC49: Transfer ownership and delete project, R2.1 / 58,59
+
+Objective: Verify Transfer ownership and delete project, R2.1 / 58,59.
+
+Notes: Named/parameterized tests in `backend/test/settings.e2e-spec.ts` in the current repository; common fixtures apply.
+
+Test No.: TC49
+
+Current Status: Passed
+
+Test title: Transfer ownership and delete project, R2.1 / 58,59
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                                | Purpose                                                | Expected results                                              | Comments           |
+| ------ | ------------------------------------------------------------------------------ | ------------------------------------------------------ | ------------------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database                 | Initialize actual migration, application, and fixtures | Suite runs against epms_test                                  | Recorded execution |
+| 2      | Owner transfers ownership to a member; Owner deletes project; repeat as Member | Exercise the documented contract and boundary          | Ownership moves to the new Owner; project deleted; Member 403 | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-02
+
+Completion classification: Pass
+
+### TC50: Change password, update profile, email privacy, taken email, R1.1 / 60,61
+
+Objective: Verify Change password, update profile, email privacy, taken email, R1.1 / 60,61.
+
+Notes: Named/parameterized tests in `backend/test/settings.e2e-spec.ts` in the current repository; common fixtures apply.
+
+Test No.: TC50
+
+Current Status: Passed
+
+Test title: Change password, update profile, email privacy, taken email, R1.1 / 60,61
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                                                   | Purpose                                                | Expected results                                                                                    | Comments           |
+| ------ | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database                                    | Initialize actual migration, application, and fixtures | Suite runs against epms_test                                                                        | Recorded execution |
+| 2      | Change password with correct and wrong current password; update profile; use another user's email | Exercise the documented contract and boundary          | Valid changes saved; wrong password rejected; taken email rejected; other users' emails not exposed | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-02
+
+Completion classification: Pass
+
+### TC51: Completing a project while assigning or setting a due date, R3.1 / 26,27
+
+Objective: Verify Completing a project while assigning or setting a due date, R3.1 / 26,27.
+
+Notes: Named/parameterized tests in `backend/test/settings.e2e-spec.ts` in the current repository; common fixtures apply.
+
+Test No.: TC51
+
+Current Status: Passed
+
+Test title: Completing a project while assigning or setting a due date, R3.1 / 26,27
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                | Purpose                                                | Expected results                                                      | Comments           |
+| ------ | -------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test                                          | Recorded execution |
+| 2      | Complete the project, then assign a task and set a due date    | Exercise the documented contract and boundary          | Assignment and due date writes rejected once the project is Completed | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-02
+
+Completion classification: Pass
+
+### TC52: User directory limited to administrators, R1.1 / decision 8
+
+Objective: Verify User directory limited to administrators, R1.1 / decision 8.
+
+Notes: Named/parameterized tests in `backend/test/system.e2e-spec.ts` in the current repository; common fixtures apply.
+
+Test No.: TC52
+
+Current Status: Passed
+
+Test title: User directory limited to administrators, R1.1 / decision 8
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                | Purpose                                                | Expected results                               | Comments           |
+| ------ | -------------------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test                   | Recorded execution |
+| 2      | GET /users as administrator, manager, and Team Member          | Exercise the documented contract and boundary          | Administrator 200; manager and Team Member 403 | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-02
+
+Completion classification: Pass
+
+### TC53: Metrics response includes Dashboard data with no emails, R2.1 / 50
+
+Objective: Verify Metrics response includes Dashboard data with no emails, R2.1 / 50.
+
+Notes: Named/parameterized tests in `backend/test/project-roles.e2e-spec.ts` in the current repository; common fixtures apply.
+
+Test No.: TC53
+
+Current Status: Passed
+
+Test title: Metrics response includes Dashboard data with no emails, R2.1 / 50
+
+Testing approach: HTTP + database.
+
+| Step N | Operator action                                                | Purpose                                                | Expected results                                                | Comments           |
+| ------ | -------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------- | ------------------ |
+| 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test                                    | Recorded execution |
+| 2      | GET project metrics and inspect the Dashboard data             | Exercise the documented contract and boundary          | 200; Dashboard data present; no email addresses in the response | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-02
+
+Completion classification: Pass
 
 ### SYS01: Two-account browser workflow
 
 Objective: Verify Two-account browser workflow (R1.1–R4.1).
 
 Notes: Running local frontend, backend, and database; accounts and memberships appropriate to each step; setup procedure in docs/setup.md.
-
-Test No.: TC28
-
-Current Status: Pending
-
-Test title: Register safely, R1.1 / 1,4,7
-
-Testing approach: HTTP + database.
-
-| Step N | Operator action                                                | Purpose                                                | Expected results                                          | Comments           |
-| ------ | -------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------- | ------------------ |
-| 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test                              | Recorded execution |
-| 2      | POST email/password; then inspect response and stored row      | Exercise the documented contract and boundary          | 201; Team Member; no hash in response; stored bcrypt hash | Recorded execution |
-
-Concluding remarks: All 2 mapped tests passed in the recorded execution.
-
-Testing Team: Team 2; Brayan Mendoza
-
-Date Completed: 2026-11-03
-
-Completion classification: Pending
-
-Test No.: TC29
-
-Current Status: Pending
-
-Test title: Register safely, R1.1 / 1,4,7
-
-Testing approach: HTTP + database.
-
-| Step N | Operator action                                                | Purpose                                                | Expected results                                          | Comments           |
-| ------ | -------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------- | ------------------ |
-| 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test                              | Recorded execution |
-| 2      | POST email/password; then inspect response and stored row      | Exercise the documented contract and boundary          | 201; Team Member; no hash in response; stored bcrypt hash | Recorded execution |
-
-Concluding remarks: All 2 mapped tests passed in the recorded execution.
-
-Testing Team: Team 2; Brayan Mendoza
-
-Date Completed: 2026-11-03
-
-Completion classification: Pending
-
-Test No.: TC30
-
-Current Status: Pending
-
-Test title: Register safely, R1.1 / 1,4,7
-
-Testing approach: HTTP + database.
-
-| Step N | Operator action                                                | Purpose                                                | Expected results                                          | Comments           |
-| ------ | -------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------- | ------------------ |
-| 1      | Run `npm run test:integration` with the isolated test database | Initialize actual migration, application, and fixtures | Suite runs against epms_test                              | Recorded execution |
-| 2      | POST email/password; then inspect response and stored row      | Exercise the documented contract and boundary          | 201; Team Member; no hash in response; stored bcrypt hash | Recorded execution |
-
-Concluding remarks: All 2 mapped tests passed in the recorded execution.
-
-Testing Team: Team 2; Brayan Mendoza
-
-Date Completed: 2026-11-03
-
-Completion classification: Pending
 
 Test No.: SYS01
 
@@ -1206,6 +1986,970 @@ Testing approach: Manual browser system testing.
 | 2      | Inspect the assignment selector         | Check selection state    | Existing assignee is selected correctly | Recorded execution |
 
 Concluding remarks: Read-only browser observation; this case does not establish that a new assignment was saved.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-03
+
+Completion classification: Pass
+
+### SYS06: Shell, tabs, sign-in return, drawer, and phone fallback
+
+Objective: Verify Shell, tabs, sign-in return, drawer, and phone fallback.
+
+Notes: Running local frontend, backend, and database; accounts and memberships appropriate to each step; setup procedure in docs/setup.md.
+
+Test No.: SYS06
+
+Current Status: Passed
+
+Test title: Shell, tabs, sign-in return, drawer, and phone fallback
+
+Testing approach: Manual browser system testing.
+
+| Step N | Operator action                                      | Purpose                | Expected results                 | Comments           |
+| ------ | ---------------------------------------------------- | ---------------------- | -------------------------------- | ------------------ |
+| 1      | Sign out and open a project URL directly             | Check route guarding   | Sign-in screen appears           | Recorded execution |
+| 2      | Sign in                                              | Check sign-in return   | Original project URL opens       | Recorded execution |
+| 3      | Switch between project tabs                          | Check shell navigation | Each tab loads inside the shell  | Recorded execution |
+| 4      | Open and close the navigation drawer at narrow width | Check drawer           | Drawer opens and closes          | Recorded execution |
+| 5      | View the application at phone width                  | Check phone fallback   | Phone layout is shown and usable | Recorded execution |
+
+Concluding remarks: Recorded browser execution; evidence in results.md.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### SYS07: Owner, Member, and administrator browser workflow
+
+Objective: Verify Owner, Member, and administrator browser workflow.
+
+Notes: Running local frontend, backend, and database; accounts and memberships appropriate to each step; setup procedure in docs/setup.md.
+
+Test No.: SYS07
+
+Current Status: Passed
+
+Test title: Owner, Member, and administrator browser workflow
+
+Testing approach: Manual browser system testing.
+
+| Step N | Operator action                               | Purpose                      | Expected results                           | Comments           |
+| ------ | --------------------------------------------- | ---------------------------- | ------------------------------------------ | ------------------ |
+| 1      | Sign in as Owner and open the project         | Check Owner scope            | Owner controls are available               | Recorded execution |
+| 2      | Sign in as Member and open the same project   | Check Member scope           | Owner-only controls are hidden or disabled | Recorded execution |
+| 3      | Sign in as administrator and open the project | Check administrator override | Administrator can manage the project       | Recorded execution |
+
+Concluding remarks: Recorded browser execution; evidence in results.md.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### SYS08: List, Task modal, and Member view browser workflow
+
+Objective: Verify List, Task modal, and Member view browser workflow.
+
+Notes: Running local frontend, backend, and database; accounts and memberships appropriate to each step; setup procedure in docs/setup.md.
+
+Test No.: SYS08
+
+Current Status: Passed
+
+Test title: List, Task modal, and Member view browser workflow
+
+Testing approach: Manual browser system testing.
+
+| Step N | Operator action                                      | Purpose           | Expected results                        | Comments           |
+| ------ | ---------------------------------------------------- | ----------------- | --------------------------------------- | ------------------ |
+| 1      | As Owner open the List tab; search, filter, and sort | Check list view   | Matching tasks shown in requested order | Recorded execution |
+| 2      | Open a task in the Task modal; edit fields; reload   | Check autosave    | Edits persist after reload              | Recorded execution |
+| 3      | Sign in as Member and open the same task             | Check Member view | Only Member-editable fields are enabled | Recorded execution |
+
+Concluding remarks: Recorded browser execution; evidence in results.md.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### SYS09: Settings statuses, cancel, restore, and number search browser workflow
+
+Objective: Verify Settings statuses, cancel, restore, and number search browser workflow.
+
+Notes: Running local frontend, backend, and database; accounts and memberships appropriate to each step; setup procedure in docs/setup.md.
+
+Test No.: SYS09
+
+Current Status: Passed
+
+Test title: Settings statuses, cancel, restore, and number search browser workflow
+
+Testing approach: Manual browser system testing.
+
+| Step N | Operator action                                       | Purpose                  | Expected results                                     | Comments           |
+| ------ | ----------------------------------------------------- | ------------------------ | ---------------------------------------------------- | ------------------ |
+| 1      | In Settings add, rename, reorder, and delete a status | Check status management  | Changes appear in task status options                | Recorded execution |
+| 2      | Cancel a task, then restore it                        | Check cancel and restore | Task shows as cancelled, then returns to active work | Recorded execution |
+| 3      | Search by task number                                 | Check number search      | Matching task is shown                               | Recorded execution |
+
+Concluding remarks: Recorded browser execution; evidence in results.md.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### SYS10: Board drag and drop, undo, Move to, status rules, and narrow widths browser workflow
+
+Objective: Verify Board drag and drop, undo, Move to, status rules, and narrow widths browser workflow.
+
+Notes: Running local frontend, backend, and database; accounts and memberships appropriate to each step; setup procedure in docs/setup.md.
+
+Test No.: SYS10
+
+Current Status: Passed
+
+Test title: Board drag and drop, undo, Move to, status rules, and narrow widths browser workflow
+
+Testing approach: Manual browser system testing.
+
+| Step N | Operator action                          | Purpose             | Expected results                       | Comments           |
+| ------ | ---------------------------------------- | ------------------- | -------------------------------------- | ------------------ |
+| 1      | Drag a card to another column            | Check drag and drop | Status saved; confirmation toast shown | Recorded execution |
+| 2      | Select Undo                              | Check undo          | Task returns to its previous column    | Recorded execution |
+| 3      | Use Move to from the Task modal          | Check Move to       | Task moves to the chosen status        | Recorded execution |
+| 4      | Attempt a move the status rules disallow | Check status rules  | Move is rejected with a message        | Recorded execution |
+| 5      | View the board at narrow widths          | Check narrow layout | Board remains usable                   | Recorded execution |
+
+Concluding remarks: Recorded browser execution; evidence in results.md.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### SYS11: Bottom bar metrics, tooltips, and refresh browser workflow, desktop and phone
+
+Objective: Verify Bottom bar metrics, tooltips, and refresh browser workflow, desktop and phone.
+
+Notes: Running local frontend, backend, and database; accounts and memberships appropriate to each step; setup procedure in docs/setup.md.
+
+Test No.: SYS11
+
+Current Status: Passed
+
+Test title: Bottom bar metrics, tooltips, and refresh browser workflow, desktop and phone
+
+Testing approach: Manual browser system testing.
+
+| Step N | Operator action                        | Purpose              | Expected results                  | Comments           |
+| ------ | -------------------------------------- | -------------------- | --------------------------------- | ------------------ |
+| 1      | Open a project and view the bottom bar | Check metric display | Metric values shown               | Recorded execution |
+| 2      | Hover or tap each metric               | Check tooltips       | Tooltip explains each value       | Recorded execution |
+| 3      | Change a task status                   | Check refresh        | Bottom bar values update          | Recorded execution |
+| 4      | Repeat at phone width                  | Check phone layout   | Bottom bar is readable and usable | Recorded execution |
+
+Concluding remarks: Recorded browser execution; evidence in results.md.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-02
+
+Completion classification: Pass
+
+### SYS12: Team tab, invitations, and accept-invite browser workflow, desktop and phone
+
+Objective: Verify Team tab, invitations, and accept-invite browser workflow, desktop and phone.
+
+Notes: Running local frontend, backend, and database; accounts and memberships appropriate to each step; setup procedure in docs/setup.md.
+
+Test No.: SYS12
+
+Current Status: Passed
+
+Test title: Team tab, invitations, and accept-invite browser workflow, desktop and phone
+
+Testing approach: Manual browser system testing.
+
+| Step N | Operator action                                              | Purpose                 | Expected results                          | Comments           |
+| ------ | ------------------------------------------------------------ | ----------------------- | ----------------------------------------- | ------------------ |
+| 1      | As Owner open the Team tab; search members and change a role | Check member management | Search filters members; role change saved | Recorded execution |
+| 2      | Create, regenerate, and cancel invitations; copy a link      | Check invitations       | Invitation list reflects each action      | Recorded execution |
+| 3      | Open the invitation link as the invited user and accept      | Check accept-invite     | User joins the project                    | Recorded execution |
+| 4      | Repeat at phone width                                        | Check phone layout      | Team tab and accept page are usable       | Recorded execution |
+
+Concluding remarks: Recorded browser execution; evidence in results.md.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-02
+
+Completion classification: Pass
+
+### SYS13: Settings, Leave, read-only, and UserSelect hint browser workflow, desktop and phone, three roles
+
+Objective: Verify Settings, Leave, read-only, and UserSelect hint browser workflow, desktop and phone, three roles.
+
+Notes: Running local frontend, backend, and database; accounts and memberships appropriate to each step; setup procedure in docs/setup.md.
+
+Test No.: SYS13
+
+Current Status: Passed
+
+Test title: Settings, Leave, read-only, and UserSelect hint browser workflow, desktop and phone, three roles
+
+Testing approach: Manual browser system testing.
+
+| Step N | Operator action                                                       | Purpose               | Expected results                            | Comments           |
+| ------ | --------------------------------------------------------------------- | --------------------- | ------------------------------------------- | ------------------ |
+| 1      | As Owner edit project details in Settings                             | Check settings        | Changes saved                               | Recorded execution |
+| 2      | As Member leave the project                                           | Check Leave           | Project no longer listed for the Member     | Recorded execution |
+| 3      | Mark project Completed; open tabs as Owner, Member, and administrator | Check read-only       | Write controls disabled for all three roles | Recorded execution |
+| 4      | Open a user selector                                                  | Check UserSelect hint | Hint is displayed                           | Recorded execution |
+| 5      | Repeat at phone width                                                 | Check phone layout    | Settings remain usable                      | Recorded execution |
+
+Concluding remarks: Recorded browser execution; evidence in results.md.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-02
+
+Completion classification: Pass
+
+### SYS14: Dashboard browser workflow, Completed project and empty state, desktop and phone, three roles
+
+Objective: Verify Dashboard browser workflow, Completed project and empty state, desktop and phone, three roles.
+
+Notes: Running local frontend, backend, and database; accounts and memberships appropriate to each step; setup procedure in docs/setup.md.
+
+Test No.: SYS14
+
+Current Status: Passed
+
+Test title: Dashboard browser workflow, Completed project and empty state, desktop and phone, three roles
+
+Testing approach: Manual browser system testing.
+
+| Step N | Operator action                                | Purpose               | Expected results                 | Comments           |
+| ------ | ---------------------------------------------- | --------------------- | -------------------------------- | ------------------ |
+| 1      | Open the Dashboard tab for a populated project | Check Dashboard       | Summary, bars, and donut shown   | Recorded execution |
+| 2      | Open the Dashboard for a Completed project     | Check Completed state | Dashboard displays correctly     | Recorded execution |
+| 3      | Open the Dashboard for an empty project        | Check empty state     | Empty state shown                | Recorded execution |
+| 4      | Repeat as Owner, Member, and administrator     | Check roles           | Each role sees the Dashboard     | Recorded execution |
+| 5      | Repeat at phone width                          | Check phone layout    | Dashboard is readable and usable | Recorded execution |
+
+Concluding remarks: Recorded browser execution; evidence in results.md.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-02
+
+Completion classification: Pass
+
+### FE01: Display helpers
+
+Objective: Verify Display helpers.
+
+Notes: Frontend unit tests; source `frontend/src/types/display.test.ts` in the current repository; no backend or database required.
+
+Test No.: FE01
+
+Current Status: Passed
+
+Test title: Display helpers
+
+Testing approach: Isolated frontend unit tests.
+
+| Step N | Operator action                                                      | Purpose                                      | Expected results                               | Comments           |
+| ------ | -------------------------------------------------------------------- | -------------------------------------------- | ---------------------------------------------- | ------------------ |
+| 1      | Run the frontend unit tests for `frontend/src/types/display.test.ts` | Execute isolated contract checks             | Suite completes without failed assertions      | Recorded execution |
+| 2      | Call display helpers with sample and empty inputs                    | Evaluate positive and negative preconditions | Each helper returns the expected display value | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### FE02: Sign-up validation, R1.1
+
+Objective: Verify Sign-up validation, R1.1.
+
+Notes: Frontend unit tests; source `frontend/src/hooks/useSignUpForm.test.ts` in the current repository; no backend or database required.
+
+Test No.: FE02
+
+Current Status: Passed
+
+Test title: Sign-up validation, R1.1
+
+Testing approach: Isolated frontend unit tests.
+
+| Step N | Operator action                                                            | Purpose                                      | Expected results                                                     | Comments           |
+| ------ | -------------------------------------------------------------------------- | -------------------------------------------- | -------------------------------------------------------------------- | ------------------ |
+| 1      | Run the frontend unit tests for `frontend/src/hooks/useSignUpForm.test.ts` | Execute isolated contract checks             | Suite completes without failed assertions                            | Recorded execution |
+| 2      | Validate sign-up form state with missing, invalid, and valid fields        | Evaluate positive and negative preconditions | Invalid fields show errors and block submission; valid input submits | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### FE03: Safe return path after sign-in
+
+Objective: Verify Safe return path after sign-in.
+
+Notes: Frontend unit tests; source `frontend/src/hooks/useReturnPath.test.ts` in the current repository; no backend or database required.
+
+Test No.: FE03
+
+Current Status: Passed
+
+Test title: Safe return path after sign-in
+
+Testing approach: Isolated frontend unit tests.
+
+| Step N | Operator action                                                            | Purpose                                      | Expected results                                                | Comments           |
+| ------ | -------------------------------------------------------------------------- | -------------------------------------------- | --------------------------------------------------------------- | ------------------ |
+| 1      | Run the frontend unit tests for `frontend/src/hooks/useReturnPath.test.ts` | Execute isolated contract checks             | Suite completes without failed assertions                       | Recorded execution |
+| 2      | Resolve return paths for internal, external, and malformed values          | Evaluate positive and negative preconditions | Internal paths are kept; unsafe values fall back to the default | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### FE04: Route guarding and return to the same URL, R1.1
+
+Objective: Verify Route guarding and return to the same URL, R1.1.
+
+Notes: Frontend unit tests; source `frontend/src/components/RequireSession.test.tsx` in the current repository; no backend or database required.
+
+Test No.: FE04
+
+Current Status: Passed
+
+Test title: Route guarding and return to the same URL, R1.1
+
+Testing approach: Isolated frontend unit tests.
+
+| Step N | Operator action                                                                   | Purpose                                      | Expected results                                                              | Comments           |
+| ------ | --------------------------------------------------------------------------------- | -------------------------------------------- | ----------------------------------------------------------------------------- | ------------------ |
+| 1      | Run the frontend unit tests for `frontend/src/components/RequireSession.test.tsx` | Execute isolated contract checks             | Suite completes without failed assertions                                     | Recorded execution |
+| 2      | Render a protected route without and with a session                               | Evaluate positive and negative preconditions | Without a session redirects to sign-in; after sign-in returns to the same URL | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### FE05: Class name joining
+
+Objective: Verify Class name joining.
+
+Notes: Frontend unit tests; source `frontend/src/components/ui/cx.test.ts` in the current repository; no backend or database required.
+
+Test No.: FE05
+
+Current Status: Passed
+
+Test title: Class name joining
+
+Testing approach: Isolated frontend unit tests.
+
+| Step N | Operator action                                                         | Purpose                                      | Expected results                                 | Comments           |
+| ------ | ----------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------ | ------------------ |
+| 1      | Run the frontend unit tests for `frontend/src/components/ui/cx.test.ts` | Execute isolated contract checks             | Suite completes without failed assertions        | Recorded execution |
+| 2      | Join class names from strings, conditional, and falsy values            | Evaluate positive and negative preconditions | One space-separated string without falsy entries | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### FE06: Project permissions for controls, R2.1
+
+Objective: Verify Project permissions for controls, R2.1.
+
+Notes: Frontend unit tests; source `frontend/src/hooks/useProjectPermissions.test.ts` in the current repository; no backend or database required.
+
+Test No.: FE06
+
+Current Status: Passed
+
+Test title: Project permissions for controls, R2.1
+
+Testing approach: Isolated frontend unit tests.
+
+| Step N | Operator action                                                                    | Purpose                                      | Expected results                          | Comments           |
+| ------ | ---------------------------------------------------------------------------------- | -------------------------------------------- | ----------------------------------------- | ------------------ |
+| 1      | Run the frontend unit tests for `frontend/src/hooks/useProjectPermissions.test.ts` | Execute isolated contract checks             | Suite completes without failed assertions | Recorded execution |
+| 2      | Compute control permissions for Owner, Member, and administrator                   | Evaluate positive and negative preconditions | Controls enabled only for permitted roles | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### FE07: Current project and administrator override
+
+Objective: Verify Current project and administrator override.
+
+Notes: Frontend unit tests; source `frontend/src/hooks/useCurrentProject.test.ts` in the current repository; no backend or database required.
+
+Test No.: FE07
+
+Current Status: Passed
+
+Test title: Current project and administrator override
+
+Testing approach: Isolated frontend unit tests.
+
+| Step N | Operator action                                                                | Purpose                                      | Expected results                                                     | Comments           |
+| ------ | ------------------------------------------------------------------------------ | -------------------------------------------- | -------------------------------------------------------------------- | ------------------ |
+| 1      | Run the frontend unit tests for `frontend/src/hooks/useCurrentProject.test.ts` | Execute isolated contract checks             | Suite completes without failed assertions                            | Recorded execution |
+| 2      | Resolve the current project for a member and an administrator                  | Evaluate positive and negative preconditions | Member gets their project role; administrator override grants access | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### FE08: Working days and duration
+
+Objective: Verify Working days and duration.
+
+Notes: Frontend unit tests; source `frontend/src/types/workingDays.test.ts` in the current repository; no backend or database required.
+
+Test No.: FE08
+
+Current Status: Passed
+
+Test title: Working days and duration
+
+Testing approach: Isolated frontend unit tests.
+
+| Step N | Operator action                                                          | Purpose                                      | Expected results                                   | Comments           |
+| ------ | ------------------------------------------------------------------------ | -------------------------------------------- | -------------------------------------------------- | ------------------ |
+| 1      | Run the frontend unit tests for `frontend/src/types/workingDays.test.ts` | Execute isolated contract checks             | Suite completes without failed assertions          | Recorded execution |
+| 2      | Count working days and durations across weekends                         | Evaluate positive and negative preconditions | Weekends excluded; durations match expected values | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### FE09: Task query building
+
+Objective: Verify Task query building.
+
+Notes: Frontend unit tests; source `frontend/src/hooks/useTaskQuery.test.ts` in the current repository; no backend or database required.
+
+Test No.: FE09
+
+Current Status: Passed
+
+Test title: Task query building
+
+Testing approach: Isolated frontend unit tests.
+
+| Step N | Operator action                                                           | Purpose                                      | Expected results                                | Comments           |
+| ------ | ------------------------------------------------------------------------- | -------------------------------------------- | ----------------------------------------------- | ------------------ |
+| 1      | Run the frontend unit tests for `frontend/src/hooks/useTaskQuery.test.ts` | Execute isolated contract checks             | Suite completes without failed assertions       | Recorded execution |
+| 2      | Build task queries from search, filter, and sort state                    | Evaluate positive and negative preconditions | Query contains only the parameters that are set | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### FE10: Autosave order and failure recovery
+
+Objective: Verify Autosave order and failure recovery.
+
+Notes: Frontend unit tests; source `frontend/src/hooks/useTaskAutosave.test.ts` in the current repository; no backend or database required.
+
+Test No.: FE10
+
+Current Status: Passed
+
+Test title: Autosave order and failure recovery
+
+Testing approach: Isolated frontend unit tests.
+
+| Step N | Operator action                                                              | Purpose                                      | Expected results                                          | Comments           |
+| ------ | ---------------------------------------------------------------------------- | -------------------------------------------- | --------------------------------------------------------- | ------------------ |
+| 1      | Run the frontend unit tests for `frontend/src/hooks/useTaskAutosave.test.ts` | Execute isolated contract checks             | Suite completes without failed assertions                 | Recorded execution |
+| 2      | Queue edits; simulate successful and failed saves                            | Evaluate positive and negative preconditions | Saves applied in order; failure is recovered and reported | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### FE11: Task modal by project role, R3.1
+
+Objective: Verify Task modal by project role, R3.1.
+
+Notes: Frontend unit tests; source `frontend/src/components/tasks/modal/TaskDetailsModal.test.tsx` in the current repository; no backend or database required.
+
+Test No.: FE11
+
+Current Status: Passed
+
+Test title: Task modal by project role, R3.1
+
+Testing approach: Isolated frontend unit tests.
+
+| Step N | Operator action                                                                                 | Purpose                                      | Expected results                                        | Comments           |
+| ------ | ----------------------------------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------- | ------------------ |
+| 1      | Run the frontend unit tests for `frontend/src/components/tasks/modal/TaskDetailsModal.test.tsx` | Execute isolated contract checks             | Suite completes without failed assertions               | Recorded execution |
+| 2      | Render the Task modal as Owner and as Member                                                    | Evaluate positive and negative preconditions | Owner can edit all fields; Member only permitted fields | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### FE12: Status options, delete rule, and tint
+
+Objective: Verify Status options, delete rule, and tint.
+
+Notes: Frontend unit tests; source `frontend/src/types/taskStatuses.test.ts` in the current repository; no backend or database required.
+
+Test No.: FE12
+
+Current Status: Passed
+
+Test title: Status options, delete rule, and tint
+
+Testing approach: Isolated frontend unit tests.
+
+| Step N | Operator action                                                           | Purpose                                      | Expected results                                      | Comments           |
+| ------ | ------------------------------------------------------------------------- | -------------------------------------------- | ----------------------------------------------------- | ------------------ |
+| 1      | Run the frontend unit tests for `frontend/src/types/taskStatuses.test.ts` | Execute isolated contract checks             | Suite completes without failed assertions             | Recorded execution |
+| 2      | Build status options; evaluate the delete rule; compute tints             | Evaluate positive and negative preconditions | Options, delete rule, and tints match expected values | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### FE13: Shared Select
+
+Objective: Verify Shared Select.
+
+Notes: Frontend unit tests; source `frontend/src/components/ui/Select.test.tsx` in the current repository; no backend or database required.
+
+Test No.: FE13
+
+Current Status: Passed
+
+Test title: Shared Select
+
+Testing approach: Isolated frontend unit tests.
+
+| Step N | Operator action                                                              | Purpose                                      | Expected results                           | Comments           |
+| ------ | ---------------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------ | ------------------ |
+| 1      | Run the frontend unit tests for `frontend/src/components/ui/Select.test.tsx` | Execute isolated contract checks             | Suite completes without failed assertions  | Recorded execution |
+| 2      | Render the shared Select and choose options                                  | Evaluate positive and negative preconditions | Options render; selected value is reported | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### FE14: Board columns, due labels, toast message, delete warning
+
+Objective: Verify Board columns, due labels, toast message, delete warning.
+
+Notes: Frontend unit tests; source `frontend/src/types/taskBoard.test.ts`; `frontend/src/types/taskStatuses.test.ts` in the current repository; no backend or database required.
+
+Test No.: FE14
+
+Current Status: Passed
+
+Test title: Board columns, due labels, toast message, delete warning
+
+Testing approach: Isolated frontend unit tests.
+
+| Step N | Operator action                                                                                                   | Purpose                                      | Expected results                                    | Comments           |
+| ------ | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | --------------------------------------------------- | ------------------ |
+| 1      | Run the frontend unit tests for `frontend/src/types/taskBoard.test.ts`; `frontend/src/types/taskStatuses.test.ts` | Execute isolated contract checks             | Suite completes without failed assertions           | Recorded execution |
+| 2      | Group tasks into board columns; compute due labels, toast message, and delete warning                             | Evaluate positive and negative preconditions | Columns, labels, and messages match expected values | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### FE15: Moving, undo, and failure
+
+Objective: Verify Moving, undo, and failure.
+
+Notes: Frontend unit tests; source `frontend/src/hooks/useTaskMove.test.ts` in the current repository; no backend or database required.
+
+Test No.: FE15
+
+Current Status: Passed
+
+Test title: Moving, undo, and failure
+
+Testing approach: Isolated frontend unit tests.
+
+| Step N | Operator action                                                          | Purpose                                      | Expected results                                         | Comments           |
+| ------ | ------------------------------------------------------------------------ | -------------------------------------------- | -------------------------------------------------------- | ------------------ |
+| 1      | Run the frontend unit tests for `frontend/src/hooks/useTaskMove.test.ts` | Execute isolated contract checks             | Suite completes without failed assertions                | Recorded execution |
+| 2      | Move a task, undo, and simulate a failed move                            | Evaluate positive and negative preconditions | Move applied; undo restores; failure reverts and reports | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### FE16: Board card and Move to
+
+Objective: Verify Board card and Move to.
+
+Notes: Frontend unit tests; source `frontend/src/components/board/BoardCard.test.tsx`; `frontend/src/components/tasks/modal/TaskDetailsModal.test.tsx` in the current repository; no backend or database required.
+
+Test No.: FE16
+
+Current Status: Passed
+
+Test title: Board card and Move to
+
+Testing approach: Isolated frontend unit tests.
+
+| Step N | Operator action                                                                                                                                     | Purpose                                      | Expected results                                    | Comments           |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | --------------------------------------------------- | ------------------ |
+| 1      | Run the frontend unit tests for `frontend/src/components/board/BoardCard.test.tsx`; `frontend/src/components/tasks/modal/TaskDetailsModal.test.tsx` | Execute isolated contract checks             | Suite completes without failed assertions           | Recorded execution |
+| 2      | Render a board card; use Move to in the Task modal                                                                                                  | Evaluate positive and negative preconditions | Card shows task details; Move to changes the status | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-01
+
+Completion classification: Pass
+
+### FE17: Reloading metrics after task writes and status changes
+
+Objective: Verify Reloading metrics after task writes and status changes.
+
+Notes: Frontend unit tests; source `frontend/src/hooks/useProjectMetrics.test.ts` in the current repository; no backend or database required.
+
+Test No.: FE17
+
+Current Status: Passed
+
+Test title: Reloading metrics after task writes and status changes
+
+Testing approach: Isolated frontend unit tests.
+
+| Step N | Operator action                                                                | Purpose                                      | Expected results                          | Comments           |
+| ------ | ------------------------------------------------------------------------------ | -------------------------------------------- | ----------------------------------------- | ------------------ |
+| 1      | Run the frontend unit tests for `frontend/src/hooks/useProjectMetrics.test.ts` | Execute isolated contract checks             | Suite completes without failed assertions | Recorded execution |
+| 2      | Trigger task writes and status changes                                         | Evaluate positive and negative preconditions | Metrics reload after each change          | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-03
+
+Completion classification: Pass
+
+### FE18: Bottom bar values, colors, tooltips, and late warning
+
+Objective: Verify Bottom bar values, colors, tooltips, and late warning.
+
+Notes: Frontend unit tests; source `frontend/src/components/layout/BottomBar.test.tsx` in the current repository; no backend or database required.
+
+Test No.: FE18
+
+Current Status: Passed
+
+Test title: Bottom bar values, colors, tooltips, and late warning
+
+Testing approach: Isolated frontend unit tests.
+
+| Step N | Operator action                                                                     | Purpose                                      | Expected results                                                             | Comments           |
+| ------ | ----------------------------------------------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------- | ------------------ |
+| 1      | Run the frontend unit tests for `frontend/src/components/layout/BottomBar.test.tsx` | Execute isolated contract checks             | Suite completes without failed assertions                                    | Recorded execution |
+| 2      | Render the bottom bar with metric values including late tasks                       | Evaluate positive and negative preconditions | Values, colors, and tooltips shown; late warning appears when tasks are late | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-03
+
+Completion classification: Pass
+
+### FE19: Team search, cooldown, links, and removal wording
+
+Objective: Verify Team search, cooldown, links, and removal wording.
+
+Notes: Frontend unit tests; source `frontend/src/types/team.test.ts` in the current repository; no backend or database required.
+
+Test No.: FE19
+
+Current Status: Passed
+
+Test title: Team search, cooldown, links, and removal wording
+
+Testing approach: Isolated frontend unit tests.
+
+| Step N | Operator action                                                                   | Purpose                                      | Expected results                          | Comments           |
+| ------ | --------------------------------------------------------------------------------- | -------------------------------------------- | ----------------------------------------- | ------------------ |
+| 1      | Run the frontend unit tests for `frontend/src/types/team.test.ts`                 | Execute isolated contract checks             | Suite completes without failed assertions | Recorded execution |
+| 2      | Filter the team by search; compute cooldown; build links; produce removal wording | Evaluate positive and negative preconditions | Results match expected values             | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-03
+
+Completion classification: Pass
+
+### FE20: Member menu, role change, removal, and invitation actions
+
+Objective: Verify Member menu, role change, removal, and invitation actions.
+
+Notes: Frontend unit tests; source `frontend/src/components/members/MemberRow.test.tsx`; `frontend/src/components/members/InvitationActions.test.tsx` in the current repository; no backend or database required.
+
+Test No.: FE20
+
+Current Status: Passed
+
+Test title: Member menu, role change, removal, and invitation actions
+
+Testing approach: Isolated frontend unit tests.
+
+| Step N | Operator action                                                                                                                                    | Purpose                                      | Expected results                                       | Comments           |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------ | ------------------ |
+| 1      | Run the frontend unit tests for `frontend/src/components/members/MemberRow.test.tsx`; `frontend/src/components/members/InvitationActions.test.tsx` | Execute isolated contract checks             | Suite completes without failed assertions              | Recorded execution |
+| 2      | Open the member menu; change role; remove; use invitation actions                                                                                  | Evaluate positive and negative preconditions | Each action calls its handler with the expected values | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-03
+
+Completion classification: Pass
+
+### FE21: Accepting an invitation in every state
+
+Objective: Verify Accepting an invitation in every state.
+
+Notes: Frontend unit tests; source `frontend/src/pages/AcceptInvitePage.test.tsx` in the current repository; no backend or database required.
+
+Test No.: FE21
+
+Current Status: Passed
+
+Test title: Accepting an invitation in every state
+
+Testing approach: Isolated frontend unit tests.
+
+| Step N | Operator action                                                                | Purpose                                      | Expected results                                | Comments           |
+| ------ | ------------------------------------------------------------------------------ | -------------------------------------------- | ----------------------------------------------- | ------------------ |
+| 1      | Run the frontend unit tests for `frontend/src/pages/AcceptInvitePage.test.tsx` | Execute isolated contract checks             | Suite completes without failed assertions       | Recorded execution |
+| 2      | Render the accept page for every invitation state                              | Evaluate positive and negative preconditions | Each state shows the correct message and action | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-03
+
+Completion classification: Pass
+
+### FE22: Permissions on a Completed project
+
+Objective: Verify Permissions on a Completed project.
+
+Notes: Frontend unit tests; source `frontend/src/hooks/useProjectPermissions.test.ts` in the current repository; no backend or database required.
+
+Test No.: FE22
+
+Current Status: Passed
+
+Test title: Permissions on a Completed project
+
+Testing approach: Isolated frontend unit tests.
+
+| Step N | Operator action                                                                    | Purpose                                      | Expected results                          | Comments           |
+| ------ | ---------------------------------------------------------------------------------- | -------------------------------------------- | ----------------------------------------- | ------------------ |
+| 1      | Run the frontend unit tests for `frontend/src/hooks/useProjectPermissions.test.ts` | Execute isolated contract checks             | Suite completes without failed assertions | Recorded execution |
+| 2      | Compute permissions for a Completed project                                        | Evaluate positive and negative preconditions | Write controls are disabled               | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-03
+
+Completion classification: Pass
+
+### FE23: Project details autosave, reopening, and deleting
+
+Objective: Verify Project details autosave, reopening, and deleting.
+
+Notes: Frontend unit tests; source `frontend/src/components/settings/ProjectDetailsSection.test.tsx` in the current repository; no backend or database required.
+
+Test No.: FE23
+
+Current Status: Passed
+
+Test title: Project details autosave, reopening, and deleting
+
+Testing approach: Isolated frontend unit tests.
+
+| Step N | Operator action                                                                                   | Purpose                                      | Expected results                                             | Comments           |
+| ------ | ------------------------------------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------ | ------------------ |
+| 1      | Run the frontend unit tests for `frontend/src/components/settings/ProjectDetailsSection.test.tsx` | Execute isolated contract checks             | Suite completes without failed assertions                    | Recorded execution |
+| 2      | Edit project details; reopen; delete                                                              | Evaluate positive and negative preconditions | Autosave sends changes; reopen and delete call their actions | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-03
+
+Completion classification: Pass
+
+### FE24: Leaving a project
+
+Objective: Verify Leaving a project.
+
+Notes: Frontend unit tests; source `frontend/src/components/settings/ProjectMembershipRow.test.tsx` in the current repository; no backend or database required.
+
+Test No.: FE24
+
+Current Status: Passed
+
+Test title: Leaving a project
+
+Testing approach: Isolated frontend unit tests.
+
+| Step N | Operator action                                                                                  | Purpose                                      | Expected results                          | Comments           |
+| ------ | ------------------------------------------------------------------------------------------------ | -------------------------------------------- | ----------------------------------------- | ------------------ |
+| 1      | Run the frontend unit tests for `frontend/src/components/settings/ProjectMembershipRow.test.tsx` | Execute isolated contract checks             | Suite completes without failed assertions | Recorded execution |
+| 2      | Leave a project from the membership row                                                          | Evaluate positive and negative preconditions | Leave action is confirmed and called      | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-03
+
+Completion classification: Pass
+
+### FE25: Dashboard summary, percentages, bars, labels, and donut
+
+Objective: Verify Dashboard summary, percentages, bars, labels, and donut.
+
+Notes: Frontend unit tests; source `frontend/src/types/dashboard.test.ts` in the current repository; no backend or database required.
+
+Test No.: FE25
+
+Current Status: Passed
+
+Test title: Dashboard summary, percentages, bars, labels, and donut
+
+Testing approach: Isolated frontend unit tests.
+
+| Step N | Operator action                                                        | Purpose                                      | Expected results                          | Comments           |
+| ------ | ---------------------------------------------------------------------- | -------------------------------------------- | ----------------------------------------- | ------------------ |
+| 1      | Run the frontend unit tests for `frontend/src/types/dashboard.test.ts` | Execute isolated contract checks             | Suite completes without failed assertions | Recorded execution |
+| 2      | Compute summary, percentages, bars, labels, and donut from the fixture | Evaluate positive and negative preconditions | Values match the fixture                  | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
+
+Testing Team: Team 2; Brayan Mendoza
+
+Date Completed: 2026-11-03
+
+Completion classification: Pass
+
+### FE26: Dashboard view with the fixture and the empty state
+
+Objective: Verify Dashboard view with the fixture and the empty state.
+
+Notes: Frontend unit tests; source `frontend/src/components/dashboard/DashboardView.test.tsx` in the current repository; no backend or database required.
+
+Test No.: FE26
+
+Current Status: Passed
+
+Test title: Dashboard view with the fixture and the empty state
+
+Testing approach: Isolated frontend unit tests.
+
+| Step N | Operator action                                                                            | Purpose                                      | Expected results                            | Comments           |
+| ------ | ------------------------------------------------------------------------------------------ | -------------------------------------------- | ------------------------------------------- | ------------------ |
+| 1      | Run the frontend unit tests for `frontend/src/components/dashboard/DashboardView.test.tsx` | Execute isolated contract checks             | Suite completes without failed assertions   | Recorded execution |
+| 2      | Render DashboardView with the fixture and with empty data                                  | Evaluate positive and negative preconditions | Fixture values displayed; empty state shown | Recorded execution |
+
+Concluding remarks: All mapped tests passed in the recorded execution.
 
 Testing Team: Team 2; Brayan Mendoza
 
