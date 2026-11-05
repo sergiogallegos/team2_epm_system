@@ -20,6 +20,7 @@
 		"test:integration": "npm run test:integration -w backend",
 		"migration:run": "npm run migration:run -w backend",
 		"seed": "npm run seed -w backend",
+		"seed:team2": "npm run seed:team2 -w backend",
 		"seed:demo": "npm run seed:demo -w backend",
 		"check": "npm run format:check && npm run lint && npm run build && npm test"
 	},

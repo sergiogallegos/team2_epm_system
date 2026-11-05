@@ -119,3 +119,23 @@ In the private window, sign in as Grace Lin. **Settings > Users** lists every ac
 - **Can we use our own statuses?** Yes, per project, as on the bridge.
 - **Does it send email?** Not yet; invitations are links you share. Email delivery is planned.
 - **Who can see what?** Only project members see a project. Owners and Managers manage it; Members work on their tasks.
+
+## Team 2 TA demo
+
+Run `npm run migration:run`, then `npm run seed:team2`. This adds a separate **Team 2 — EPMS Development** project without changing the Northbridge demo. Repeated runs preserve the existing project, passwords, and demo edits. Creation is transactional, so a failure does not leave a partial project.
+
+All seven accounts initially use **`Team2Demo!`**, or `SEED_TEAM2_PASSWORD` if set before the first seed. These credentials are for local demonstrations only. The seed refuses `NODE_ENV=production`. Addresses use the reserved `.example` domain.
+
+| Name             | Email                       | Project role |
+| ---------------- | --------------------------- | ------------ |
+| Sergio Gallegos  | `sergio@team2epms.example`  | Owner        |
+| Karla Monroy     | `karla@team2epms.example`   | Manager      |
+| Jesus Benitez    | `jesus@team2epms.example`   | Member       |
+| Mt Tahmina Akter | `tahmina@team2epms.example` | Member       |
+| Juan Reynosa     | `juan@team2epms.example`    | Member       |
+| Brayan Mendoza   | `brayan@team2epms.example`  | Member       |
+| Miguel Renteria  | `miguel@team2epms.example`  | Member       |
+
+None of these accounts is a global administrator. Names identify the team, but assignments, roles, progress, and dates are illustrative and do not claim who performed the actual work.
+
+Sign in as Sergio and open the project. Show the 15 tasks in List, switch to Board to show To Do, In Progress, In Review, and Done, then open Dashboard to show the overdue SYS01 task and workload, including an unassigned presentation rehearsal. Team shows all seven members. In a separate browser session, sign in as Miguel to demonstrate a Member updating their assigned SYS01 task. Dates are relative to the first seed run and are preserved on reruns.

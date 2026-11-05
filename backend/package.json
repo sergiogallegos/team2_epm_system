@@ -8,6 +8,7 @@
 		"start": "node dist/src/main.js",
 		"migration:run": "ts-node db/migrate.ts",
 		"seed": "ts-node db/seed.ts",
+		"seed:team2": "ts-node db/seed-team2.ts",
 		"seed:demo": "ts-node db/seed-demo.ts",
 		"test": "jest --config jest.config.cjs --runInBand",
 		"test:integration": "jest --config jest.integration.config.cjs --runInBand"
