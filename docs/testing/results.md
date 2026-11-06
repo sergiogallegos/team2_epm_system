@@ -137,3 +137,114 @@ Verification date: 2026-11-02, on Windows 11 with Node 26.12.1 and PostgreSQL 18
 ## Regression history
 
 The initial integration run returned HTTP 500 for two project-list cases. The joined pagination query was corrected to order by the TypeORM entity property `project.createdAt`. The regression run passed, followed by the expanded 57-case HTTP/database suite.
+
+## Section 5 test case execution
+
+Verification date: 2026-11-05, on Windows with PowerShell, PostgreSQL 18 in Docker Compose, Jest for the backend, Vitest 5.0.5 for the frontend, and Chrome for the browser cases. Each spec file was run on its own with verbose output, so every screenshot lists the named tests for its cases.
+
+### Backend unit cases
+
+Command: `npm test -w backend -- <file> --verbose`. Every listed suite passed.
+
+| Case       | File                                          | Tests                                 | Screenshot                                                                          |
+| ---------- | --------------------------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------- |
+| UT01       | `src/auth/auth.service.spec.ts`               | 5 passed                              | [ut01-auth-service.png](screenshots/section5/ut01-auth-service.png)                 |
+| UT02       | `src/common/policy.service.spec.ts`           | 15 passed                             | [ut02-policy-service.png](screenshots/section5/ut02-policy-service.png)             |
+| UT03       | `src/tasks/tasks.service.spec.ts`             | 6 passed                              | [ut03-tasks-service.png](screenshots/section5/ut03-tasks-service.png)               |
+| UT04       | `src/tasks/task.rules.spec.ts`                | 32 passed                             | [ut04-task-rules.png](screenshots/section5/ut04-task-rules.png)                     |
+| UT05       | `src/tasks/task-status.rules.spec.ts`         | 28 passed                             | [ut05-task-status-rules.png](screenshots/section5/ut05-task-status-rules.png)       |
+| UT06, UT08 | `src/projects/metrics.service.spec.ts`        | 129 passed across 7 suites (see note) | [ut06-ut08-metrics-service.png](screenshots/section5/ut06-ut08-metrics-service.png) |
+| UT07       | `src/invitations/invitations.service.spec.ts` | 2 passed                              | [ut07-invitations-service.png](screenshots/section5/ut07-invitations-service.png)   |
+
+The UT06/UT08 command was entered without a space between `--` and the file path, so Jest ran the whole backend unit suite. All 129 tests across 7 suites passed, including `metrics.service.spec.ts`.
+
+### PostgreSQL and HTTP cases
+
+Command: `npm run test:integration -w backend -- <file pattern> --verbose`, against the isolated `epms_test` database. Every listed suite passed.
+
+| Case                         | File                     | Tests     | Screenshot                                                                |
+| ---------------------------- | ------------------------ | --------- | ------------------------------------------------------------------------- |
+| TC01–TC29, TC52              | `system.e2e-spec`        | 71 passed | [tc-system-e2e.png](screenshots/section5/tc-system-e2e.png)               |
+| TC31–TC33, TC43, TC46, TC53  | `project-roles.e2e-spec` | 90 passed | [tc-project-roles-e2e.png](screenshots/section5/tc-project-roles-e2e.png) |
+| TC35, TC36                   | `tasks.e2e-spec`         | 82 passed | [tc-tasks-e2e.png](screenshots/section5/tc-tasks-e2e.png)                 |
+| TC38, TC39, TC41             | `task-statuses.e2e-spec` | 82 passed | [tc-task-statuses-e2e.png](screenshots/section5/tc-task-statuses-e2e.png) |
+| TC44, TC45                   | `invitations.e2e-spec`   | 44 passed | [tc-invitations-e2e.png](screenshots/section5/tc-invitations-e2e.png)     |
+| TC47–TC51                    | `settings.e2e-spec`      | 88 passed | [tc-settings-e2e.png](screenshots/section5/tc-settings-e2e.png)           |
+| TC30, TC34, TC37, TC40, TC42 | `migrations.int-spec`    | 37 passed | [tc-migrations-int.png](screenshots/section5/tc-migrations-int.png)       |
+
+The `system.e2e-spec` screenshot shows the suite summary only.
+
+### Frontend unit cases
+
+Command: `npm test -w frontend -- <file> --reporter=verbose`. Every listed file passed.
+
+| Case       | File                                                     | Tests     | Screenshot                                                                                          |
+| ---------- | -------------------------------------------------------- | --------- | --------------------------------------------------------------------------------------------------- |
+| FE01       | `src/types/display.test.ts`                              | 7 passed  | [fe01-display.png](screenshots/section5/fe01-display.png)                                           |
+| FE02       | `src/hooks/useSignUpForm.test.ts`                        | 6 passed  | [fe02-use-sign-up-form.png](screenshots/section5/fe02-use-sign-up-form.png)                         |
+| FE03       | `src/hooks/useReturnPath.test.ts`                        | 10 passed | [fe03-use-return-path.png](screenshots/section5/fe03-use-return-path.png)                           |
+| FE04       | `src/components/RequireSession.test.tsx`                 | 6 passed  | [fe04-require-session.png](screenshots/section5/fe04-require-session.png)                           |
+| FE05       | `src/components/ui/cx.test.ts`                           | 1 passed  | [fe05-cx.png](screenshots/section5/fe05-cx.png)                                                     |
+| FE06, FE22 | `src/hooks/useProjectPermissions.test.ts`                | 18 passed | [fe06-fe22-use-project-permissions.png](screenshots/section5/fe06-fe22-use-project-permissions.png) |
+| FE07       | `src/hooks/useCurrentProject.test.ts`                    | 6 passed  | [fe07-use-current-project.png](screenshots/section5/fe07-use-current-project.png)                   |
+| FE08       | `src/types/workingDays.test.ts`                          | 15 passed | [fe08-working-days.png](screenshots/section5/fe08-working-days.png)                                 |
+| FE09       | `src/hooks/useTaskQuery.test.ts`                         | 8 passed  | [fe09-use-task-query.png](screenshots/section5/fe09-use-task-query.png)                             |
+| FE10       | `src/hooks/useTaskAutosave.test.ts`                      | 3 passed  | [fe10-use-task-autosave.png](screenshots/section5/fe10-use-task-autosave.png)                       |
+| FE11, FE16 | `src/components/tasks/modal/TaskDetailsModal.test.tsx`   | 16 passed | [fe11-fe16-task-details-modal.png](screenshots/section5/fe11-fe16-task-details-modal.png)           |
+| FE12, FE14 | `src/types/taskStatuses.test.ts`                         | 12 passed | [fe12-fe14-task-statuses.png](screenshots/section5/fe12-fe14-task-statuses.png)                     |
+| FE13       | `src/components/ui/Select.test.tsx`                      | 3 passed  | [fe13-select.png](screenshots/section5/fe13-select.png)                                             |
+| FE14       | `src/types/taskBoard.test.ts`                            | 5 passed  | [fe14-task-board.png](screenshots/section5/fe14-task-board.png)                                     |
+| FE15       | `src/hooks/useTaskMove.test.ts`                          | 6 passed  | [fe15-use-task-move.png](screenshots/section5/fe15-use-task-move.png)                               |
+| FE16       | `src/components/board/BoardCard.test.tsx`                | 8 passed  | [fe16-board-card.png](screenshots/section5/fe16-board-card.png)                                     |
+| FE17       | `src/hooks/useProjectMetrics.test.ts`                    | 11 passed | [fe17-use-project-metrics.png](screenshots/section5/fe17-use-project-metrics.png)                   |
+| FE18       | `src/components/layout/BottomBar.test.tsx`               | 12 passed | [fe18-bottom-bar.png](screenshots/section5/fe18-bottom-bar.png)                                     |
+| FE19       | `src/types/team.test.ts`                                 | 12 passed | [fe19-team.png](screenshots/section5/fe19-team.png)                                                 |
+| FE20       | `src/components/members/MemberRow.test.tsx`              | 5 passed  | [fe20-member-row.png](screenshots/section5/fe20-member-row.png)                                     |
+| FE20       | `src/components/members/InvitationActions.test.tsx`      | 4 passed  | [fe20-invitation-actions.png](screenshots/section5/fe20-invitation-actions.png)                     |
+| FE21       | `src/pages/AcceptInvitePage.test.tsx`                    | 9 passed  | [fe21-accept-invite-page.png](screenshots/section5/fe21-accept-invite-page.png)                     |
+| FE23       | `src/components/settings/ProjectDetailsSection.test.tsx` | 7 passed  | [fe23-project-details-section.png](screenshots/section5/fe23-project-details-section.png)           |
+| FE24       | `src/components/settings/ProjectMembershipRow.test.tsx`  | 5 passed  | [fe24-project-membership-row.png](screenshots/section5/fe24-project-membership-row.png)             |
+| FE25       | `src/types/dashboard.test.ts`                            | 15 passed | [fe25-dashboard.png](screenshots/section5/fe25-dashboard.png)                                       |
+| FE26       | `src/components/dashboard/DashboardView.test.tsx`        | 9 passed  | [fe26-dashboard-view.png](screenshots/section5/fe26-dashboard-view.png)                             |
+
+### Browser cases
+
+| Case  | Result            | Observed                                                                                                                             |
+| ----- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| SYS01 | Passed            | The List tab showed task 1, testTask, assigned to test1, with status Done and due Nov 5                                              |
+| SYS02 | Passed            | Owner and Incognito member windows both showed task 2, SYS02, assigned to test1; the member's Task modal reported All changes saved  |
+| SYS03 | Passed on Windows | `npm run check` passed, with 249 frontend unit tests across 36 files; `npm run seed` preserved existing accounts                     |
+| SYS04 | Passed            | The manager's List tab showed testTask saved as Done                                                                                 |
+| SYS05 | Passed            | The account menu showed test1 with test1@test.com; the List tab and bottom bar showed 2 tasks, PP 50%, DG +50%, SPI 1.00             |
+| SYS06 | Passed            | At 500 px in device mode, the project shell kept its tabs, the list stacked into cards, and the bottom bar collapsed to PP with More |
+| SYS07 | Passed            | Owner and Incognito member windows opened task 1, testTask, and each reported All changes saved                                      |
+| SYS08 | Passed            | Searching SYS08 returned task 3 in both windows: test1, To Do, Nov 6 to Nov 8, 1d duration                                           |
+| SYS09 | Passed            | Task 4, SYS09, showed as Cancelled with Show cancelled on; after restoring, it showed To Do, and searching 4 found it                |
+| SYS10 | Not yet executed  | —                                                                                                                                    |
+| SYS11 | Not yet executed  | —                                                                                                                                    |
+| SYS12 | Not yet executed  | —                                                                                                                                    |
+| SYS13 | Not yet executed  | —                                                                                                                                    |
+| SYS14 | Not yet executed  | —                                                                                                                                    |
+
+![SYS01: task assigned to test1 and saved as Done](screenshots/section5/sys01-task-done.png)
+
+![SYS02: owner and member windows showing the SYS02 task assigned to test1](screenshots/section5/sys02-member-assignee.png)
+
+![SYS03: npm run check on Windows](screenshots/section5/sys03-npm-run-check.png)
+
+![SYS03: npm run seed on Windows](screenshots/section5/sys03-npm-run-seed.png)
+
+![SYS04: manager List tab with the task saved as Done](screenshots/section5/sys04-manager-task-done.png)
+
+![SYS05: account menu with email, task count, and bottom bar](screenshots/section5/sys05-account-and-bottom-bar.png)
+
+![SYS06: project List tab at 500 px width](screenshots/section5/sys06-narrow-layout.png)
+
+![SYS07: owner and member windows with the same task open](screenshots/section5/sys07-owner-and-member.png)
+
+![SYS08: List search for SYS08 in both windows](screenshots/section5/sys08-list-search.png)
+
+![SYS09: task 4 cancelled](screenshots/section5/sys09-cancelled.png)
+
+![SYS09: task 4 restored and found by number](screenshots/section5/sys09-restored-number-search.png)
+
