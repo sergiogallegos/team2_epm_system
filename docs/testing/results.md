@@ -247,4 +247,3 @@ Command: `npm test -w frontend -- <file> --reporter=verbose`. Every listed file 
 ![SYS09: task 4 cancelled](screenshots/section5/sys09-cancelled.png)
 
 ![SYS09: task 4 restored and found by number](screenshots/section5/sys09-restored-number-search.png)
-
