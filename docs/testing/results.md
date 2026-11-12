@@ -209,22 +209,22 @@ Command: `npm test -w frontend -- <file> --reporter=verbose`. Every listed file 
 
 ### Browser cases
 
-| Case  | Result            | Observed                                                                                                                             |
-| ----- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| SYS01 | Passed            | The List tab showed task 1, testTask, assigned to test1, with status Done and due Nov 5                                              |
-| SYS02 | Passed            | Owner and Incognito member windows both showed task 2, SYS02, assigned to test1; the member's Task modal reported All changes saved  |
-| SYS03 | Passed on Windows | `npm run check` passed, with 249 frontend unit tests across 36 files; `npm run seed` preserved existing accounts                     |
-| SYS04 | Passed            | The manager's List tab showed testTask saved as Done                                                                                 |
-| SYS05 | Passed            | The account menu showed test1 with test1@test.com; the List tab and bottom bar showed 2 tasks, PP 50%, DG +50%, SPI 1.00             |
-| SYS06 | Passed            | In device mode, the project shell kept its tabs, the list stacked into cards, and the bottom bar collapsed to PP with More |
-| SYS07 | Passed            | Owner and Incognito member windows opened task 1, testTask, and each reported All changes saved                                      |
-| SYS08 | Passed            | Searching SYS08 returned task 3 in both windows: test1, To Do, Nov 6 to Nov 8, 1d duration                                           |
-| SYS09 | Passed            | Task 4, SYS09, showed as Cancelled with Show cancelled on; after restoring, it showed To Do, and searching 4 found it                |
-| SYS10 | Passed            | Dragging a task from on status to another successfully applied the status change and system shows a functioning undo                 |
-| SYS11 | Passed            | The bottom bar showed PP, DG, SPI, and PROY with a tooltip for each; moving a task to Done updated the values without a reload, and the bar expanded with More at phone width |
-| SYS12 | Passed            | The Owner searched members and changed a role; invitations were created, regenerated, and cancelled; the invited user accepted the link and joined, and the cancelled link showed as invalid |
-| SYS13 | Passed            | Project details saved after a reload; test1 left the project; the Completed project was read-only for Owner, Member, and admin; the UserSelect hint appeared, and Settings worked at phone width |
-| SYS14 | Passed            | The Dashboard showed the summary, bars, and donut for an active project, rendered for a Completed project, showed the empty state for a new project, and worked for all three roles and at phone width |                                      
+| Case  | Result            | Observed                                                                                                                                                                                               |
+| ----- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| SYS01 | Passed            | The List tab showed task 1, testTask, assigned to test1, with status Done and due Nov 5                                                                                                                |
+| SYS02 | Passed            | Owner and Incognito member windows both showed task 2, SYS02, assigned to test1; the member's Task modal reported All changes saved                                                                    |
+| SYS03 | Passed on Windows | `npm run check` passed, with 249 frontend unit tests across 36 files; `npm run seed` preserved existing accounts                                                                                       |
+| SYS04 | Passed            | The manager's List tab showed testTask saved as Done                                                                                                                                                   |
+| SYS05 | Passed            | The account menu showed test1 with test1@test.com; the List tab and bottom bar showed 2 tasks, PP 50%, DG +50%, SPI 1.00                                                                               |
+| SYS06 | Passed            | In device mode, the project shell kept its tabs, the list stacked into cards, and the bottom bar collapsed to PP with More                                                                             |
+| SYS07 | Passed            | Owner and Incognito member windows opened task 1, testTask, and each reported All changes saved                                                                                                        |
+| SYS08 | Passed            | Searching SYS08 returned task 3 in both windows: test1, To Do, Nov 6 to Nov 8, 1d duration                                                                                                             |
+| SYS09 | Passed            | Task 4, SYS09, showed as Cancelled with Show cancelled on; after restoring, it showed To Do, and searching 4 found it                                                                                  |
+| SYS10 | Passed            | Dragging a task from on status to another successfully applied the status change and system shows a functioning undo                                                                                   |
+| SYS11 | Passed            | The bottom bar showed PP, DG, SPI, and PROY with a tooltip for each; moving a task to Done updated the values without a reload, and the bar expanded with More at phone width                          |
+| SYS12 | Passed            | The Owner searched members and changed a role; invitations were created, regenerated, and cancelled; the invited user accepted the link and joined, and the cancelled link showed as invalid           |
+| SYS13 | Passed            | Project details saved after a reload; test1 left the project; the Completed project was read-only for Owner, Member, and admin; the UserSelect hint appeared, and Settings worked at phone width       |
+| SYS14 | Passed            | The Dashboard showed the summary, bars, and donut for an active project, rendered for a Completed project, showed the empty state for a new project, and worked for all three roles and at phone width |
 
 ![SYS01: task assigned to test1 and saved as Done](screenshots/section5/sys01-task-done.png)
 
