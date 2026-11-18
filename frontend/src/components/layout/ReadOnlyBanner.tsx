@@ -1,12 +1,12 @@
 import { ReactNode } from 'react';
-import { updateProject } from '../../api/projects';
+import { updateProject } from '../../services/projects';
 import { useAction } from '../../hooks/useAction';
-import { useProjectPermissions } from '../../hooks/useProjectPermissions';
-import { useSignedInSession } from '../../hooks/useSession';
+import { useProjectPermissions } from '../../features/projects/hooks/useProjectPermissions';
+import { useSignedInSession } from '../../context/useSession';
 import { ProjectSummary } from '../../types/models';
-import { Button } from '../ui/Button';
-import { ErrorMessage } from '../ui/ErrorMessage';
-import { Icon } from './Icon';
+import { Button } from '../common/Button';
+import { ErrorMessage } from '../common/ErrorMessage';
+import { Icon } from '../common/Icon';
 
 interface ReadOnlyBannerProps {
 	project: ProjectSummary;

@@ -1,19 +1,20 @@
 import { FormEvent, ReactNode, useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { signIn } from '../api/auth';
-import { AuthCard } from '../components/auth/AuthCard';
-import { AuthSubmit } from '../components/auth/AuthSubmit';
-import { AuthSwitch } from '../components/auth/AuthSwitch';
-import { AuthTextField } from '../components/auth/AuthTextField';
-import { PasswordField } from '../components/auth/PasswordField';
-import { ErrorMessage } from '../components/ui/ErrorMessage';
+import { signIn } from '../services/auth';
+import { AuthCard } from '../features/auth/components/AuthCard';
+import { AuthSubmit } from '../features/auth/components/AuthSubmit';
+import { AuthSwitch } from '../features/auth/components/AuthSwitch';
+import { AuthTextField } from '../features/auth/components/AuthTextField';
+import { PasswordField } from '../features/auth/components/PasswordField';
+import { ErrorMessage } from '../components/common/ErrorMessage';
+import { StatusMessage } from '../components/common/StatusMessage';
 import { useAction } from '../hooks/useAction';
 import { AFTER_SIGN_IN, useReturnPath } from '../hooks/useReturnPath';
-import { useSession } from '../hooks/useSession';
+import { useSession } from '../context/useSession';
 
 /** A signed-in user continues to the page that sent them here. */
 export function SignInPage(): ReactNode {
-	const { token, onSignIn } = useSession();
+	const { token, hasExpired, onSignIn } = useSession();
 	const returnPath = useReturnPath();
 	const action = useAction();
 	const [email, setEmail] = useState('');
@@ -29,6 +30,9 @@ export function SignInPage(): ReactNode {
 	return (
 		<AuthCard title="Welcome back" subtitle="Sign in to continue">
 			<form className="flex flex-col gap-4" onSubmit={submit}>
+				{hasExpired && (
+					<StatusMessage>Your session expired. Sign in again to continue.</StatusMessage>
+				)}
 				<AuthTextField
 					label="Email"
 					type="email"

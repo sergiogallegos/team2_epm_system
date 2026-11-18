@@ -1,19 +1,19 @@
 import { ReactNode, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { acceptInvitation } from '../api/invitations';
-import { AuthCard } from '../components/auth/AuthCard';
-import { InviteJoinForms } from '../components/auth/InviteJoinForms';
-import { InviteSignedIn } from '../components/auth/InviteSignedIn';
+import { acceptInvitation } from '../services/invitations';
+import { AuthCard } from '../features/auth/components/AuthCard';
+import { InviteJoinForms } from '../features/auth/components/InviteJoinForms';
+import { InviteSignedIn } from '../features/auth/components/InviteSignedIn';
 import {
 	InviteChecking,
 	InviteFailed,
 	InviteInvalid,
 	InviteJoined,
-} from '../components/auth/InviteStatusCards';
-import { InviteSummary } from '../components/auth/InviteSummary';
+} from '../features/auth/components/InviteStatusCards';
+import { InviteSummary } from '../features/auth/components/InviteSummary';
 import { useAction } from '../hooks/useAction';
-import { useInvitationPreview } from '../hooks/useInvitationPreview';
-import { useSession } from '../hooks/useSession';
+import { useInvitationPreview } from '../features/auth/hooks/useInvitationPreview';
+import { useSession } from '../context/useSession';
 import { AcceptedInvitation } from '../types/models';
 
 /** Public route. Joining always needs this token and an account with the invited email. */

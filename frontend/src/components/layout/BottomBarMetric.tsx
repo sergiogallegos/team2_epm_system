@@ -1,5 +1,5 @@
 import { ReactNode, useId } from 'react';
-import { cx } from '../ui/cx';
+import { cx } from '../../utils/cx';
 
 export interface MetricHelp {
 	title: string;

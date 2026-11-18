@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
-import { IconButton } from '../ui/IconButton';
-import { cx } from '../ui/cx';
-import { Icon } from './Icon';
+import { IconButton } from '../common/IconButton';
+import { cx } from '../../utils/cx';
+import { Icon } from '../common/Icon';
 
 interface SidebarHeadingProps {
 	isCollapsed: boolean;

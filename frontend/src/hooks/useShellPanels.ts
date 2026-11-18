@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { SettingsSection } from '../components/settings/SettingsNav';
+import { SettingsSection } from '../features/settings/components/SettingsNav';
 
 export interface ShellPanels {
 	isCollapsed: boolean;

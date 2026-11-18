@@ -2,32 +2,31 @@ import { ReactNode } from 'react';
 import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { BottomBar } from '../components/layout/BottomBar';
 import { ReadOnlyBanner } from '../components/layout/ReadOnlyBanner';
-import { ErrorMessage } from '../components/ui/ErrorMessage';
-import { PageContent } from '../components/ui/PageContent';
-import { PageTitle } from '../components/ui/PageTitle';
-import { StatusMessage } from '../components/ui/StatusMessage';
-import { useProjectMetrics } from '../hooks/useProjectMetrics';
+import { ErrorMessage } from '../components/common/ErrorMessage';
+import { PageContent } from '../components/common/PageContent';
+import { PageTitle } from '../components/common/PageTitle';
+import { StatusMessage } from '../components/common/StatusMessage';
+import { useProjectMetrics } from '../features/projects/hooks/useProjectMetrics';
 import { isAfterSignIn } from '../hooks/useReturnPath';
 import { ProjectOutlet } from '../hooks/useProjectOutlet';
-import { useSignedInSession } from '../hooks/useSession';
+import { useSignedInSession } from '../context/useSession';
 import { useShellOutlet } from '../hooks/useShellOutlet';
-import { TaskStatuses } from '../hooks/useTaskStatuses';
+import { TaskStatuses } from '../features/tasks/hooks/useTaskStatuses';
 import { ProjectSummary } from '../types/models';
 
 interface ProjectContentProps {
 	project: ProjectSummary;
 	taskStatuses: TaskStatuses;
 	onRefresh: () => Promise<void>;
-	onManageStatuses: () => void;
 }
 
 /** Separate so metrics are only requested once the project is known to be readable. */
 function ProjectContent(props: ProjectContentProps): ReactNode {
-	const { project, taskStatuses, onRefresh, onManageStatuses } = props;
+	const { project, taskStatuses, onRefresh } = props;
 	const { token } = useSignedInSession();
 	const metrics = useProjectMetrics(project.id, token, taskStatuses.revision);
 	const outlet: ProjectOutlet = {
-		...{ project, taskStatuses, metrics, onManageStatuses },
+		...{ project, taskStatuses, metrics },
 		onProjectChange: onRefresh,
 	};
 
@@ -62,7 +61,7 @@ function ProjectNotFound(): ReactNode {
 
 /** Shows the project in the URL. A project the user cannot see is treated as absent. */
 export function ProjectLayoutPage(): ReactNode {
-	const { projectsState, currentProject, taskStatuses, onManageStatuses } = useShellOutlet();
+	const { projectsState, currentProject, taskStatuses } = useShellOutlet();
 	const { project, isLoading, onRefresh } = currentProject;
 	const error = projectsState.error || currentProject.error;
 
@@ -82,5 +81,5 @@ export function ProjectLayoutPage(): ReactNode {
 
 	if (!project) return <ProjectNotFound />;
 
-	return <ProjectContent {...{ project, taskStatuses, onRefresh, onManageStatuses }} />;
+	return <ProjectContent {...{ project, taskStatuses, onRefresh }} />;
 }

@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
-import { cx } from '../ui/cx';
+import { useShellActions } from '../../context/useShellActions';
+import { cx } from '../../utils/cx';
 
 const ROUTED_TABS = [
 	{ path: 'list', label: 'List' },
@@ -19,15 +20,12 @@ function getTabClass(isActive: boolean): string {
 interface ProjectTabsProps {
 	projectId: string;
 	isSettingsOpen: boolean;
-	onOpenSettings: () => void;
 }
 
 /** Settings sits with the tabs but opens a modal, so it is a button rather than a link. */
-export function ProjectTabs({
-	projectId,
-	isSettingsOpen,
-	onOpenSettings,
-}: ProjectTabsProps): ReactNode {
+export function ProjectTabs({ projectId, isSettingsOpen }: ProjectTabsProps): ReactNode {
+	const { onOpenSettings } = useShellActions();
+
 	return (
 		<nav
 			className="flex min-w-0 gap-0.5 rounded-input border border-line-soft bg-canvas p-0.75 max-lg:overflow-x-auto"

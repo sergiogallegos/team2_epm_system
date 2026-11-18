@@ -1,15 +1,14 @@
 import { ReactNode } from 'react';
 import { Project } from '../../types/models';
-import { IconButton } from '../ui/IconButton';
+import { IconButton } from '../common/IconButton';
 import { Brand } from './Brand';
-import { Icon } from './Icon';
-import { ProjectAvatar } from './ProjectAvatar';
+import { Icon } from '../common/Icon';
+import { ProjectAvatar } from '../common/ProjectAvatar';
 import { ProjectTabs } from './ProjectTabs';
 
 interface TopBarProps {
 	project: Project | undefined;
 	isSettingsOpen: boolean;
-	onOpenSettings: () => void;
 	onToggleDrawer: () => void;
 }
 
@@ -36,11 +35,7 @@ export function TopBar(props: TopBarProps): ReactNode {
 							<ProjectAvatar project={project} />
 							<span>{project.name}</span>
 						</div>
-						<ProjectTabs
-							projectId={project.id}
-							isSettingsOpen={props.isSettingsOpen}
-							onOpenSettings={props.onOpenSettings}
-						/>
+						<ProjectTabs projectId={project.id} isSettingsOpen={props.isSettingsOpen} />
 					</>
 				)}
 			</div>

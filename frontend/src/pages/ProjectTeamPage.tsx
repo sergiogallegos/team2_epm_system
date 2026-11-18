@@ -1,15 +1,15 @@
 import { ReactNode, useState } from 'react';
-import { Icon } from '../components/layout/Icon';
-import { TeamHeader } from '../components/members/TeamHeader';
-import { TeamInvitations } from '../components/members/TeamInvitations';
-import { TeamMembers } from '../components/members/TeamMembers';
-import { Button } from '../components/ui/Button';
-import { EmptyState } from '../components/ui/EmptyState';
-import { PageContent } from '../components/ui/PageContent';
+import { Icon } from '../components/common/Icon';
+import { TeamHeader } from '../features/team/components/TeamHeader';
+import { TeamInvitations } from '../features/team/components/TeamInvitations';
+import { TeamMembers } from '../features/team/components/TeamMembers';
+import { Button } from '../components/common/Button';
+import { EmptyState } from '../components/common/EmptyState';
+import { PageContent } from '../components/common/PageContent';
 import { useProjectOutlet } from '../hooks/useProjectOutlet';
-import { useProjectPermissions } from '../hooks/useProjectPermissions';
-import { useSignedInSession } from '../hooks/useSession';
-import { useTeam } from '../hooks/useTeam';
+import { useProjectPermissions } from '../features/projects/hooks/useProjectPermissions';
+import { useSignedInSession } from '../context/useSession';
+import { useTeam } from '../features/team/hooks/useTeam';
 
 function InviteButton({ onClick }: { onClick: () => void }): ReactNode {
 	return (

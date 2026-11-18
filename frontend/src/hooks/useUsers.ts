@@ -1,8 +1,8 @@
 import { useCallback, useMemo } from 'react';
-import { request } from '../api/client';
+import { request } from '../services/client';
 import { UserOption } from '../types/models';
 import { useLoad } from './useLoad';
-import { useProfileName } from './useSession';
+import { useProfileName } from '../context/useSession';
 
 interface UsersState<T> {
 	users: T[];

@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { ProjectsState } from '../../hooks/useProjects';
+import { ProjectsState } from '../../features/projects/hooks/useProjects';
 
 interface SidebarStatusProps {
 	projectsState: ProjectsState;

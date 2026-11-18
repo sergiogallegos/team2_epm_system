@@ -1,8 +1,8 @@
 import { useMatch } from 'react-router-dom';
-import { CurrentProject, useCurrentProject } from './useCurrentProject';
-import { ProjectsState, useProjects } from './useProjects';
-import { useSignedInSession } from './useSession';
-import { TaskStatuses, useTaskStatuses } from './useTaskStatuses';
+import { CurrentProject, useCurrentProject } from '../features/projects/hooks/useCurrentProject';
+import { ProjectsState, useProjects } from '../features/projects/hooks/useProjects';
+import { useSignedInSession } from '../context/useSession';
+import { TaskStatuses, useTaskStatuses } from '../features/tasks/hooks/useTaskStatuses';
 
 export interface ShellData {
 	projectsState: ProjectsState;

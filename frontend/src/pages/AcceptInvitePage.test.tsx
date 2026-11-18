@@ -1,15 +1,19 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { registerUser, signIn } from '../api/auth';
-import { ApiError } from '../api/client';
-import { acceptInvitation, getInvitationPreview } from '../api/invitations';
-import { Session, SessionContext } from '../hooks/useSession';
+import { registerUser, signIn } from '../services/auth';
+import { ApiError } from '../services/client';
+import { acceptInvitation, getInvitationPreview } from '../services/invitations';
+import { Session, SessionContext } from '../context/useSession';
+import { buildActor, buildSignedOutSession } from '../test/builders';
 import { Actor, InvitationPreview } from '../types/models';
 import { AcceptInvitePage } from './AcceptInvitePage';
 
-vi.mock('../api/auth', () => ({ registerUser: vi.fn(), signIn: vi.fn() }));
-vi.mock('../api/invitations', () => ({ acceptInvitation: vi.fn(), getInvitationPreview: vi.fn() }));
+vi.mock('../services/auth', () => ({ registerUser: vi.fn(), signIn: vi.fn() }));
+vi.mock('../services/invitations', () => ({
+	acceptInvitation: vi.fn(),
+	getInvitationPreview: vi.fn(),
+}));
 
 const PREVIEW: InvitationPreview = {
 	email: 'new@example.com',
@@ -19,23 +23,8 @@ const PREVIEW: InvitationPreview = {
 	expiresAt: '2026-11-09T12:00:00.000Z',
 };
 const JOINED = { projectId: 'p1', projectName: 'Bridge', role: 'MANAGER' } as const;
-const SIGNED_OUT: Session = {
-	token: '',
-	actor: null,
-	profileError: '',
-	hasSignedOut: false,
-	onSignIn: vi.fn(),
-	onSignOut: vi.fn(),
-	onProfileChange: vi.fn(),
-};
-const actor = (email: string): Actor => ({
-	userId: 'u1',
-	email,
-	firstName: 'Someone',
-	lastName: 'Test',
-	fullName: 'Someone Test',
-	isAdmin: false,
-});
+const SIGNED_OUT = buildSignedOutSession();
+const actor = (email: string): Actor => buildActor({ email });
 
 function renderPage(session: Session = SIGNED_OUT): void {
 	render(
