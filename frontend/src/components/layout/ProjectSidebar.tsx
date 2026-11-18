@@ -1,8 +1,8 @@
 import { ReactNode } from 'react';
-import { ProjectsState } from '../../hooks/useProjects';
+import { ProjectsState } from '../../features/projects/hooks/useProjects';
 import { ProjectSummary } from '../../types/models';
-import { cx } from '../ui/cx';
-import { NewProjectCard } from './NewProjectCard';
+import { cx } from '../../utils/cx';
+import { NewProjectCard } from '../../features/projects/components/NewProjectCard';
 import { ProjectCard } from './ProjectCard';
 import { MyWorkLink } from './MyWorkLink';
 import { SidebarHeading } from './SidebarHeading';
@@ -17,8 +17,6 @@ interface ProjectSidebarProps {
 	isDrawerOpen: boolean;
 	onToggleCollapsed: () => void;
 	onCloseDrawer: () => void;
-	onNewProject: () => void;
-	onOpenSettings: () => void;
 }
 
 /** Any user can create a project and becomes its Owner. */
@@ -52,9 +50,9 @@ export function ProjectSidebar(props: ProjectSidebarProps): ReactNode {
 							onOpen={props.onCloseDrawer}
 						/>
 					))}
-					<NewProjectCard isCollapsed={isCollapsed} onNewProject={props.onNewProject} />
+					<NewProjectCard isCollapsed={isCollapsed} />
 				</div>
-				<SidebarUser isCollapsed={isCollapsed} onOpenSettings={props.onOpenSettings} />
+				<SidebarUser isCollapsed={isCollapsed} />
 			</aside>
 		</>
 	);

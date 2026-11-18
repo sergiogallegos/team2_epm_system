@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
-import { cx } from '../ui/cx';
-import { Icon } from './Icon';
+import { cx } from '../../utils/cx';
+import { Icon } from '../common/Icon';
 
 interface MyWorkLinkProps {
 	isCollapsed: boolean;

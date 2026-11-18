@@ -1,11 +1,13 @@
 import { ReactNode } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
+import { ShellActions, ShellActionsContext } from '../../context/useShellActions';
 import { ShellData, useShellData } from '../../hooks/useShellData';
+import { ErrorBoundary } from '../common/ErrorBoundary';
 import { ShellOutlet } from '../../hooks/useShellOutlet';
 import { ShellPanels, useShellPanels } from '../../hooks/useShellPanels';
-import { SettingsModal } from '../settings/SettingsModal';
-import { cx } from '../ui/cx';
-import { NewProjectModal } from './NewProjectModal';
+import { SettingsModal } from '../../features/settings/components/SettingsModal';
+import { cx } from '../../utils/cx';
+import { NewProjectModal } from '../../features/projects/components/NewProjectModal';
 import { ProjectSidebar } from './ProjectSidebar';
 import { TopBar } from './TopBar';
 
@@ -41,33 +43,37 @@ export function AppShell(): ReactNode {
 	const data = useShellData();
 	const { projectsState, currentProject } = data;
 	const panels = useShellPanels();
-	const { onNewProject, onManageStatuses } = panels;
-	const outlet: ShellOutlet = { ...data, onNewProject, onManageStatuses };
+	const { onOpenSettings, onManageStatuses, onNewProject } = panels;
+	const actions: ShellActions = { onOpenSettings, onManageStatuses, onNewProject };
+	const outlet: ShellOutlet = data;
+	const { pathname } = useLocation();
 
 	return (
-		<div className="grid h-screen grid-rows-shell">
-			<TopBar
-				project={currentProject.project}
-				isSettingsOpen={panels.isSettingsOpen}
-				onOpenSettings={panels.onOpenSettings}
-				onToggleDrawer={panels.onToggleDrawer}
-			/>
-			<div className={getBodyClass(panels.isCollapsed)}>
-				<ProjectSidebar
-					projectsState={projectsState}
-					currentProject={currentProject.project}
-					isCollapsed={panels.isCollapsed}
-					isDrawerOpen={panels.isDrawerOpen}
-					onToggleCollapsed={panels.onToggleCollapsed}
-					onCloseDrawer={panels.onCloseDrawer}
-					onNewProject={panels.onNewProject}
-					onOpenSettings={panels.onOpenSettings}
+		<ShellActionsContext.Provider value={actions}>
+			<div className="grid h-screen grid-rows-shell">
+				<TopBar
+					project={currentProject.project}
+					isSettingsOpen={panels.isSettingsOpen}
+					onToggleDrawer={panels.onToggleDrawer}
 				/>
-				<div className="min-h-0 min-w-0 overflow-auto">
-					<Outlet context={outlet} />
+				<div className={getBodyClass(panels.isCollapsed)}>
+					<ProjectSidebar
+						projectsState={projectsState}
+						currentProject={currentProject.project}
+						isCollapsed={panels.isCollapsed}
+						isDrawerOpen={panels.isDrawerOpen}
+						onToggleCollapsed={panels.onToggleCollapsed}
+						onCloseDrawer={panels.onCloseDrawer}
+					/>
+					<div className="min-h-0 min-w-0 overflow-auto">
+						{/* The sidebar stays usable, and moving to another page clears the error. */}
+						<ErrorBoundary resetKey={pathname}>
+							<Outlet context={outlet} />
+						</ErrorBoundary>
+					</div>
 				</div>
+				<ShellModals data={data} panels={panels} />
 			</div>
-			<ShellModals data={data} panels={panels} />
-		</div>
+		</ShellActionsContext.Provider>
 	);
 }

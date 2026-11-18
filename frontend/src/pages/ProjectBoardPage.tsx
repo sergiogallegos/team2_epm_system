@@ -1,21 +1,21 @@
 import { ReactNode, useState } from 'react';
-import { BoardColumns } from '../components/board/BoardColumns';
-import { BoardHint } from '../components/board/BoardHint';
-import { OpenTaskModal } from '../components/tasks/OpenTaskModal';
-import { TaskToolbar } from '../components/tasks/TaskToolbar';
-import { ErrorMessage } from '../components/ui/ErrorMessage';
-import { StatusMessage } from '../components/ui/StatusMessage';
-import { useOpenTask } from '../hooks/useOpenTask';
+import { BoardColumns } from '../features/board/components/BoardColumns';
+import { BoardHint } from '../features/board/components/BoardHint';
+import { OpenTaskModal } from '../features/tasks/components/OpenTaskModal';
+import { TaskToolbar } from '../features/tasks/components/TaskToolbar';
+import { ErrorMessage } from '../components/common/ErrorMessage';
+import { StatusMessage } from '../components/common/StatusMessage';
+import { useOpenTask } from '../features/tasks/hooks/useOpenTask';
 import { useProjectOutlet } from '../hooks/useProjectOutlet';
-import { useProjectPermissions } from '../hooks/useProjectPermissions';
-import { useProjectTasks } from '../hooks/useProjectTasks';
-import { useSignedInSession } from '../hooks/useSession';
-import { useTaskListActions } from '../hooks/useTaskListActions';
-import { useTaskMove } from '../hooks/useTaskMove';
-import { useTaskQuery } from '../hooks/useTaskQuery';
+import { useProjectPermissions } from '../features/projects/hooks/useProjectPermissions';
+import { useProjectTasks } from '../features/tasks/hooks/useProjectTasks';
+import { useSignedInSession } from '../context/useSession';
+import { useTaskListActions } from '../features/tasks/hooks/useTaskListActions';
+import { useTaskMove } from '../features/tasks/hooks/useTaskMove';
+import { useTaskQuery } from '../features/tasks/hooks/useTaskQuery';
 import { useUsers } from '../hooks/useUsers';
 import { ProjectMember } from '../types/models';
-import { PagePadding } from '../components/ui/PagePadding';
+import { PagePadding } from '../components/common/PagePadding';
 
 /** The Board tab. Shares its data, toolbar, and Task modal with the List tab. */
 export function ProjectBoardPage(): ReactNode {

@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { LogoMark } from '../ui/LogoMark';
+import { LogoMark } from '../common/LogoMark';
 
 export function Brand(): ReactNode {
 	return (

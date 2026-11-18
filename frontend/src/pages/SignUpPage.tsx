@@ -1,15 +1,15 @@
 import { FormEvent, ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
-import { registerUser, signIn } from '../api/auth';
-import { AuthCard } from '../components/auth/AuthCard';
-import { AuthSubmit } from '../components/auth/AuthSubmit';
-import { AuthSwitch } from '../components/auth/AuthSwitch';
-import { SignUpFields } from '../components/auth/SignUpFields';
-import { ErrorMessage } from '../components/ui/ErrorMessage';
+import { registerUser, signIn } from '../services/auth';
+import { AuthCard } from '../features/auth/components/AuthCard';
+import { AuthSubmit } from '../features/auth/components/AuthSubmit';
+import { AuthSwitch } from '../features/auth/components/AuthSwitch';
+import { SignUpFields } from '../features/auth/components/SignUpFields';
+import { ErrorMessage } from '../components/common/ErrorMessage';
 import { useAction } from '../hooks/useAction';
 import { AFTER_SIGN_IN, useReturnPath } from '../hooks/useReturnPath';
-import { useSession } from '../hooks/useSession';
-import { useSignUpForm } from '../hooks/useSignUpForm';
+import { useSession } from '../context/useSession';
+import { useSignUpForm } from '../features/auth/hooks/useSignUpForm';
 
 /** Registration creates a Team Member and then signs in with the same credentials. */
 export function SignUpPage(): ReactNode {

@@ -1,11 +1,13 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { ShellActions, useShellActions } from '../context/useShellActions';
 import { ShellOutlet, useShellOutlet } from '../hooks/useShellOutlet';
 import { ProjectSummary } from '../types/models';
 import { HomePage } from './HomePage';
 
 vi.mock('../hooks/useShellOutlet', () => ({ useShellOutlet: vi.fn() }));
+vi.mock('../context/useShellActions', () => ({ useShellActions: vi.fn() }));
 
 const project = (id: string): ProjectSummary =>
 	({ id, name: id, status: 'ACTIVE', myRole: 'OWNER' }) as ProjectSummary;
@@ -14,8 +16,8 @@ function renderHome(projects: ProjectSummary[], isLoading = false): { onNewProje
 	const onNewProject = vi.fn();
 	vi.mocked(useShellOutlet).mockReturnValue({
 		projectsState: { projects, isLoading, error: '', onRefresh: vi.fn() },
-		onNewProject,
 	} as unknown as ShellOutlet);
+	vi.mocked(useShellActions).mockReturnValue({ onNewProject } as unknown as ShellActions);
 	render(
 		<MemoryRouter initialEntries={['/']}>
 			<Routes>

@@ -1,9 +1,9 @@
 import { ReactNode, useState } from 'react';
-import { formatDateWithYear, formatShortDate } from '../../types/display';
+import { formatDateWithYear, formatShortDate } from '../../utils/display';
 import { Project, ProjectMetrics } from '../../types/models';
-import { cx } from '../ui/cx';
+import { cx } from '../../utils/cx';
 import { BottomBarMetric, MetricHelp } from './BottomBarMetric';
-import { Icon } from './Icon';
+import { Icon } from '../common/Icon';
 
 const NOT_AVAILABLE = '—';
 const LATE_NOTE = 'Later than the project due date.';

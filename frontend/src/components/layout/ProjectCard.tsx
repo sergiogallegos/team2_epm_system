@@ -1,9 +1,9 @@
 import { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ProjectSummary } from '../../types/models';
-import { cx } from '../ui/cx';
-import { ProjectAvatar } from './ProjectAvatar';
-import { countOf } from '../../types/display';
+import { cx } from '../../utils/cx';
+import { ProjectAvatar } from '../common/ProjectAvatar';
+import { countOf } from '../../utils/display';
 
 interface ProjectCardProps {
 	project: ProjectSummary;

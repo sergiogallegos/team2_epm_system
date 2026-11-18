@@ -1,19 +1,19 @@
 import { ReactNode, useState } from 'react';
-import { OpenTaskModal } from '../components/tasks/OpenTaskModal';
-import { TaskListContent } from '../components/tasks/TaskListContent';
-import { TaskListSummary } from '../components/tasks/TaskListSummary';
-import { TaskToolbar } from '../components/tasks/TaskToolbar';
-import { useOpenTask } from '../hooks/useOpenTask';
+import { OpenTaskModal } from '../features/tasks/components/OpenTaskModal';
+import { TaskListContent } from '../features/tasks/components/TaskListContent';
+import { TaskListSummary } from '../features/tasks/components/TaskListSummary';
+import { TaskToolbar } from '../features/tasks/components/TaskToolbar';
+import { useOpenTask } from '../features/tasks/hooks/useOpenTask';
 import { useProjectOutlet } from '../hooks/useProjectOutlet';
-import { useProjectPermissions } from '../hooks/useProjectPermissions';
-import { useProjectTasks } from '../hooks/useProjectTasks';
-import { useSignedInSession } from '../hooks/useSession';
-import { useTaskListActions } from '../hooks/useTaskListActions';
-import { useTaskMove } from '../hooks/useTaskMove';
-import { useTaskQuery } from '../hooks/useTaskQuery';
+import { useProjectPermissions } from '../features/projects/hooks/useProjectPermissions';
+import { useProjectTasks } from '../features/tasks/hooks/useProjectTasks';
+import { useSignedInSession } from '../context/useSession';
+import { useTaskListActions } from '../features/tasks/hooks/useTaskListActions';
+import { useTaskMove } from '../features/tasks/hooks/useTaskMove';
+import { useTaskQuery } from '../features/tasks/hooks/useTaskQuery';
 import { useUsers } from '../hooks/useUsers';
 import { ProjectMember, Task } from '../types/models';
-import { PagePadding } from '../components/ui/PagePadding';
+import { PagePadding } from '../components/common/PagePadding';
 
 /** A task cancelled just now stays loaded so its open modal can restore it. */
 function getVisibleTasks(tasks: Task[], isShowingCancelled: boolean): Task[] {

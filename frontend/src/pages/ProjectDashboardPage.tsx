@@ -1,16 +1,16 @@
 import { ReactNode } from 'react';
-import { DashboardView } from '../components/dashboard/DashboardView';
-import { OpenTaskModal } from '../components/tasks/OpenTaskModal';
-import { StatusMessage } from '../components/ui/StatusMessage';
-import { useOpenTask } from '../hooks/useOpenTask';
+import { DashboardView } from '../features/dashboard/components/DashboardView';
+import { OpenTaskModal } from '../features/tasks/components/OpenTaskModal';
+import { StatusMessage } from '../components/common/StatusMessage';
+import { useOpenTask } from '../features/tasks/hooks/useOpenTask';
 import { useProjectOutlet } from '../hooks/useProjectOutlet';
-import { useProjectTasks } from '../hooks/useProjectTasks';
-import { useSignedInSession } from '../hooks/useSession';
-import { useTaskListActions } from '../hooks/useTaskListActions';
-import { useTaskMove } from '../hooks/useTaskMove';
+import { useProjectTasks } from '../features/tasks/hooks/useProjectTasks';
+import { useSignedInSession } from '../context/useSession';
+import { useTaskListActions } from '../features/tasks/hooks/useTaskListActions';
+import { useTaskMove } from '../features/tasks/hooks/useTaskMove';
 import { useUsers } from '../hooks/useUsers';
 import { ProjectMember } from '../types/models';
-import { PagePadding } from '../components/ui/PagePadding';
+import { PagePadding } from '../components/common/PagePadding';
 
 /** The Dashboard tab. Metrics come from the layout, which already loads them for the bottom bar. */
 export function ProjectDashboardPage(): ReactNode {
