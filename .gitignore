@@ -7,3 +7,12 @@ coverage/
 *.log
 .DS_Store
 mock/
+
+# Course submissions, instructor templates, and grading evidence
+/docs/reference/part1/
+/docs/reference/templates/
+/docs/testing/test-plan.md
+/docs/testing/results.md
+/docs/testing/screenshots/
+/docs/part2-report.md
+/output/pdf/Team-2-TA-implementation-guide.pdf
