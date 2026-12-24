@@ -4,9 +4,8 @@
 
 My role covered planning and specification rather than implementation.
 
-- **Sprint planning and schedules** — owned the sprint schedules across all six milestones (M1-M6),
-  tracking planned against actual effort for a seven-person team and keeping the work allocated as
-  the design changed.
+- **Sprint schedules** — documented the sprint schedules across all six milestones (M1-M6), recording
+  the planned and actual work for a seven-person team as the design changed.
 - **CRC cards** — wrote a share of the Class-Responsibility-Collaborator cards, each describing a
   class, its contracts, private responsibilities and collaborators. The cards cover four subsystems
   (Authentication and Users, Projects, Tasks, Dashboard and Metrics) and are what the interface
